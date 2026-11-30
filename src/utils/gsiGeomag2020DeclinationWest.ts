@@ -162,6 +162,19 @@ function roundDegToIntegerSecond(deg: number): number {
   return Math.round(deg * 3600) / 3600;
 }
 
+const GSI_LAT_MAX = meta.latMax as number;
+const GSI_LON_MAX = meta.lonMax as number;
+
+/** GSI 2020.0 0.1°格子の範囲内（sample.cgi 同様に整数秒へ丸めた座標で判定）。 */
+export function isGsiGeomag2020GridInBounds(lat: number, lon: number): boolean {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+    return false;
+  }
+  const latR = roundDegToIntegerSecond(lat);
+  const lonR = roundDegToIntegerSecond(lon);
+  return latR >= LAT_MIN && latR <= GSI_LAT_MAX && lonR >= LON_MIN && lonR <= GSI_LON_MAX;
+}
+
 function gridValueAt(grid: Uint16Array, iLat: number, iLon: number): number {
   const idx = iLat * N_LON + iLon;
   return grid[idx] * SCALE;
