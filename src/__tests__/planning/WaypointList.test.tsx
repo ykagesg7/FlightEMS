@@ -90,6 +90,18 @@ describe('WaypointList waypoint name Enter key', () => {
     expect(screen.getByDisplayValue('新名称')).toBeInTheDocument();
   });
 
+  it('exposes responsive edit action layout classes on narrow viewports', async () => {
+    const user = userEvent.setup();
+    render(<WaypointListHarness initialPlan={makeFlightPlan()} />);
+
+    await user.click(screen.getByRole('button', { name: 'さいたま' }));
+
+    const editActions = screen.getByTestId('waypoint-edit-actions-0');
+    expect(editActions).toHaveClass('max-sm:basis-full');
+    expect(editActions).toHaveClass('max-sm:justify-end');
+    expect(screen.getByRole('button', { name: '保存' })).toHaveClass('shrink-0');
+  });
+
   it('saves on plain Enter when not composing', async () => {
     const user = userEvent.setup();
     render(<WaypointListHarness initialPlan={makeFlightPlan()} />);
