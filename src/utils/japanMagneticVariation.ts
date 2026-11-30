@@ -10,9 +10,11 @@ import {
   subscribeGsiGeomag2020GridLoadMode,
   isGsiGeomag2020GridFallbackActive,
   isGsiGeomag2020RepresentativeDeclinationActive,
+  isGsiGeomag2020GridInBounds,
   type GsiGeomag2020GridLoadMode,
   GSI_GEOMAG_2020_META,
 } from './gsiGeomag2020DeclinationWest';
+import { wmm2025DeclinationWestDeg, WMM2025_EPOCH } from './wmm2025Declination';
 
 export type JapanMagneticVariationGridLoadMode = GsiGeomag2020GridLoadMode;
 
@@ -50,11 +52,18 @@ export function isJapanMagneticVariationRepresentativeDeclinationActive(): boole
  * 西偏（度）。真方位に加算して磁方位を得る。
  * 格子読込前・失敗時は代表偏角（羽田付近・GSI 2020.0）を返す。
  */
+export function isJapanGsiMagneticGridLocation(lat: number, lon: number): boolean {
+  return isGsiGeomag2020GridInBounds(lat, lon);
+}
+
 export function interpolateJapanMagneticVariationWestDeg(lat: number, lon: number): number {
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
     return gsiGeomag2020DeclinationWestDeg(TOKYO_FALLBACK_LAT, TOKYO_FALLBACK_LON);
   }
-  return gsiGeomag2020DeclinationWestDeg(lat, lon);
+  if (isGsiGeomag2020GridInBounds(lat, lon)) {
+    return gsiGeomag2020DeclinationWestDeg(lat, lon);
+  }
+  return wmm2025DeclinationWestDeg(lat, lon, WMM2025_EPOCH);
 }
 
 export { GSI_GEOMAG_2020_META };
