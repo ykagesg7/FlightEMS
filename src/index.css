@@ -238,6 +238,10 @@ html.quiz-active-session
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   * {
     scroll-behavior: auto !important;
   }
@@ -353,4 +357,12 @@ html.quiz-active-session
   .print-map-page .print-map {
     flex: 1 1 auto;
   }
+}
+
+html[data-modal-scroll-locked] {
+  overflow: hidden;
+}
+
+html[data-modal-scroll-locked] body {
+  overscroll-behavior: none;
 }

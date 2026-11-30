@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useRef, useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { UserMenu } from '../components/marketing/UserMenu';
 import { LocationKeyedOutlet } from './LocationKeyedOutlet';
 import { Typography } from '../components/ui';
@@ -31,7 +32,14 @@ const navLinkMobile = ({ isActive }: { isActive: boolean }) =>
  * Flight Academy Cockpit Academy テーマ
  * ネイビー×エアフォースブルー基調
  */
+/** Matches PlanningMapPage narrow layout + fixed mobile tab bar height */
+const PLANNING_MOBILE_CHROME_PADDING = 'pb-[calc(4.5rem+env(safe-area-inset-bottom))]';
+
 export const MarketingLayout: React.FC = () => {
+  const location = useLocation();
+  const isNarrowMobile = useMediaQuery('(max-width: 639px)');
+  const planningMobileFooterPad =
+    isNarrowMobile && location.pathname === '/planning' ? PLANNING_MOBILE_CHROME_PADDING : '';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const mobileNavPanelRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -51,6 +59,12 @@ export const MarketingLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text-primary)]">
+      <a
+        href="#main"
+        className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-[100] focus-visible:rounded-lg focus-visible:bg-brand-primary focus-visible:px-4 focus-visible:py-2 focus-visible:text-sm focus-visible:font-semibold focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+      >
+        本文へスキップ
+      </a>
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-brand-primary/20 bg-[var(--bg)]/95 backdrop-blur-md">
         <div className="container mx-auto px-3 py-2 sm:px-4 md:py-2.5">
@@ -203,12 +217,14 @@ export const MarketingLayout: React.FC = () => {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <LocationKeyedOutlet />
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-brand-primary/20 bg-[var(--panel)] py-8">
+      <footer
+        className={`border-t border-brand-primary/20 bg-[var(--panel)] py-8 ${planningMobileFooterPad}`}
+      >
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             <div>

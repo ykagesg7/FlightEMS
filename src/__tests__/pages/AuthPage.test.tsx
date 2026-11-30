@@ -68,11 +68,37 @@ describe('AuthPage', () => {
       </BrowserRouter>,
     );
     fireEvent.click(screen.getByRole('button', { name: 'ログイン' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'メールアドレスとパスワードを入力してください',
-    );
+    expect(await screen.findByText('メールアドレスとパスワードを入力してください')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    const email = screen.getByLabelText('メールアドレス');
+    const password = screen.getByLabelText('パスワード');
+    expect(email).toHaveAttribute('aria-invalid', 'true');
+    expect(password).toHaveAttribute('aria-invalid', 'true');
+    expect(document.activeElement).toBe(email);
     expect(signIn).not.toHaveBeenCalled();
     expect(scrollIntoView).toHaveBeenCalled();
+  });
+
+  it('登録で確認パスワードが不一致のとき確認欄にフォーカスする', async () => {
+    const signUp = vi.fn();
+    vi.mocked(authStore.useAuthStore).mockImplementation((selector) =>
+      selector(createAuthState({ signUp })),
+    );
+    render(
+      <BrowserRouter>
+        <AuthPage />
+      </BrowserRouter>,
+    );
+    fireEvent.click(screen.getByText('登録'));
+    fireEvent.change(screen.getByLabelText('メールアドレス'), { target: { value: 'new@example.com' } });
+    fireEvent.change(screen.getByLabelText('ユーザー名'), { target: { value: 'newuser' } });
+    fireEvent.change(screen.getByLabelText('パスワード'), { target: { value: 'password123' } });
+    fireEvent.change(screen.getByLabelText('パスワード（確認）'), { target: { value: 'mismatch' } });
+    fireEvent.click(screen.getByText('登録'));
+    const confirm = screen.getByLabelText('パスワード（確認）');
+    expect(confirm).toHaveAttribute('aria-invalid', 'true');
+    expect(document.activeElement).toBe(confirm);
+    expect(signUp).not.toHaveBeenCalled();
   });
 
   it('ログインフォームのバリデーションとsignIn呼び出し', async () => {
@@ -146,6 +172,75 @@ describe('AuthPage', () => {
     await waitFor(() => {
       expect(signUp).toHaveBeenCalledWith('new@example.com', 'password123', 'newuser', undefined);
     });
+  });
+
+  it('ログインパスワード欄で表示切替しても name / autocomplete / id を変えない', () => {
+    vi.mocked(authStore.useAuthStore).mockImplementation((selector) =>
+      selector(createAuthState()),
+    );
+    render(
+      <BrowserRouter>
+        <AuthPage />
+      </BrowserRouter>,
+    );
+    const passwordInput = screen.getByLabelText('パスワード');
+    const toggle = screen.getByRole('button', { name: 'パスワードを表示' });
+    fireEvent.click(toggle);
+    expect(passwordInput).toHaveAttribute('type', 'text');
+    expect(passwordInput).toHaveAttribute('name', 'password');
+    expect(passwordInput).toHaveAttribute('id', 'current-password');
+    expect(passwordInput).toHaveAttribute('autocomplete', 'current-password');
+  });
+
+  it('登録フォームのパスワード欄それぞれに表示切替がある', () => {
+    vi.mocked(authStore.useAuthStore).mockImplementation((selector) =>
+      selector(createAuthState()),
+    );
+    render(
+      <BrowserRouter>
+        <AuthPage />
+      </BrowserRouter>,
+    );
+    fireEvent.click(screen.getByText('登録'));
+    const showToggles = screen.getAllByRole('button', { name: 'パスワードを表示' });
+    expect(showToggles).toHaveLength(2);
+  });
+
+  it('ログインフォームの入力に autofill 向けの name / autocomplete を付与する', () => {
+    vi.mocked(authStore.useAuthStore).mockImplementation((selector) =>
+      selector(createAuthState()),
+    );
+    render(
+      <BrowserRouter>
+        <AuthPage />
+      </BrowserRouter>,
+    );
+    const emailInput = screen.getByLabelText('メールアドレス');
+    expect(emailInput).toHaveAttribute('name', 'email');
+    expect(emailInput).toHaveAttribute('autocomplete', 'username');
+    const passwordInput = screen.getByLabelText('パスワード');
+    expect(passwordInput).toHaveAttribute('name', 'password');
+    expect(passwordInput).toHaveAttribute('id', 'current-password');
+    expect(passwordInput).toHaveAttribute('autocomplete', 'current-password');
+  });
+
+  it('登録フォームの入力に autofill 向けの name / autocomplete を付与する', () => {
+    vi.mocked(authStore.useAuthStore).mockImplementation((selector) =>
+      selector(createAuthState()),
+    );
+    render(
+      <BrowserRouter>
+        <AuthPage />
+      </BrowserRouter>,
+    );
+    fireEvent.click(screen.getByText('登録'));
+    expect(screen.getByLabelText('メールアドレス')).toHaveAttribute('name', 'email');
+    expect(screen.getByLabelText('メールアドレス')).toHaveAttribute('autocomplete', 'username');
+    expect(screen.getByLabelText('ユーザー名')).toHaveAttribute('name', 'username');
+    expect(screen.getByLabelText('ユーザー名')).toHaveAttribute('autocomplete', 'nickname');
+    expect(screen.getByLabelText('パスワード')).toHaveAttribute('name', 'new-password');
+    expect(screen.getByLabelText('パスワード')).toHaveAttribute('autocomplete', 'new-password');
+    expect(screen.getByLabelText('パスワード（確認）')).toHaveAttribute('name', 'new-password');
   });
 
   it('パスワードリセットフォームのバリデーションとresetPassword呼び出し', async () => {
