@@ -265,8 +265,8 @@ const WaypointList: React.FC<WaypointListProps> = ({ layout = 'full', flightPlan
       <ul className="min-w-0">
         {flightPlan.waypoints.map((waypoint: Waypoint, index: number) => (
           <li key={index} className="mb-4 p-3 sm:p-4 border rounded-lg border-gray-700 bg-gray-700 min-w-0">
-            <div className="flex justify-between items-start gap-2 min-w-0">
-              <div className="flex items-center space-x-2 min-w-0 flex-1">
+            <div className="flex flex-wrap sm:flex-nowrap justify-between items-start gap-2 min-w-0">
+              <div className="flex items-center space-x-2 min-w-0 flex-1 order-1 max-sm:min-w-0">
                 <MapPin className="w-4 h-4 shrink-0 text-blue-500" />
                 {/* ウェイポイント名 (1行目) */}
                 {editingWaypointIndex === index ? (
@@ -287,7 +287,7 @@ const WaypointList: React.FC<WaypointListProps> = ({ layout = 'full', flightPlan
                       }
                     }}
                     autoFocus
-                    className="mt-1 block rounded-md border-gray-700 shadow-sm bg-gray-800 text-gray-50"
+                    className="mt-1 block min-w-0 w-full max-w-full flex-1 rounded-md border-gray-700 shadow-sm bg-gray-800 text-gray-50"
                   />
                 ) : (
                   <button
@@ -301,14 +301,17 @@ const WaypointList: React.FC<WaypointListProps> = ({ layout = 'full', flightPlan
 
               {/* 編集モードの場合、保存とキャンセルボタンを表示 */}
               {editingMode !== null && editingIndex === index && (
-                <div className="space-x-2">
-                  <button onClick={handleSaveEdit} className="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600">保存</button>
-                  <button onClick={handleCancelEdit} className="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600">キャンセル</button>
+                <div
+                  data-testid={`waypoint-edit-actions-${index}`}
+                  className="flex shrink-0 gap-2 order-3 max-sm:basis-full max-sm:justify-end sm:order-2"
+                >
+                  <button onClick={handleSaveEdit} className="shrink-0 px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600">保存</button>
+                  <button onClick={handleCancelEdit} className="shrink-0 px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600">キャンセル</button>
                 </div>
               )}
 
-              {/* ウェイポイントの移動と削除ボタン */}
-              <div className="flex items-center space-x-1 shrink-0">
+              {/* ウェイポイントの移動と削除ボタン（狭い幅では名前行の右端に並べ、折り返しで保存行と分離） */}
+              <div className="flex items-center space-x-1 shrink-0 order-2 sm:order-3">
                 <button onClick={() => handleMoveWaypointUp(index)} className="p-1 rounded-full hover:bg-gray-700 text-gray-50" aria-label="Move Waypoint Up"><ChevronUp className="w-4 h-4" /></button>
                 <button onClick={() => handleMoveWaypointDown(index)} className="p-1 rounded-full hover:bg-gray-700 text-gray-50" aria-label="Move Waypoint Down"><ChevronDown className="w-4 h-4" /></button>
                 <button onClick={() => handleRemoveWaypoint(index)} className="p-1 rounded-full hover:bg-red-700 text-red-500" aria-label="Remove Waypoint">
