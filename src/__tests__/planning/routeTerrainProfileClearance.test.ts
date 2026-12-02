@@ -9,7 +9,6 @@ import {
   buildRouteTerrainProfile,
   latLonToGsiDemTilePixel,
   resetRouteTerrainInFlightFetchesForTests,
-  terrainFtFromDemPixelBuffer,
   terrainSampleAtLatLon,
 } from '../../pages/planning/components/flight/flightViewer3d/routeTerrainProfile';
 import {
