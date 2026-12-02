@@ -1,6 +1,7 @@
 import type { Airport, FlightPlan } from '../../../../../types';
 import type { Waypoint3D } from './types';
 import { labelForFlightNode } from '../../../utils/waypointDisplayName';
+import { breakpointsFromFlightPlan } from '../../../profile/routeSegmentGeometry';
 
 function airportElevFt(airport: Airport | undefined): number {
   const raw = airport?.properties?.['Elev(ft)'];
@@ -8,10 +9,7 @@ function airportElevFt(airport: Airport | undefined): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-/**
- * Planning の FlightPlan から 3D プレビュー用ウェイポイント列を作る。
- */
-export function flightPlanToWaypoint3D(plan: FlightPlan): Waypoint3D[] | null {
+function flightPlanToWaypoint3DLegacy(plan: FlightPlan): Waypoint3D[] | null {
   const nodes: Array<{ name: string; lat: number; lon: number; altFt: number; speedKts?: number }> =
     [];
   const cruiseAlt = plan.altitude > 0 ? plan.altitude : 3000;
@@ -55,4 +53,22 @@ export function flightPlanToWaypoint3D(plan: FlightPlan): Waypoint3D[] | null {
 
   if (nodes.length < 2) return null;
   return nodes;
+}
+
+/**
+ * Planning の FlightPlan から 3D プレビュー用ウェイポイント列を作る。
+ * NavLog の routeSegments（TOC/TOD・区間高度）がある場合はそれに揃える。
+ */
+export function flightPlanToWaypoint3D(plan: FlightPlan): Waypoint3D[] | null {
+  const navBreakpoints = breakpointsFromFlightPlan(plan);
+  if (navBreakpoints) {
+    return navBreakpoints.map((bp) => ({
+      name: bp.label,
+      lat: bp.lat,
+      lon: bp.lon,
+      altFt: bp.plannedFt,
+      speedKts: bp.speedKts,
+    }));
+  }
+  return flightPlanToWaypoint3DLegacy(plan);
 }
