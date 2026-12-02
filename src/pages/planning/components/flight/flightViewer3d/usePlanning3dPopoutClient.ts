@@ -54,7 +54,7 @@ export function usePlanning3dPopoutClient(): Planning3dPopoutClientState & {
       const applied = applyPlanning3dPopoutState(revisionRef.current, msg);
       if (!applied) return;
       revisionRef.current = applied.revision;
-      setState(applied.next);
+      setState({ ...applied.next, isProUser: isProFromAuth });
       return;
     }
     if (msg.type === 'viewer-ui') {
@@ -63,7 +63,7 @@ export function usePlanning3dPopoutClient(): Planning3dPopoutClientState & {
       revisionRef.current = applied.revision;
       setState((prev) => ({ ...prev, viewerUi: applied.viewerUi, revision: applied.revision }));
     }
-  }, []);
+  }, [isProFromAuth]);
 
   useEffect(() => {
     if (typeof BroadcastChannel === 'undefined') return undefined;
