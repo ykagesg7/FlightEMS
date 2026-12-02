@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { aircraftPresets } from '../../data/aircraftPresets';
+import { computeNavLog } from '../../pages/planning/nav/computeNavLog';
 import type { RouteSegment } from '../../types';
 import {
   createDefaultPlanning3dViewerUi,
@@ -61,6 +63,45 @@ describe('derivePlannedPreviewAltitudeFt', () => {
     const ui = createDefaultPlanning3dViewerUi(lowWaypoints, cruiseSegments);
     expect(ui.viewControls.previewAltitudeFt).toBe(15_000);
     expect(createFlightViewControls(lowWaypoints, cruiseSegments).previewAltitudeFt).toBe(15_000);
+  });
+
+  it('short hop without cruise matches NavLog displayed altitude, not endAltitudeFt at TOC', () => {
+    const log = computeNavLog({
+      plan: {
+        speed: 250,
+        altitude: 30_000,
+        departureTime: '10:00',
+        groundTempC: 15,
+        groundElevationFt: 135,
+        aircraftId: 't4',
+        initialFuelLb: 5000,
+        taxiFuelLb: 200,
+        reserveFuelLb: 800,
+        cruiseFuelFlowLbPerHr: 2200,
+      },
+      points: [
+        { id: 'RJAA', latitude: 35.7653, longitude: 140.3856, elevationFt: 135 },
+        { id: 'RJTL', latitude: 35.7989, longitude: 140.0122, elevationFt: 96 },
+      ],
+      includeVerticalProfile: true,
+      preset: aircraftPresets[0],
+    });
+    expect(log.segments.some((s) => s.phase === 'cruise')).toBe(false);
+    const climb = log.segments.find((s) => s.to === 'TOC');
+    expect(climb).toBeDefined();
+    expect(climb!.endAltitudeFt).toBe(30_000);
+    expect(climb!.altitude).toBeGreaterThanOrEqual(15_000);
+    expect(climb!.altitude).toBeLessThan(15_500);
+
+    const planned = derivePlannedPreviewAltitudeFt([], log.segments);
+    expect(planned).toBe(climb!.altitude);
+    expect(planned).toBeLessThan(20_000);
+
+    const { minFt, maxFt } = previewAltitudeSliderBounds(planned);
+    expect(minFt).toBeLessThanOrEqual(planned);
+    expect(maxFt).toBeGreaterThanOrEqual(planned);
+    expect(minFt).toBeLessThan(20_000);
+    expect(maxFt).toBeLessThan(35_000);
   });
 });
 

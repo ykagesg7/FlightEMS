@@ -42,28 +42,36 @@ export type FlightViewControls = {
 
 export const PREVIEW_ALTITUDE_STEP_FT = 500;
 
-/** NavLog の巡航高度（routeSegments）を優先し、無ければ waypoint の最大 altFt。 */
+/** NavLog テーブルの「高度」列と同じ値（`FlightSummary` の `segment.altitude`）。 */
+export function navLogDisplayedAltitudeFt(segment: RouteSegment): number {
+  if (Number.isFinite(segment.altitude)) {
+    return segment.altitude;
+  }
+  if (typeof segment.endAltitudeFt === 'number' && Number.isFinite(segment.endAltitudeFt)) {
+    return segment.endAltitudeFt;
+  }
+  if (typeof segment.startAltitudeFt === 'number' && Number.isFinite(segment.startAltitudeFt)) {
+    return segment.startAltitudeFt;
+  }
+  return 3000;
+}
+
+/**
+ * 3D プレビュー機体の計画高度。NavLog 表示（segment.altitude）に揃える。
+ * cruise 区間があればその表示高度の最大、無ければ全区間の表示高度の最大。
+ */
 export function derivePlannedPreviewAltitudeFt(
   waypoints: Waypoint3D[],
   routeSegments?: RouteSegment[],
 ): number {
   if (routeSegments?.length) {
-    const cruiseAlts = routeSegments
-      .filter((s) => s.phase === 'cruise')
-      .map((s) =>
-        typeof s.endAltitudeFt === 'number' ? s.endAltitudeFt : s.altitude,
-      )
-      .filter((a): a is number => Number.isFinite(a));
-    if (cruiseAlts.length > 0) {
-      return Math.max(...cruiseAlts);
-    }
-    const segmentAlts = routeSegments
-      .map((s) =>
-        typeof s.endAltitudeFt === 'number' ? s.endAltitudeFt : s.altitude,
-      )
-      .filter((a): a is number => Number.isFinite(a));
-    if (segmentAlts.length > 0) {
-      return Math.max(...segmentAlts);
+    const cruiseSegments = routeSegments.filter((s) => s.phase === 'cruise');
+    const source = cruiseSegments.length > 0 ? cruiseSegments : routeSegments;
+    const displayed = source
+      .map(navLogDisplayedAltitudeFt)
+      .filter((a) => Number.isFinite(a));
+    if (displayed.length > 0) {
+      return Math.max(...displayed);
     }
   }
   if (waypoints.length === 0) return 3000;
