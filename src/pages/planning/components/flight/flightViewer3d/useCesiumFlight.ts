@@ -50,6 +50,11 @@ import {
   isRouteAirPolylineEntityId,
 } from './routeClearanceRouteGraphics';
 import { buildRouteTerrainProfile, type RouteTerrainProfilePoint } from './routeTerrainProfile';
+import { clearanceProfileInputReady } from './planning3dClearanceEligibility';
+import {
+  deriveRouteClearanceTerrainStatus,
+  type RouteClearanceTerrainStatus,
+} from './routeClearanceProfileStatus';
 import type { FlightPlan } from '../../../../../types';
 import { updateCockpitWaypointLabelVisibility } from './flightViewerCockpitLayers';
 import {
@@ -75,7 +80,7 @@ const ROUTE_GROUND_POLYLINE_ID = 'flight-viewer-route-ground-line';
 /** コックピット用地上ラベル・ルートの scaleByDistance（約 10 nm まで読める） */
 const COCKPIT_GROUND_LABEL_SCALE = new NearFarScalar(500, 1.4, 185_200, 0.72);
 
-export type RouteClearanceTerrainStatus = 'idle' | 'loading' | 'ready' | 'unavailable';
+export type { RouteClearanceTerrainStatus };
 
 export type UseCesiumFlightOptions = {
   /** マウント済みコンテナ（callback ref で渡す） */
@@ -629,7 +634,7 @@ export function useCesiumFlight({
 
   useEffect(() => {
     const plan = flightPlan;
-    const canSample = Boolean(plan?.routeSegments?.length && plan.departure);
+    const canSample = clearanceProfileInputReady(plan);
     if (!ready || !canSample) {
       clearanceProfileRef.current = null;
       setClearanceTerrainStatus('idle');
@@ -648,10 +653,11 @@ export function useCesiumFlight({
           setClearanceTerrainStatus('unavailable');
           return;
         }
+        const derived = deriveRouteClearanceTerrainStatus(profile);
         clearanceProfileRef.current = profile;
-        setClearanceTerrainStatus('ready');
+        setClearanceTerrainStatus(derived);
         const viewer = viewerRef.current;
-        if (viewer && !viewer.isDestroyed()) {
+        if (viewer && !viewer.isDestroyed() && (derived === 'ready' || derived === 'partial')) {
           applyCachedClearancePolylines(viewer);
         }
       })
@@ -670,7 +676,10 @@ export function useCesiumFlight({
   useEffect(() => {
     const viewer = viewerRef.current;
     if (!viewer || viewer.isDestroyed() || !ready) return;
-    if (clearanceTerrainStatus !== 'ready' || !clearanceProfileRef.current?.length) return;
+    if (clearanceTerrainStatus !== 'ready' && clearanceTerrainStatus !== 'partial') {
+      return;
+    }
+    if (!clearanceProfileRef.current?.length) return;
     applyCachedClearancePolylines(viewer);
   }, [clearanceThresholdFt, ready, clearanceTerrainStatus, applyCachedClearancePolylines]);
 

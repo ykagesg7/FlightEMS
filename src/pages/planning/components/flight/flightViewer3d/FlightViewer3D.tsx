@@ -14,6 +14,7 @@ import {
 import type { FlightViewer3DProps } from './types';
 import { derivePlannedPreviewAltitudeFt } from './types';
 import { loadFlightPlanDraft } from '../../../flightPlanDraft';
+import { shouldShowClearanceAirportHint } from './planning3dClearanceEligibility';
 import { useCesiumFlight } from './useCesiumFlight';
 
 export type { FlightViewer3DProps, Waypoint3D } from './types';
@@ -106,6 +107,11 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
     flightPlan: resolvedFlightPlan,
     clearanceThresholdFt,
   });
+
+  const showClearanceAirportHint = useMemo(
+    () => shouldShowClearanceAirportHint(resolvedFlightPlan, clearanceTerrainStatus),
+    [resolvedFlightPlan, clearanceTerrainStatus],
+  );
 
   const plannedAltFt = useMemo(
     () => derivePlannedPreviewAltitudeFt(resolvedWaypoints, routeSegments),
@@ -208,6 +214,7 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
         previewAltitudeMaxFt={previewAltitudeMaxFt}
         clearanceThresholdFt={clearanceThresholdFt}
         clearanceTerrainStatus={clearanceTerrainStatus}
+        showClearanceAirportHint={showClearanceAirportHint}
         onTogglePlay={togglePlay}
         onSeekProgress={seekProgress}
         onCameraModeChange={(mode) => setViewerUi({ ...viewerUi, cameraMode: mode })}

@@ -151,6 +151,7 @@ describe('route path sampling', () => {
       fetchFn: vi.fn(async () => ({ ok: false, status: 404 } as Response)),
     });
     const pt = profile![0]!;
+    expect(pt.terrainKnown).toBe(true);
     const terrainFt = terrainFtFromDemPixelBuffer(buffer, pixelX, pixelY);
     expect(pt.clearanceFt).toBeCloseTo(pt.plannedFt - terrainFt, 3);
   });

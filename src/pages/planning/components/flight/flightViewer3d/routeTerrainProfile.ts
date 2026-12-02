@@ -18,9 +18,11 @@ export type RouteTerrainProfilePoint = {
   distanceNm: number;
   lat: number;
   lon: number;
-  terrainFt: number;
+  /** 地形が取得できたときのみ数値。未取得は null（0 ft と混同しない） */
+  terrainFt: number | null;
   plannedFt: number;
-  clearanceFt: number;
+  clearanceFt: number | null;
+  terrainKnown: boolean;
 };
 
 export type DemTilePixelBuffer = {
@@ -134,18 +136,28 @@ async function loadDemTilePixels(
   return promise;
 }
 
-async function terrainFtAtLatLon(
+export type TerrainSampleAtLatLon = {
+  terrainFt: number | null;
+  terrainKnown: boolean;
+};
+
+export async function terrainSampleAtLatLon(
   lat: number,
   lon: number,
   level: number,
   cache: GsiDemTileCache,
   pixelCache: Map<string, DemTilePixelBuffer>,
   fetchFn: typeof fetch,
-): Promise<number> {
+): Promise<TerrainSampleAtLatLon> {
   const { tileX, tileY, pixelX, pixelY } = latLonToGsiDemTilePixel(lat, lon, level);
   const buffer = await loadDemTilePixels(level, tileX, tileY, cache, pixelCache, fetchFn);
-  if (!buffer) return 0;
-  return terrainFtFromDemPixelBuffer(buffer, pixelX, pixelY);
+  if (!buffer) {
+    return { terrainFt: null, terrainKnown: false };
+  }
+  return {
+    terrainFt: terrainFtFromDemPixelBuffer(buffer, pixelX, pixelY),
+    terrainKnown: true,
+  };
 }
 
 /** routeSegments 未生成時は null */
@@ -176,7 +188,7 @@ export async function buildRouteTerrainProfile(
 
   const points: RouteTerrainProfilePoint[] = [];
   for (const sample of pathSamples) {
-    const terrainFt = await terrainFtAtLatLon(
+    const sampleTerrain = await terrainSampleAtLatLon(
       sample.lat,
       sample.lon,
       level,
@@ -185,13 +197,18 @@ export async function buildRouteTerrainProfile(
       fetchFn,
     );
     const plannedFt = sample.plannedFt;
+    const clearanceFt =
+      sampleTerrain.terrainKnown && sampleTerrain.terrainFt !== null
+        ? plannedFt - sampleTerrain.terrainFt
+        : null;
     points.push({
       distanceNm: sample.distanceNm,
       lat: sample.lat,
       lon: sample.lon,
-      terrainFt,
+      terrainFt: sampleTerrain.terrainFt,
       plannedFt,
-      clearanceFt: plannedFt - terrainFt,
+      clearanceFt,
+      terrainKnown: sampleTerrain.terrainKnown,
     });
   }
 

@@ -50,19 +50,32 @@ export function positionAlongNavRouteAtDistanceNm(
 /** NavLog の routeSegments（TOC/TOD 含む）から距離・計画高度付きの折れ点列 */
 export function breakpointsFromFlightPlan(plan: FlightPlan): RouteBreakpoint[] | null {
   const segments = plan.routeSegments;
-  if (!segments?.length || !plan.departure) return null;
+  if (!segments?.length) return null;
+
+  const navPoints = collectNavPoints(plan);
+  if (navPoints.length < 2) return null;
 
   const defaultSpeed = plan.speed > 0 ? plan.speed : 120;
   let cumulative = 0;
   const out: RouteBreakpoint[] = [];
 
   const depPos = positionAlongNavRouteAtDistanceNm(plan, 0);
+  const firstNav = navPoints[0]!;
+  const cruiseAlt = plan.altitude > 0 ? plan.altitude : 3000;
+  const startPlannedFt = plan.departure
+    ? airportElevFt(plan)
+    : firstNav.elevationFt ?? plan.groundElevationFt ?? cruiseAlt;
   out.push({
-    label: plan.departure.value || plan.departure.name || 'DEP',
+    label:
+      plan.departure?.value ||
+      plan.departure?.name ||
+      firstNav.id ||
+      segments[0]?.from ||
+      'DEP',
     lat: depPos.lat,
     lon: depPos.lon,
     distanceNm: 0,
-    plannedFt: airportElevFt(plan),
+    plannedFt: startPlannedFt,
     speedKts: defaultSpeed,
   });
 

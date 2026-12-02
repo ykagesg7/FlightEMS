@@ -18,6 +18,7 @@ export type FlightViewer3DControlsProps = {
   previewAltitudeMaxFt: number;
   clearanceThresholdFt: ClearanceThresholdFt;
   clearanceTerrainStatus: RouteClearanceTerrainStatus;
+  showClearanceAirportHint: boolean;
   onTogglePlay: () => void;
   onSeekProgress: (pct: number) => void;
   onCameraModeChange: (mode: FlightCameraMode) => void;
@@ -39,6 +40,7 @@ export const FlightViewer3DControls: React.FC<FlightViewer3DControlsProps> = ({
   previewAltitudeMaxFt,
   clearanceThresholdFt,
   clearanceTerrainStatus,
+  showClearanceAirportHint,
   onTogglePlay,
   onSeekProgress,
   onCameraModeChange,
@@ -233,7 +235,17 @@ export const FlightViewer3DControls: React.FC<FlightViewer3DControlsProps> = ({
       ) : null}
       {clearanceTerrainStatus === 'unavailable' ? (
         <p className="text-amber-100/90" data-testid="flight-viewer-clearance-unavailable" role="status">
-          地形を取得できず、余裕判定を行っていません。
+          地形を取得できず、余裕判定を行っていません（経路中心線の地点でデータが取得できませんでした）。
+        </p>
+      ) : null}
+      {clearanceTerrainStatus === 'partial' ? (
+        <p className="text-amber-100/90" data-testid="flight-viewer-clearance-partial" role="status">
+          一部の地点で地形を取得できませんでした。取得できた区間のみ赤く表示しています。
+        </p>
+      ) : null}
+      {showClearanceAirportHint ? (
+        <p className="text-gray-400" data-testid="flight-viewer-clearance-airport-hint">
+          出発・到着空港を設定するか、経由地を2点以上入れると、余裕判定を開始できます。
         </p>
       ) : null}
       <p className="max-w-[min(100%,24rem)] text-gray-500 leading-snug">

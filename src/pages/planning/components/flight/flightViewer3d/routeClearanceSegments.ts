@@ -16,15 +16,31 @@ export function parseClearanceThresholdFt(raw: unknown): ClearanceThresholdFt {
     : DEFAULT_CLEARANCE_THRESHOLD_FT;
 }
 
-/** 余裕がしきい値「未満」なら真（赤区間） */
-export function isInsufficientClearance(clearanceFt: number, thresholdFt: number): boolean {
-  return clearanceFt < thresholdFt;
+export type ClearancePointClass = 'insufficient' | 'sufficient' | 'unknown';
+
+export function classifyClearancePoint(
+  point: RouteTerrainProfilePoint,
+  thresholdFt: number,
+): ClearancePointClass {
+  if (!point.terrainKnown || point.clearanceFt === null) {
+    return 'unknown';
+  }
+  return point.clearanceFt < thresholdFt ? 'insufficient' : 'sufficient';
+}
+
+/** 余裕がしきい値「未満」なら真（赤区間）。地形未取得は偽 */
+export function isInsufficientClearance(point: RouteTerrainProfilePoint, thresholdFt: number): boolean {
+  return classifyClearancePoint(point, thresholdFt) === 'insufficient';
 }
 
 export type RouteClearancePolylineSegment = {
   insufficient: boolean;
   points: RouteTerrainProfilePoint[];
 };
+
+function segmentInsufficientFromClass(klass: ClearancePointClass): boolean {
+  return klass === 'insufficient';
+}
 
 /**
  * 連続する同じ判定の点をまとめ、描画用ポリライン区間に分割する（中心線サンプル点ベース）。
@@ -36,9 +52,10 @@ export function splitRouteTerrainProfileByClearance(
   if (profile.length === 0) return [];
   if (profile.length === 1) {
     const only = profile[0]!;
+    const klass = classifyClearancePoint(only, thresholdFt);
     return [
       {
-        insufficient: isInsufficientClearance(only.clearanceFt, thresholdFt),
+        insufficient: segmentInsufficientFromClass(klass),
         points: [only, only],
       },
     ];
@@ -46,24 +63,29 @@ export function splitRouteTerrainProfileByClearance(
 
   const tagged = profile.map((p) => ({
     point: p,
-    insufficient: isInsufficientClearance(p.clearanceFt, thresholdFt),
+    klass: classifyClearancePoint(p, thresholdFt),
   }));
 
   const segments: RouteClearancePolylineSegment[] = [];
   let runStart = 0;
   for (let i = 1; i <= tagged.length; i++) {
     const atEnd = i === tagged.length;
-    const prevFlag = tagged[i - 1]!.insufficient;
-    const boundary =
-      atEnd || tagged[i]!.insufficient !== prevFlag;
+    const prevKlass = tagged[i - 1]!.klass;
+    const boundary = atEnd || tagged[i]!.klass !== prevKlass;
     if (!boundary) continue;
 
     const run = tagged.slice(runStart, i).map((t) => t.point);
     if (run.length === 1) {
       const bridge = run[0]!;
-      segments.push({ insufficient: prevFlag, points: [bridge, bridge] });
+      segments.push({
+        insufficient: segmentInsufficientFromClass(prevKlass),
+        points: [bridge, bridge],
+      });
     } else {
-      segments.push({ insufficient: prevFlag, points: run });
+      segments.push({
+        insufficient: segmentInsufficientFromClass(prevKlass),
+        points: run,
+      });
     }
     runStart = i;
   }
