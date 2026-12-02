@@ -1,15 +1,18 @@
 import React from 'react';
+import type { RouteSegment } from '../../../../../types';
 import type { Waypoint3D } from './types';
 import { FlightViewer3DSuspense } from './FlightViewer3DSuspense';
 import { usePlanning3dPopoutHost } from './usePlanning3dPopoutHost';
 
 type PlanningFlightViewer3DPanelProps = {
   waypoints: Waypoint3D[];
+  routeSegments: RouteSegment[];
   isProUser: boolean;
 };
 
 export const PlanningFlightViewer3DPanel: React.FC<PlanningFlightViewer3DPanelProps> = ({
   waypoints,
+  routeSegments,
   isProUser,
 }) => {
   const {
@@ -20,7 +23,7 @@ export const PlanningFlightViewer3DPanel: React.FC<PlanningFlightViewer3DPanelPr
     dismissPopupBlocked,
     viewerUi,
     setViewerUi,
-  } = usePlanning3dPopoutHost(waypoints, isProUser);
+  } = usePlanning3dPopoutHost(waypoints, routeSegments, isProUser);
 
   return (
     <div data-testid="planning-flight-viewer-3d-panel">
@@ -57,6 +60,7 @@ export const PlanningFlightViewer3DPanel: React.FC<PlanningFlightViewer3DPanelPr
           </div>
           <FlightViewer3DSuspense
             waypoints={waypoints}
+            routeSegments={routeSegments}
             isProUser={isProUser}
             viewerUi={viewerUi}
             onViewerUiChange={setViewerUi}

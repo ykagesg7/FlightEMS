@@ -1,3 +1,4 @@
+import type { RouteSegment } from '../../../../../types';
 import type { Planning3dViewerUiState } from './planning3dViewerUi';
 
 export interface Waypoint3D {
@@ -10,6 +11,8 @@ export interface Waypoint3D {
 
 export interface FlightViewer3DProps {
   waypoints: Waypoint3D[];
+  /** NavLog 計画高度の算出に使用（未指定時は waypoint のみ） */
+  routeSegments?: RouteSegment[];
   initialMode?: 'gsi' | 'google';
   isProUser?: boolean;
   /** Planning ホスト／ポップアウト同期用。未指定時はコンポーネント内で状態を保持 */
@@ -39,14 +42,40 @@ export type FlightViewControls = {
 
 export const PREVIEW_ALTITUDE_STEP_FT = 500;
 
-export function derivePlannedPreviewAltitudeFt(waypoints: Waypoint3D[]): number {
+/** NavLog の巡航高度（routeSegments）を優先し、無ければ waypoint の最大 altFt。 */
+export function derivePlannedPreviewAltitudeFt(
+  waypoints: Waypoint3D[],
+  routeSegments?: RouteSegment[],
+): number {
+  if (routeSegments?.length) {
+    const cruiseAlts = routeSegments
+      .filter((s) => s.phase === 'cruise')
+      .map((s) =>
+        typeof s.endAltitudeFt === 'number' ? s.endAltitudeFt : s.altitude,
+      )
+      .filter((a): a is number => Number.isFinite(a));
+    if (cruiseAlts.length > 0) {
+      return Math.max(...cruiseAlts);
+    }
+    const segmentAlts = routeSegments
+      .map((s) =>
+        typeof s.endAltitudeFt === 'number' ? s.endAltitudeFt : s.altitude,
+      )
+      .filter((a): a is number => Number.isFinite(a));
+    if (segmentAlts.length > 0) {
+      return Math.max(...segmentAlts);
+    }
+  }
   if (waypoints.length === 0) return 3000;
   return Math.max(...waypoints.map((w) => w.altFt));
 }
 
-export function createFlightViewControls(waypoints: Waypoint3D[]): FlightViewControls {
+export function createFlightViewControls(
+  waypoints: Waypoint3D[],
+  routeSegments?: RouteSegment[],
+): FlightViewControls {
   return {
-    previewAltitudeFt: derivePlannedPreviewAltitudeFt(waypoints),
+    previewAltitudeFt: derivePlannedPreviewAltitudeFt(waypoints, routeSegments),
     chaseDistanceM: 650,
     chasePitchDeg: -18,
   };

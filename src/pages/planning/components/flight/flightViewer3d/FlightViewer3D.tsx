@@ -1,12 +1,14 @@
 import { Dialog, Transition } from '@headlessui/react';
-import React, { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import 'cesium/Build/Cesium/Widgets/widgets.css';
 import { FUKUOKA_VFR_SAMPLE_WAYPOINTS } from './fukuokaVfrSample';
 import { shouldShowGooglePhotorealistic3dProUpsell } from './googlePhotorealistic3dAccess';
 import { FlightViewer3DControls } from './flightViewer3dControls';
 import {
   createDefaultPlanning3dViewerUi,
+  planning3dRouteGeometryKey,
   previewAltitudeSliderBounds,
+  syncViewControlsPlannedPreviewAltitude,
   type Planning3dViewerUiState,
 } from './planning3dViewerUi';
 import type { FlightViewer3DProps } from './types';
@@ -17,6 +19,7 @@ export type { FlightViewer3DProps, Waypoint3D } from './types';
 
 export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
   waypoints,
+  routeSegments,
   initialMode = 'gsi',
   isProUser = false,
   viewerUi: viewerUiProp,
@@ -29,9 +32,11 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
     [waypoints],
   );
   const [internalUi, setInternalUi] = useState<Planning3dViewerUiState>(() => ({
-    ...createDefaultPlanning3dViewerUi(resolvedWaypoints),
+    ...createDefaultPlanning3dViewerUi(resolvedWaypoints, routeSegments),
     imageryMode: initialMode,
   }));
+  const routeKeyRef = useRef(planning3dRouteGeometryKey(resolvedWaypoints));
+  const userAdjustedPreviewRef = useRef(false);
   const isControlled = viewerUiProp !== undefined && onViewerUiChange !== undefined;
   const viewerUi = isControlled ? viewerUiProp! : internalUi;
 
@@ -48,12 +53,28 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
 
   useEffect(() => {
     if (isControlled) return;
-    const planned = derivePlannedPreviewAltitudeFt(resolvedWaypoints);
-    setInternalUi((prev) => ({
-      ...prev,
-      viewControls: { ...prev.viewControls, previewAltitudeFt: planned },
-    }));
-  }, [resolvedWaypoints, isControlled]);
+    const routeKey = planning3dRouteGeometryKey(resolvedWaypoints);
+    const routeChanged = routeKey !== routeKeyRef.current;
+    if (routeChanged) {
+      routeKeyRef.current = routeKey;
+      userAdjustedPreviewRef.current = false;
+    }
+    const planned = derivePlannedPreviewAltitudeFt(resolvedWaypoints, routeSegments);
+    if (!routeChanged && userAdjustedPreviewRef.current) {
+      return;
+    }
+    setInternalUi((prev) => {
+      const nextControls = syncViewControlsPlannedPreviewAltitude(
+        prev.viewControls,
+        planned,
+        userAdjustedPreviewRef.current,
+      );
+      if (nextControls === prev.viewControls) {
+        return prev;
+      }
+      return { ...prev, viewControls: nextControls };
+    });
+  }, [resolvedWaypoints, routeSegments, isControlled]);
 
   const { imageryMode, cameraMode, viewControls, playbackSpeed } = viewerUi;
   const [proUpsellOpen, setProUpsellOpen] = useState(false);
@@ -69,8 +90,8 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
   });
 
   const plannedAltFt = useMemo(
-    () => derivePlannedPreviewAltitudeFt(resolvedWaypoints),
-    [resolvedWaypoints],
+    () => derivePlannedPreviewAltitudeFt(resolvedWaypoints, routeSegments),
+    [resolvedWaypoints, routeSegments],
   );
   const { minFt: previewAltitudeMinFt, maxFt: previewAltitudeMaxFt } = useMemo(
     () => previewAltitudeSliderBounds(plannedAltFt),
@@ -170,7 +191,12 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
         onTogglePlay={togglePlay}
         onSeekProgress={seekProgress}
         onCameraModeChange={(mode) => setViewerUi({ ...viewerUi, cameraMode: mode })}
-        onViewControlsChange={(next) => setViewerUi({ ...viewerUi, viewControls: next })}
+        onViewControlsChange={(next) => {
+          if (next.previewAltitudeFt !== viewControls.previewAltitudeFt) {
+            userAdjustedPreviewRef.current = true;
+          }
+          setViewerUi({ ...viewerUi, viewControls: next });
+        }}
         onPlaybackSpeedChange={(speed) => setViewerUi({ ...viewerUi, playbackSpeed: speed })}
       />
 
