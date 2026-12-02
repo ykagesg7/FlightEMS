@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { RouteSegment } from '../../../../../types';
 import { derivePlannedPreviewAltitudeFt } from './types';
 import type { Waypoint3D } from './types';
 import {
@@ -13,6 +14,8 @@ import {
 import {
   clonePlanning3dViewerUi,
   createDefaultPlanning3dViewerUi,
+  planning3dRouteGeometryKey,
+  syncViewControlsPlannedPreviewAltitude,
   type Planning3dViewerUiState,
 } from './planning3dViewerUi';
 
@@ -32,31 +35,52 @@ export type UsePlanning3dPopoutHostResult = {
 
 export function usePlanning3dPopoutHost(
   waypoints: Waypoint3D[],
+  routeSegments: RouteSegment[],
   isProUser: boolean,
 ): UsePlanning3dPopoutHostResult {
   const [poppedOut, setPoppedOut] = useState(false);
   const [popupBlocked, setPopupBlocked] = useState(false);
   const [viewerUi, setViewerUiState] = useState<Planning3dViewerUiState>(() =>
-    createDefaultPlanning3dViewerUi(waypoints),
+    createDefaultPlanning3dViewerUi(waypoints, routeSegments),
   );
   const popoutRef = useRef<Window | null>(null);
   const channelRef = useRef<BroadcastChannel | null>(null);
   const revisionRef = useRef(0);
   const waypointsRef = useRef(waypoints);
+  const routeSegmentsRef = useRef(routeSegments);
   const isProRef = useRef(isProUser);
   const viewerUiRef = useRef(viewerUi);
+  const routeKeyRef = useRef(planning3dRouteGeometryKey(waypoints));
+  const userAdjustedPreviewRef = useRef(false);
 
   waypointsRef.current = waypoints;
+  routeSegmentsRef.current = routeSegments;
   isProRef.current = isProUser;
   viewerUiRef.current = viewerUi;
 
   useEffect(() => {
-    const planned = derivePlannedPreviewAltitudeFt(waypoints);
-    setViewerUiState((prev) => ({
-      ...prev,
-      viewControls: { ...prev.viewControls, previewAltitudeFt: planned },
-    }));
-  }, [waypoints]);
+    const routeKey = planning3dRouteGeometryKey(waypoints);
+    const routeChanged = routeKey !== routeKeyRef.current;
+    if (routeChanged) {
+      routeKeyRef.current = routeKey;
+      userAdjustedPreviewRef.current = false;
+    }
+    const planned = derivePlannedPreviewAltitudeFt(waypoints, routeSegments);
+    if (!routeChanged && userAdjustedPreviewRef.current) {
+      return;
+    }
+    setViewerUiState((prev) => {
+      const nextControls = syncViewControlsPlannedPreviewAltitude(
+        prev.viewControls,
+        planned,
+        userAdjustedPreviewRef.current,
+      );
+      if (nextControls === prev.viewControls) {
+        return prev;
+      }
+      return { ...prev, viewControls: nextControls };
+    });
+  }, [waypoints, routeSegments]);
 
   const ensureChannel = useCallback(() => {
     if (typeof BroadcastChannel === 'undefined') return null;
@@ -79,6 +103,7 @@ export function usePlanning3dPopoutHost(
           const applied = applyPlanning3dPopoutViewerUi(revisionRef.current, msg);
           if (!applied) return;
           revisionRef.current = applied.revision;
+          userAdjustedPreviewRef.current = true;
           setViewerUiState(applied.viewerUi);
         }
       };
@@ -100,6 +125,12 @@ export function usePlanning3dPopoutHost(
   const setViewerUi = useCallback(
     (next: Planning3dViewerUiState) => {
       const cloned = clonePlanning3dViewerUi(next);
+      if (
+        cloned.viewControls.previewAltitudeFt !==
+        viewerUiRef.current.viewControls.previewAltitudeFt
+      ) {
+        userAdjustedPreviewRef.current = true;
+      }
       viewerUiRef.current = cloned;
       setViewerUiState(cloned);
       if (poppedOut) {

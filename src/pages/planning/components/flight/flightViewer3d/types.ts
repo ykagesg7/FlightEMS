@@ -1,3 +1,4 @@
+import type { RouteSegment } from '../../../../../types';
 import type { Planning3dViewerUiState } from './planning3dViewerUi';
 
 export interface Waypoint3D {
@@ -10,6 +11,8 @@ export interface Waypoint3D {
 
 export interface FlightViewer3DProps {
   waypoints: Waypoint3D[];
+  /** NavLog 計画高度の算出に使用（未指定時は waypoint のみ） */
+  routeSegments?: RouteSegment[];
   initialMode?: 'gsi' | 'google';
   isProUser?: boolean;
   /** Planning ホスト／ポップアウト同期用。未指定時はコンポーネント内で状態を保持 */
@@ -39,14 +42,48 @@ export type FlightViewControls = {
 
 export const PREVIEW_ALTITUDE_STEP_FT = 500;
 
-export function derivePlannedPreviewAltitudeFt(waypoints: Waypoint3D[]): number {
+/** NavLog テーブルの「高度」列と同じ値（`FlightSummary` の `segment.altitude`）。 */
+export function navLogDisplayedAltitudeFt(segment: RouteSegment): number {
+  if (Number.isFinite(segment.altitude)) {
+    return segment.altitude;
+  }
+  if (typeof segment.endAltitudeFt === 'number' && Number.isFinite(segment.endAltitudeFt)) {
+    return segment.endAltitudeFt;
+  }
+  if (typeof segment.startAltitudeFt === 'number' && Number.isFinite(segment.startAltitudeFt)) {
+    return segment.startAltitudeFt;
+  }
+  return 3000;
+}
+
+/**
+ * 3D プレビュー機体の計画高度。NavLog 表示（segment.altitude）に揃える。
+ * cruise 区間があればその表示高度の最大、無ければ全区間の表示高度の最大。
+ */
+export function derivePlannedPreviewAltitudeFt(
+  waypoints: Waypoint3D[],
+  routeSegments?: RouteSegment[],
+): number {
+  if (routeSegments?.length) {
+    const cruiseSegments = routeSegments.filter((s) => s.phase === 'cruise');
+    const source = cruiseSegments.length > 0 ? cruiseSegments : routeSegments;
+    const displayed = source
+      .map(navLogDisplayedAltitudeFt)
+      .filter((a) => Number.isFinite(a));
+    if (displayed.length > 0) {
+      return Math.max(...displayed);
+    }
+  }
   if (waypoints.length === 0) return 3000;
   return Math.max(...waypoints.map((w) => w.altFt));
 }
 
-export function createFlightViewControls(waypoints: Waypoint3D[]): FlightViewControls {
+export function createFlightViewControls(
+  waypoints: Waypoint3D[],
+  routeSegments?: RouteSegment[],
+): FlightViewControls {
   return {
-    previewAltitudeFt: derivePlannedPreviewAltitudeFt(waypoints),
+    previewAltitudeFt: derivePlannedPreviewAltitudeFt(waypoints, routeSegments),
     chaseDistanceM: 650,
     chasePitchDeg: -18,
   };

@@ -145,7 +145,9 @@ export function loadPlanning3dPopoutFallbackWaypoints(): Waypoint3D[] {
 export function loadPlanning3dPopoutFallbackViewerUi(
   waypoints: Waypoint3D[],
 ): Planning3dViewerUiState {
-  return createDefaultPlanning3dViewerUi(waypoints);
+  const draft = loadFlightPlanDraft();
+  const routeSegments = draft?.routeSegments;
+  return createDefaultPlanning3dViewerUi(waypoints, routeSegments);
 }
 
 export function postPlanning3dPopoutMessage(

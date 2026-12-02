@@ -1,3 +1,4 @@
+import type { RouteSegment } from '../../../../../types';
 import type {
   FlightCameraMode,
   FlightImageryMode,
@@ -5,7 +6,7 @@ import type {
   FlightViewControls,
   Waypoint3D,
 } from './types';
-import { createFlightViewControls } from './types';
+import { createFlightViewControls, derivePlannedPreviewAltitudeFt } from './types';
 
 export type Planning3dViewerUiState = {
   viewControls: FlightViewControls;
@@ -14,9 +15,18 @@ export type Planning3dViewerUiState = {
   imageryMode: FlightImageryMode;
 };
 
-export function createDefaultPlanning3dViewerUi(waypoints: Waypoint3D[]): Planning3dViewerUiState {
+export function planning3dRouteGeometryKey(waypoints: Waypoint3D[]): string {
+  return waypoints
+    .map((w) => `${w.name}\t${w.lat.toFixed(6)}\t${w.lon.toFixed(6)}\t${w.altFt}`)
+    .join('\n');
+}
+
+export function createDefaultPlanning3dViewerUi(
+  waypoints: Waypoint3D[],
+  routeSegments?: RouteSegment[],
+): Planning3dViewerUiState {
   return {
-    viewControls: createFlightViewControls(waypoints),
+    viewControls: createFlightViewControls(waypoints, routeSegments),
     playbackSpeed: 1,
     cameraMode: 'chase',
     imageryMode: 'gsi',
@@ -36,16 +46,33 @@ export function previewAltitudeSliderBounds(plannedAltitudeFt: number): {
   minFt: number;
   maxFt: number;
 } {
-  const minFt = Math.max(500, plannedAltitudeFt - 10_000);
-  const maxFt = Math.min(60_000, plannedAltitudeFt + 15_000);
+  const spanMin = Math.max(500, plannedAltitudeFt - 10_000);
+  const spanMax = Math.min(60_000, plannedAltitudeFt + 15_000);
+  const minFt = Math.min(spanMin, plannedAltitudeFt);
+  const maxFt = Math.max(spanMax, plannedAltitudeFt);
   return { minFt, maxFt };
+}
+
+export function syncViewControlsPlannedPreviewAltitude(
+  viewControls: FlightViewControls,
+  plannedAltitudeFt: number,
+  userAdjustedPreview: boolean,
+): FlightViewControls {
+  const { minFt, maxFt } = previewAltitudeSliderBounds(plannedAltitudeFt);
+  const targetFt = userAdjustedPreview ? viewControls.previewAltitudeFt : plannedAltitudeFt;
+  const clamped = Math.min(maxFt, Math.max(minFt, targetFt));
+  if (clamped === viewControls.previewAltitudeFt) {
+    return viewControls;
+  }
+  return { ...viewControls, previewAltitudeFt: clamped };
 }
 
 export function parsePlanning3dViewerUi(
   raw: unknown,
   waypoints: Waypoint3D[],
+  routeSegments?: RouteSegment[],
 ): Planning3dViewerUiState {
-  const defaults = createDefaultPlanning3dViewerUi(waypoints);
+  const defaults = createDefaultPlanning3dViewerUi(waypoints, routeSegments);
   if (!raw || typeof raw !== 'object') return defaults;
   const rec = raw as Record<string, unknown>;
   const viewRaw = rec.viewControls;
@@ -75,5 +102,15 @@ export function parsePlanning3dViewerUi(
     rec.cameraMode === 'cockpit' ? 'cockpit' : defaults.cameraMode;
   const imageryMode: FlightImageryMode =
     rec.imageryMode === 'google' ? 'google' : defaults.imageryMode;
-  return { viewControls, playbackSpeed, cameraMode, imageryMode };
+  const plannedFt = derivePlannedPreviewAltitudeFt(waypoints, routeSegments);
+  return {
+    viewControls: syncViewControlsPlannedPreviewAltitude(
+      viewControls,
+      plannedFt,
+      typeof (viewRaw as Record<string, unknown> | undefined)?.previewAltitudeFt === 'number',
+    ),
+    playbackSpeed,
+    cameraMode,
+    imageryMode,
+  };
 }
