@@ -24,6 +24,18 @@ describe('planning3dPopoutSync', () => {
     expect(parsed).toEqual({ type: 'state', payload });
   });
 
+  it('syncs clearance threshold through viewer-ui messages', () => {
+    const ui = { ...createDefaultPlanning3dViewerUi(sampleWaypoints), clearanceThresholdFt: 500 as const };
+    const parsed = parsePlanning3dPopoutMessage({
+      type: 'viewer-ui',
+      payload: { revision: 2, viewerUi: ui },
+    });
+    expect(parsed?.type).toBe('viewer-ui');
+    if (parsed?.type === 'viewer-ui') {
+      expect(parsed.payload.viewerUi.clearanceThresholdFt).toBe(500);
+    }
+  });
+
   it('ignores stale revisions', () => {
     const newer = applyPlanning3dPopoutState(5, {
       type: 'state',

@@ -1,4 +1,9 @@
 import React from 'react';
+import {
+  CLEARANCE_THRESHOLD_CHOICES_FT,
+  type ClearanceThresholdFt,
+} from './routeClearanceSegments';
+import type { RouteClearanceTerrainStatus } from './useCesiumFlight';
 import type { FlightCameraMode, FlightPlaybackSpeed, FlightViewControls } from './types';
 import { PREVIEW_ALTITUDE_STEP_FT } from './types';
 
@@ -11,11 +16,14 @@ export type FlightViewer3DControlsProps = {
   playbackSpeed: FlightPlaybackSpeed;
   previewAltitudeMinFt: number;
   previewAltitudeMaxFt: number;
+  clearanceThresholdFt: ClearanceThresholdFt;
+  clearanceTerrainStatus: RouteClearanceTerrainStatus;
   onTogglePlay: () => void;
   onSeekProgress: (pct: number) => void;
   onCameraModeChange: (mode: FlightCameraMode) => void;
   onViewControlsChange: (next: FlightViewControls) => void;
   onPlaybackSpeedChange: (speed: FlightPlaybackSpeed) => void;
+  onClearanceThresholdChange: (ft: ClearanceThresholdFt) => void;
 };
 
 const PLAYBACK_SPEEDS: FlightPlaybackSpeed[] = [1, 2, 3];
@@ -29,11 +37,14 @@ export const FlightViewer3DControls: React.FC<FlightViewer3DControlsProps> = ({
   playbackSpeed,
   previewAltitudeMinFt,
   previewAltitudeMaxFt,
+  clearanceThresholdFt,
+  clearanceTerrainStatus,
   onTogglePlay,
   onSeekProgress,
   onCameraModeChange,
   onViewControlsChange,
   onPlaybackSpeedChange,
+  onClearanceThresholdChange,
 }) => (
   <div className="flex shrink-0 flex-col gap-2 border-t border-brand-primary/25 bg-brand-surface px-3 py-2">
     <div className="flex flex-wrap items-center gap-2">
@@ -188,5 +199,46 @@ export const FlightViewer3DControls: React.FC<FlightViewer3DControlsProps> = ({
         />
       </label>
     </div>
+    <fieldset className="flex min-w-0 flex-col gap-1.5 border-0 p-0 text-xs text-gray-300">
+      <legend className="text-gray-300">地形余裕（計画高度 − 地形）</legend>
+      <div
+        className="flex flex-wrap items-center gap-1.5"
+        role="group"
+        aria-label="余裕しきい値"
+      >
+        <span className="shrink-0 text-gray-400">しきい値</span>
+        {CLEARANCE_THRESHOLD_CHOICES_FT.map((ft) => (
+          <button
+            key={ft}
+            type="button"
+            data-testid={`flight-viewer-clearance-threshold-${ft}`}
+            disabled={!ready}
+            onClick={() => onClearanceThresholdChange(ft)}
+            className={`min-h-[36px] min-w-[3.25rem] rounded border px-2 text-xs tabular-nums disabled:opacity-40 ${
+              clearanceThresholdFt === ft
+                ? 'border-brand-primary/60 bg-brand-primary/25 text-brand-primary'
+                : 'border-brand-primary/30 text-gray-300 hover:bg-brand-primary/10'
+            }`}
+            aria-pressed={clearanceThresholdFt === ft}
+          >
+            {ft.toLocaleString('en-US')}
+          </button>
+        ))}
+        <span className="text-gray-500">ft</span>
+      </div>
+      {clearanceTerrainStatus === 'loading' ? (
+        <p className="text-gray-500" data-testid="flight-viewer-clearance-loading">
+          地形データを読み込み中…
+        </p>
+      ) : null}
+      {clearanceTerrainStatus === 'unavailable' ? (
+        <p className="text-amber-100/90" data-testid="flight-viewer-clearance-unavailable" role="status">
+          地形を取得できず、余裕判定を行っていません。
+        </p>
+      ) : null}
+      <p className="max-w-[min(100%,24rem)] text-gray-500 leading-snug">
+        経路の中心線上のみで判定しています。教育用です。実際の最低安全高度（航空法・MEA など）の判断には使わないでください。
+      </p>
+    </fieldset>
   </div>
 );

@@ -7,12 +7,19 @@ import type {
   Waypoint3D,
 } from './types';
 import { createFlightViewControls, derivePlannedPreviewAltitudeFt } from './types';
+import {
+  DEFAULT_CLEARANCE_THRESHOLD_FT,
+  parseClearanceThresholdFt,
+  type ClearanceThresholdFt,
+} from './routeClearanceSegments';
 
 export type Planning3dViewerUiState = {
   viewControls: FlightViewControls;
   playbackSpeed: FlightPlaybackSpeed;
   cameraMode: FlightCameraMode;
   imageryMode: FlightImageryMode;
+  /** 地形余裕の判定しきい値（ft）。経路中心線上の計画高度のみで判定 */
+  clearanceThresholdFt: ClearanceThresholdFt;
 };
 
 export function planning3dRouteGeometryKey(waypoints: Waypoint3D[]): string {
@@ -30,6 +37,7 @@ export function createDefaultPlanning3dViewerUi(
     playbackSpeed: 1,
     cameraMode: 'chase',
     imageryMode: 'gsi',
+    clearanceThresholdFt: DEFAULT_CLEARANCE_THRESHOLD_FT,
   };
 }
 
@@ -38,6 +46,7 @@ export function clonePlanning3dViewerUi(ui: Planning3dViewerUiState): Planning3d
     playbackSpeed: ui.playbackSpeed,
     cameraMode: ui.cameraMode,
     imageryMode: ui.imageryMode,
+    clearanceThresholdFt: ui.clearanceThresholdFt,
     viewControls: { ...ui.viewControls },
   };
 }
@@ -102,6 +111,7 @@ export function parsePlanning3dViewerUi(
     rec.cameraMode === 'cockpit' ? 'cockpit' : defaults.cameraMode;
   const imageryMode: FlightImageryMode =
     rec.imageryMode === 'google' ? 'google' : defaults.imageryMode;
+  const clearanceThresholdFt = parseClearanceThresholdFt(rec.clearanceThresholdFt);
   const plannedFt = derivePlannedPreviewAltitudeFt(waypoints, routeSegments);
   return {
     viewControls: syncViewControlsPlannedPreviewAltitude(
@@ -112,5 +122,6 @@ export function parsePlanning3dViewerUi(
     playbackSpeed,
     cameraMode,
     imageryMode,
+    clearanceThresholdFt,
   };
 }

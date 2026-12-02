@@ -1,5 +1,5 @@
 import React from 'react';
-import type { RouteSegment } from '../../../../../types';
+import type { FlightPlan, RouteSegment } from '../../../../../types';
 import type { Waypoint3D } from './types';
 import { FlightViewer3DSuspense } from './FlightViewer3DSuspense';
 import { usePlanning3dPopoutHost } from './usePlanning3dPopoutHost';
@@ -8,12 +8,14 @@ type PlanningFlightViewer3DPanelProps = {
   waypoints: Waypoint3D[];
   routeSegments: RouteSegment[];
   isProUser: boolean;
+  flightPlan?: FlightPlan | null;
 };
 
 export const PlanningFlightViewer3DPanel: React.FC<PlanningFlightViewer3DPanelProps> = ({
   waypoints,
   routeSegments,
   isProUser,
+  flightPlan = null,
 }) => {
   const {
     poppedOut,
@@ -62,6 +64,7 @@ export const PlanningFlightViewer3DPanel: React.FC<PlanningFlightViewer3DPanelPr
             waypoints={waypoints}
             routeSegments={routeSegments}
             isProUser={isProUser}
+            flightPlan={flightPlan}
             viewerUi={viewerUi}
             onViewerUiChange={setViewerUi}
           />
@@ -73,7 +76,7 @@ export const PlanningFlightViewer3DPanel: React.FC<PlanningFlightViewer3DPanelPr
         >
           <p className="text-sm text-gray-200">別ウィンドウで表示中</p>
           <p className="max-w-md text-xs text-gray-400">
-            GPU と 3D タイル利用量を抑えるため、ページ内の 3D プレビューは停止しています。ポップアップを閉じるとここに再表示されます。
+            GPU と 3D タイル利用量を抑えるため、ページ内の 3D プレビューは停止しています。ポップアウトを閉じるとここに再表示されます。
           </p>
           <button
             type="button"

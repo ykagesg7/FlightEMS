@@ -13,6 +13,7 @@ import {
 } from './planning3dViewerUi';
 import type { FlightViewer3DProps } from './types';
 import { derivePlannedPreviewAltitudeFt } from './types';
+import { loadFlightPlanDraft } from '../../../flightPlanDraft';
 import { useCesiumFlight } from './useCesiumFlight';
 
 export type { FlightViewer3DProps, Waypoint3D } from './types';
@@ -22,6 +23,7 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
   routeSegments,
   initialMode = 'gsi',
   isProUser = false,
+  flightPlan: flightPlanProp,
   viewerUi: viewerUiProp,
   onViewerUiChange,
   fillAvailableHeight = false,
@@ -76,10 +78,24 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
     });
   }, [resolvedWaypoints, routeSegments, isControlled]);
 
-  const { imageryMode, cameraMode, viewControls, playbackSpeed } = viewerUi;
+  const { imageryMode, cameraMode, viewControls, playbackSpeed, clearanceThresholdFt } = viewerUi;
   const [proUpsellOpen, setProUpsellOpen] = useState(false);
 
-  const { ready, error, playing, progressPct, togglePlay, seekProgress, retryInit } = useCesiumFlight({
+  const resolvedFlightPlan = useMemo(() => {
+    if (flightPlanProp !== undefined) return flightPlanProp;
+    return loadFlightPlanDraft();
+  }, [flightPlanProp, resolvedWaypoints]);
+
+  const {
+    ready,
+    error,
+    playing,
+    progressPct,
+    togglePlay,
+    seekProgress,
+    retryInit,
+    clearanceTerrainStatus,
+  } = useCesiumFlight({
     mountEl,
     waypoints: resolvedWaypoints,
     imageryMode,
@@ -87,6 +103,8 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
     isProUser,
     viewControls,
     playbackSpeed,
+    flightPlan: resolvedFlightPlan,
+    clearanceThresholdFt,
   });
 
   const plannedAltFt = useMemo(
@@ -188,6 +206,8 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
         playbackSpeed={playbackSpeed}
         previewAltitudeMinFt={previewAltitudeMinFt}
         previewAltitudeMaxFt={previewAltitudeMaxFt}
+        clearanceThresholdFt={clearanceThresholdFt}
+        clearanceTerrainStatus={clearanceTerrainStatus}
         onTogglePlay={togglePlay}
         onSeekProgress={seekProgress}
         onCameraModeChange={(mode) => setViewerUi({ ...viewerUi, cameraMode: mode })}
@@ -198,6 +218,9 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
           setViewerUi({ ...viewerUi, viewControls: next });
         }}
         onPlaybackSpeedChange={(speed) => setViewerUi({ ...viewerUi, playbackSpeed: speed })}
+        onClearanceThresholdChange={(ft) =>
+          setViewerUi({ ...viewerUi, clearanceThresholdFt: ft })
+        }
       />
 
       <Transition appear show={proUpsellOpen} as={Fragment}>

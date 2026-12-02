@@ -747,6 +747,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({
               waypoints={waypoint3d ?? []}
               routeSegments={flightPlan.routeSegments}
               isProUser={isFlightViewer3dProUser}
+              flightPlan={routeReady ? flightPlan : null}
             />
           </PlanningCard>
         )}

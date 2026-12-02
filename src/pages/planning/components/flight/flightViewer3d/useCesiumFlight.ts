@@ -44,6 +44,13 @@ import {
   updateCockpitAheadGroundRoute,
 } from './flightViewerGroundRoute';
 import { dedupeConsecutiveGroundPositions } from './flightViewerRouteGraphics';
+import {
+  addDefaultRouteAirPolyline,
+  applyClearanceProfileToRoutePolylines,
+  isRouteAirPolylineEntityId,
+} from './routeClearanceRouteGraphics';
+import { buildRouteTerrainProfile, type RouteTerrainProfilePoint } from './routeTerrainProfile';
+import type { FlightPlan } from '../../../../../types';
 import { updateCockpitWaypointLabelVisibility } from './flightViewerCockpitLayers';
 import {
   ensureFlightViewerAircraft,
@@ -63,11 +70,12 @@ const VIEWER_BOOT_TIMEOUT_MS = 15_000;
 const LABEL_DEPTH_TEST_DISTANCE = Number.POSITIVE_INFINITY;
 
 const ROUTE_ENTITY_PREFIX = 'flight-viewer-route-';
-const ROUTE_POLYLINE_ID = 'flight-viewer-route-line';
 const ROUTE_GROUND_POLYLINE_ID = 'flight-viewer-route-ground-line';
 
 /** コックピット用地上ラベル・ルートの scaleByDistance（約 10 nm まで読める） */
 const COCKPIT_GROUND_LABEL_SCALE = new NearFarScalar(500, 1.4, 185_200, 0.72);
+
+export type RouteClearanceTerrainStatus = 'idle' | 'loading' | 'ready' | 'unavailable';
 
 export type UseCesiumFlightOptions = {
   /** マウント済みコンテナ（callback ref で渡す） */
@@ -79,6 +87,9 @@ export type UseCesiumFlightOptions = {
   viewControls?: FlightViewControls;
   /** 1x = 計画速度に基づく再生時間（buildPlaybackPointsFromWaypoints の totalSec） */
   playbackSpeed?: FlightPlaybackSpeed;
+  /** NavLog 整合の計画高度で余裕判定（未設定・区間なし時は赤判定しない） */
+  flightPlan?: FlightPlan | null;
+  clearanceThresholdFt?: number;
 };
 
 export type UseCesiumFlightResult = {
@@ -90,6 +101,7 @@ export type UseCesiumFlightResult = {
   seekProgress: (pct: number) => void;
   totalDurationSec: number;
   retryInit: () => void;
+  clearanceTerrainStatus: RouteClearanceTerrainStatus;
 };
 
 function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
@@ -137,7 +149,7 @@ function removeRouteEntities(viewer: Viewer) {
     const id = e.id;
     return (
       typeof id === 'string' &&
-      (id === ROUTE_POLYLINE_ID ||
+      (isRouteAirPolylineEntityId(id) ||
         id === ROUTE_GROUND_POLYLINE_ID ||
         id.startsWith(ROUTE_ENTITY_PREFIX))
     );
@@ -162,8 +174,12 @@ function scheduleCockpitGroundResample(viewer: Viewer, waypoints: Waypoint3D[]):
 function applyFlightRouteLayerVisibility(viewer: Viewer, mode: FlightCameraMode) {
   const cockpit = mode === 'cockpit';
   setDepthTestAgainstTerrain(viewer, !cockpit);
-  const airLine = viewer.entities.getById(ROUTE_POLYLINE_ID);
-  if (airLine) airLine.show = !cockpit;
+  for (const entity of viewer.entities.values) {
+    const id = entity.id;
+    if (typeof id === 'string' && isRouteAirPolylineEntityId(id)) {
+      entity.show = !cockpit;
+    }
+  }
   const groundLine = viewer.entities.getById(ROUTE_GROUND_POLYLINE_ID);
   if (groundLine) groundLine.show = cockpit;
 
@@ -193,14 +209,7 @@ function addRouteGraphics(viewer: Viewer, waypoints: Waypoint3D[]) {
   const routeMagenta = new ColorMaterialProperty(Color.fromCssColorString('#FF00FF').withAlpha(0.92));
 
   if (routePositions.length >= 2) {
-    viewer.entities.add({
-      id: ROUTE_POLYLINE_ID,
-      polyline: {
-        positions: routePositions,
-        width: 3,
-        material: routeMagenta,
-      },
-    });
+    addDefaultRouteAirPolyline(viewer, routePositions);
     if (groundRoutePositions.length >= 2) {
       const magentaSolid = Color.fromCssColorString('#FF00FF').withAlpha(0.95);
       viewer.entities.add({
@@ -356,6 +365,8 @@ export function useCesiumFlight({
   isProUser,
   viewControls = DEFAULT_FLIGHT_VIEW_CONTROLS,
   playbackSpeed = 1,
+  flightPlan = null,
+  clearanceThresholdFt = 1000,
 }: UseCesiumFlightOptions): UseCesiumFlightResult {
   const viewerRef = useRef<Viewer | null>(null);
   const tilesetRef = useRef<Cesium3DTileset | null>(null);
@@ -375,6 +386,14 @@ export function useCesiumFlight({
   const [progressPct, setProgressPct] = useState(0);
   const [totalDurationSec, setTotalDurationSec] = useState(0);
   const [initAttempt, setInitAttempt] = useState(0);
+  const [clearanceTerrainStatus, setClearanceTerrainStatus] =
+    useState<RouteClearanceTerrainStatus>('idle');
+
+  const clearanceProfileRef = useRef<RouteTerrainProfilePoint[] | null>(null);
+  const clearanceThresholdRef = useRef(clearanceThresholdFt);
+  clearanceThresholdRef.current = clearanceThresholdFt;
+  const flightPlanRef = useRef(flightPlan);
+  flightPlanRef.current = flightPlan;
 
   cameraModeRef.current = cameraMode;
   viewControlsRef.current = viewControls;
@@ -388,6 +407,13 @@ export function useCesiumFlight({
   imageryModeBootRef.current = imageryMode;
 
   const google3dAllowed = canUseGooglePhotorealistic3D(isProUser);
+
+  const applyCachedClearancePolylines = useCallback((viewer: Viewer) => {
+    const profile = clearanceProfileRef.current;
+    if (!profile?.length) return;
+    applyClearanceProfileToRoutePolylines(viewer, profile, clearanceThresholdRef.current);
+    applyFlightRouteLayerVisibility(viewer, cameraModeRef.current);
+  }, []);
 
   const applyImagery = useCallback(
     async (viewer: Viewer, mode: FlightImageryMode) => {
@@ -596,7 +622,57 @@ export function useCesiumFlight({
     const viewer = viewerRef.current;
     if (!viewer || viewer.isDestroyed() || !ready) return;
     rebuildRoute(viewer, waypoints);
-  }, [waypoints, ready, rebuildRoute]);
+    if (clearanceProfileRef.current?.length) {
+      applyCachedClearancePolylines(viewer);
+    }
+  }, [waypoints, ready, rebuildRoute, applyCachedClearancePolylines]);
+
+  useEffect(() => {
+    const plan = flightPlan;
+    const canSample = Boolean(plan?.routeSegments?.length && plan.departure);
+    if (!ready || !canSample) {
+      clearanceProfileRef.current = null;
+      setClearanceTerrainStatus('idle');
+      return undefined;
+    }
+
+    let cancelled = false;
+    setClearanceTerrainStatus('loading');
+    clearanceProfileRef.current = null;
+
+    void buildRouteTerrainProfile(plan!)
+      .then((profile) => {
+        if (cancelled) return;
+        if (!profile?.length) {
+          clearanceProfileRef.current = null;
+          setClearanceTerrainStatus('unavailable');
+          return;
+        }
+        clearanceProfileRef.current = profile;
+        setClearanceTerrainStatus('ready');
+        const viewer = viewerRef.current;
+        if (viewer && !viewer.isDestroyed()) {
+          applyCachedClearancePolylines(viewer);
+        }
+      })
+      .catch((e: unknown) => {
+        if (cancelled) return;
+        console.error('route terrain profile failed', e);
+        clearanceProfileRef.current = null;
+        setClearanceTerrainStatus('unavailable');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [flightPlan, ready, applyCachedClearancePolylines]);
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer || viewer.isDestroyed() || !ready) return;
+    if (clearanceTerrainStatus !== 'ready' || !clearanceProfileRef.current?.length) return;
+    applyCachedClearancePolylines(viewer);
+  }, [clearanceThresholdFt, ready, clearanceTerrainStatus, applyCachedClearancePolylines]);
 
   useEffect(() => {
     const viewer = viewerRef.current;
@@ -732,5 +808,6 @@ export function useCesiumFlight({
     seekProgress,
     totalDurationSec,
     retryInit,
+    clearanceTerrainStatus,
   };
 }

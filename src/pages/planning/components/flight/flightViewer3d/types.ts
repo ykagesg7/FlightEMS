@@ -1,4 +1,4 @@
-import type { RouteSegment } from '../../../../../types';
+import type { FlightPlan, RouteSegment } from '../../../../../types';
 import type { Planning3dViewerUiState } from './planning3dViewerUi';
 
 export interface Waypoint3D {
@@ -15,6 +15,8 @@ export interface FlightViewer3DProps {
   routeSegments?: RouteSegment[];
   initialMode?: 'gsi' | 'google';
   isProUser?: boolean;
+  /** NavLog 連動の余裕判定（未指定時は localStorage ドラフトを読む） */
+  flightPlan?: FlightPlan | null;
   /** Planning ホスト／ポップアウト同期用。未指定時はコンポーネント内で状態を保持 */
   viewerUi?: Planning3dViewerUiState;
   onViewerUiChange?: (next: Planning3dViewerUiState) => void;
