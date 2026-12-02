@@ -17,8 +17,8 @@ const ROUTE_GROUND_POLYLINE_ID = 'flight-viewer-route-ground-line';
 /** 地形メッシュより手前に描くためのオフセット（m） */
 const GROUND_ROUTE_OFFSET_M = 28;
 const GROUND_ROUTE_WIDTH = 8;
-/** 地上ルートのサンプル間隔（nm） */
-const GROUND_ROUTE_SAMPLE_NM = 0.12;
+/** 地上ルート・経路地形プロファイルのサンプル間隔（nm） */
+export const GROUND_ROUTE_SAMPLE_NM = 0.12;
 
 function haversineNm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const r = 3440.065;
