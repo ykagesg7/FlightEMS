@@ -1,5 +1,5 @@
 import { Dialog, Transition } from '@headlessui/react';
-import React, { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import 'cesium/Build/Cesium/Widgets/widgets.css';
 import { FUKUOKA_VFR_SAMPLE_WAYPOINTS } from './fukuokaVfrSample';
 import { shouldShowGooglePhotorealistic3dProUpsell } from './googlePhotorealistic3dAccess';
@@ -15,6 +15,7 @@ import type { FlightViewer3DProps } from './types';
 import { derivePlannedPreviewAltitudeFt } from './types';
 import { loadFlightPlanDraft } from '../../../flightPlanDraft';
 import { shouldShowClearanceAirportHint } from './planning3dClearanceEligibility';
+import { setFlightViewer3dShellMountedFlag } from './flightViewer3dDebug';
 import { useCesiumFlight } from './useCesiumFlight';
 
 export type { FlightViewer3DProps, Waypoint3D } from './types';
@@ -29,6 +30,11 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
   onViewerUiChange,
   fillAvailableHeight = false,
 }) => {
+  useLayoutEffect(() => {
+    setFlightViewer3dShellMountedFlag(true);
+    return () => setFlightViewer3dShellMountedFlag(false);
+  }, []);
+
   const [mountEl, setMountEl] = useState<HTMLDivElement | null>(null);
   const resolvedWaypoints = useMemo(
     () => (waypoints.length >= 2 ? waypoints : FUKUOKA_VFR_SAMPLE_WAYPOINTS),

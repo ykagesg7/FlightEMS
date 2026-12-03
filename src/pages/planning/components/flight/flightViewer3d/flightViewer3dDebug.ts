@@ -5,6 +5,7 @@ declare global {
     __flightViewer3dChunkMs?: number;
     __flightViewer3dControlsReadyMs?: number;
     __flightViewer3dNavStartMs?: number;
+    __flightViewer3dShellMounted?: boolean;
   }
 }
 
@@ -36,4 +37,12 @@ export function clearFlightViewer3dDebugFlags(): void {
   if (typeof window === 'undefined') return;
   delete window.__flightViewer3dReady;
   delete window.__flightViewer3dError;
+}
+
+export function setFlightViewer3dShellMountedFlag(mounted: boolean): void {
+  if (typeof window === 'undefined') return;
+  window.__flightViewer3dShellMounted = mounted;
+  if (!mounted) {
+    delete window.__flightViewer3dShellMounted;
+  }
 }

@@ -2,6 +2,11 @@ import type { FlightPlan } from '../../../../../types';
 import { collectNavPoints } from '../../../nav/navPoints';
 import { clearanceProfileInputReady } from './planning3dClearanceEligibility';
 
+function finiteNumberLabel(value: unknown, fractionDigits?: number): string {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '';
+  return fractionDigits !== undefined ? value.toFixed(fractionDigits) : String(value);
+}
+
 /** 余裕プロファイル再取得のトリガー用。オブジェクト同一性ではなく経路内容で比較する。 */
 export function buildClearanceProfileRouteKey(plan: FlightPlan | null | undefined): string | null {
   if (!clearanceProfileInputReady(plan)) return null;
@@ -9,23 +14,21 @@ export function buildClearanceProfileRouteKey(plan: FlightPlan | null | undefine
   const parts: string[] = [];
 
   for (const pt of collectNavPoints(p)) {
-    const elev =
-      typeof pt.elevationFt === 'number' && Number.isFinite(pt.elevationFt)
-        ? pt.elevationFt.toFixed(1)
-        : '';
-    parts.push(
-      `p:${pt.id}:${pt.latitude.toFixed(6)}:${pt.longitude.toFixed(6)}:${elev}`,
-    );
+    const lat = finiteNumberLabel(pt.latitude, 6);
+    const lon = finiteNumberLabel(pt.longitude, 6);
+    const elev = finiteNumberLabel(pt.elevationFt, 1);
+    const id = pt.id ?? '';
+    parts.push(`p:${id}:${lat}:${lon}:${elev}`);
   }
 
   for (const seg of p.routeSegments) {
-    const endAlt =
-      typeof seg.endAltitudeFt === 'number' ? seg.endAltitudeFt.toFixed(1) : '';
-    const startAlt =
-      typeof seg.startAltitudeFt === 'number' ? seg.startAltitudeFt.toFixed(1) : '';
-    parts.push(
-      `s:${seg.from}->${seg.to}:${seg.distance.toFixed(4)}:${seg.altitude}:${endAlt}:${startAlt}`,
-    );
+    const endAlt = finiteNumberLabel(seg.endAltitudeFt, 1);
+    const startAlt = finiteNumberLabel(seg.startAltitudeFt, 1);
+    const distance = finiteNumberLabel(seg.distance, 4);
+    const altitude = finiteNumberLabel(seg.altitude);
+    const from = seg.from ?? '';
+    const to = seg.to ?? '';
+    parts.push(`s:${from}->${to}:${distance}:${altitude}:${endAlt}:${startAlt}`);
   }
 
   const overrides = p.segmentOverrides;
@@ -38,6 +41,8 @@ export function buildClearanceProfileRouteKey(plan: FlightPlan | null | undefine
     parts.push(`o:${key}:${cas}:${alt}`);
   }
 
-  parts.push(`plan:${p.altitude}:${p.groundElevationFt ?? 0}`);
+  const planAlt = finiteNumberLabel(p.altitude);
+  const ground = finiteNumberLabel(p.groundElevationFt);
+  parts.push(`plan:${planAlt}:${ground}`);
   return parts.join('\n');
 }

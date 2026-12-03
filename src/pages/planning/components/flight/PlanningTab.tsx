@@ -37,6 +37,11 @@ import {
   type PlanningPanelLayout,
 } from '../../planningPanelLayout';
 import { flightPlanToWaypoint3D } from './flightViewer3d/flightPlanToWaypoint3D';
+import { buildClearanceProfileRouteKey } from './flightViewer3d/clearanceProfileRouteKey';
+import {
+  stabilizeFlightPlanForClearance,
+  type StableFlightPlanCache,
+} from './flightViewer3d/planning3dFlightPlanStable';
 import { PlanningFlightViewer3DPanel } from './flightViewer3d/PlanningFlightViewer3DPanel';
 import { preloadFlightViewer3DModule } from './flightViewer3d/flightViewer3dLazy';
 import { useFlightViewer3dProUser } from '../../hooks/useFlightViewer3dProUser';
@@ -330,6 +335,27 @@ const PlanningTab: React.FC<PlanningTabProps> = ({
       }),
     [flightPlan.departure, flightPlan.arrival, flightPlan.waypoints, flightPlan.groundElevationFt],
   );
+
+  const flightPlan3dStableRef = React.useRef<StableFlightPlanCache>(null);
+  const flightPlanFor3dViewer = React.useMemo(() => {
+    if (navPoints.length < 2 || flightPlan.routeSegments.length === 0) {
+      flightPlan3dStableRef.current = null;
+      return null;
+    }
+    const routeKey = buildClearanceProfileRouteKey(flightPlan);
+    if (!routeKey) {
+      flightPlan3dStableRef.current = null;
+      return null;
+    }
+    const stabilized = stabilizeFlightPlanForClearance(
+      flightPlan,
+      routeKey,
+      flightPlan3dStableRef.current,
+    );
+    flightPlan3dStableRef.current = stabilized.cache;
+    return stabilized.plan;
+  }, [flightPlan, navPoints.length, flightPlan.routeSegments.length]);
+
   const { winds } = useRouteWinds(flightPlan, navPoints);
 
   const frequencies = React.useMemo(() => {
@@ -747,9 +773,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({
               waypoints={waypoint3d ?? []}
               routeSegments={flightPlan.routeSegments}
               isProUser={isFlightViewer3dProUser}
-              flightPlan={
-                navPoints.length >= 2 && flightPlan.routeSegments.length > 0 ? flightPlan : null
-              }
+              flightPlan={flightPlanFor3dViewer}
             />
           </PlanningCard>
         )}

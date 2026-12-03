@@ -52,7 +52,6 @@ import {
 import type { RouteTerrainProfilePoint } from './routeTerrainProfile';
 import { buildClearanceProfileRouteKey } from './clearanceProfileRouteKey';
 import { clearanceProfileInputReady } from './planning3dClearanceEligibility';
-import { loadRouteClearanceProfileForViewer } from './routeClearanceProfileLoad';
 import type { RouteClearanceTerrainStatus } from './routeClearanceProfileStatus';
 import type { FlightPlan } from '../../../../../types';
 import { updateCockpitWaypointLabelVisibility } from './flightViewerCockpitLayers';
@@ -649,7 +648,8 @@ export function useCesiumFlight({
     setClearanceTerrainStatus('loading');
     clearanceProfileRef.current = null;
 
-    void loadRouteClearanceProfileForViewer(plan!)
+    void import('./routeClearanceProfileLoad')
+      .then(({ loadRouteClearanceProfileForViewer }) => loadRouteClearanceProfileForViewer(plan!))
       .then((result) => {
         if (cancelled) return;
         if (result.terrainStatus === 'unavailable') {
