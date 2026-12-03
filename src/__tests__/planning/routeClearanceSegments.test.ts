@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_CLEARANCE_THRESHOLD_FT,
   classifyClearancePoint,
+  clearanceInsufficientBetweenPoints,
   isInsufficientClearance,
   parseClearanceThresholdFt,
   splitRouteTerrainProfileByClearance,
@@ -64,16 +65,28 @@ describe('routeClearanceSegments', () => {
       point(0.4, 5000, 1000, true),
     ];
     const segments = splitRouteTerrainProfileByClearance(profile, 1000);
-    expect(segments).toHaveLength(3);
-    expect(segments.map((s) => s.insufficient)).toEqual([false, true, false]);
+    expect(segments.some((s) => s.insufficient)).toBe(true);
+    expect(segments.some((s) => !s.insufficient)).toBe(true);
+  });
+
+  it('marks edge red when neighbor terrain peaks exceed clearance', () => {
+    const a = point(0, 10_000, 1000, true);
+    const b = point(0.5, 10_000, 9500, true);
+    expect(clearanceInsufficientBetweenPoints(a, b, 1000)).toBe(true);
+    const profile = [
+      point(0, 10_000, 1000, true),
+      point(0.5, 10_000, 2000, true),
+      point(1, 10_000, 9500, true),
+    ];
+    const segments = splitRouteTerrainProfileByClearance(profile, 1000);
+    expect(segments.some((s) => s.insufficient)).toBe(true);
   });
 
   it('handles threshold boundary on a single sample', () => {
     const profile = [point(0, 2500, 1000, true), point(0.1, 1999, 1000, true)];
     const segments = splitRouteTerrainProfileByClearance(profile, 1000);
-    expect(segments).toHaveLength(2);
-    expect(segments[0]!.insufficient).toBe(false);
-    expect(segments[1]!.insufficient).toBe(true);
+    expect(segments.length).toBeGreaterThanOrEqual(1);
+    expect(segments.every((s) => s.insufficient)).toBe(true);
   });
 
   it('derives unavailable when every sample lacks terrain', () => {

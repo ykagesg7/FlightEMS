@@ -33,6 +33,37 @@ export function isInsufficientClearance(point: RouteTerrainProfilePoint, thresho
   return classifyClearancePoint(point, thresholdFt) === 'insufficient';
 }
 
+/** 隣接サンプル間は両端の地形の大きい方で余裕を判定（サンプル間の尾根取りこぼし軽減） */
+export function clearanceInsufficientBetweenPoints(
+  a: RouteTerrainProfilePoint,
+  b: RouteTerrainProfilePoint,
+  thresholdFt: number,
+): boolean {
+  if (!a.terrainKnown || !b.terrainKnown || a.terrainFt === null || b.terrainFt === null) {
+    return false;
+  }
+  const plannedMin = Math.min(a.plannedFt, b.plannedFt);
+  const terrainMax = Math.max(a.terrainFt, b.terrainFt);
+  return plannedMin - terrainMax < thresholdFt;
+}
+
+function effectiveClearanceClass(
+  profile: RouteTerrainProfilePoint[],
+  index: number,
+  thresholdFt: number,
+): ClearancePointClass {
+  const point = profile[index]!;
+  const pointClass = classifyClearancePoint(point, thresholdFt);
+  if (pointClass === 'insufficient') return 'insufficient';
+  const prevEdge =
+    index > 0 && clearanceInsufficientBetweenPoints(profile[index - 1]!, point, thresholdFt);
+  const nextEdge =
+    index < profile.length - 1 &&
+    clearanceInsufficientBetweenPoints(point, profile[index + 1]!, thresholdFt);
+  if (prevEdge || nextEdge) return 'insufficient';
+  return pointClass;
+}
+
 export type RouteClearancePolylineSegment = {
   insufficient: boolean;
   points: RouteTerrainProfilePoint[];
@@ -61,9 +92,9 @@ export function splitRouteTerrainProfileByClearance(
     ];
   }
 
-  const tagged = profile.map((p) => ({
+  const tagged = profile.map((p, index) => ({
     point: p,
-    klass: classifyClearancePoint(p, thresholdFt),
+    klass: effectiveClearanceClass(profile, index, thresholdFt),
   }));
 
   const segments: RouteClearancePolylineSegment[] = [];

@@ -4,12 +4,43 @@ import { applyNavLogToPlan, computeNavLog } from '../../pages/planning/nav/compu
 import { buildClearanceProfileRouteKey } from '../../pages/planning/components/flight/flightViewer3d/clearanceProfileRouteKey';
 import {
   ROUTE_CLEARANCE_PROFILE_TIMEOUT_MS,
+  ROUTE_CLEARANCE_SAMPLE_NM,
   RouteClearanceProfileTimeoutError,
   buildRouteTerrainProfileWithTimeout,
   loadRouteClearanceProfileForViewer,
 } from '../../pages/planning/components/flight/flightViewer3d/routeClearanceProfileLoad';
+import { profileHasJudgedClearanceSegments } from '../../pages/planning/components/flight/flightViewer3d/routeClearanceProfileStatus';
+import {
+  applyClearanceProfileToRoutePolylines,
+  ROUTE_CLEARANCE_POLYLINE_PREFIX,
+} from '../../pages/planning/components/flight/flightViewer3d/routeClearanceRouteGraphics';
+import {
+  GsiDemTileCache,
+  gsiDemTileKey,
+  resetSharedGsiDemTileCacheForTests,
+} from '../../pages/planning/components/flight/flightViewer3d/gsiDemTileCache';
 import * as routeTerrainProfile from '../../pages/planning/components/flight/flightViewer3d/routeTerrainProfile';
+import {
+  latLonToGsiDemTilePixel,
+  resetRouteTerrainInFlightFetchesForTests,
+} from '../../pages/planning/components/flight/flightViewer3d/routeTerrainProfile';
 import type { FlightPlan } from '../../types';
+
+function makeMinimalRgba(heightM: number): Uint8ClampedArray {
+  let encoded = Math.round(heightM * 100);
+  if (encoded < 0) encoded += 16_777_216;
+  const r = Math.floor(encoded / 65_536);
+  const g = Math.floor((encoded % 65_536) / 256);
+  const b = encoded % 256;
+  const data = new Uint8ClampedArray(256 * 256 * 4);
+  for (let i = 0; i < data.length; i += 4) {
+    data[i] = r;
+    data[i + 1] = g;
+    data[i + 2] = b;
+    data[i + 3] = 255;
+  }
+  return data;
+}
 
 function navaidPlan(): FlightPlan {
   const log = computeNavLog({
@@ -94,10 +125,86 @@ describe('loadRouteClearanceProfileForViewer', () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
+    resetSharedGsiDemTileCacheForTests();
+    resetRouteTerrainInFlightFetchesForTests();
   });
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('uses default clearance sample spacing and path anchors', async () => {
+    const profile = [
+      {
+        distanceNm: 0,
+        lat: 36.1,
+        lon: 137.6,
+        terrainFt: 1000,
+        plannedFt: 3000,
+        clearanceFt: 2000,
+        terrainKnown: true,
+      },
+    ];
+    const spy = vi.spyOn(routeTerrainProfile, 'buildRouteTerrainProfile').mockResolvedValue(profile);
+    await loadRouteClearanceProfileForViewer(plan);
+    expect(ROUTE_CLEARANCE_SAMPLE_NM).toBe(0.5);
+    expect(spy).toHaveBeenCalledWith(
+      plan,
+      expect.objectContaining({
+        sampleNm: 0.5,
+        useClearancePathSampling: true,
+      }),
+    );
+  });
+
+  it('completes MBE-KMC within 25s and yields insufficient clearance for apply', async () => {
+    vi.restoreAllMocks();
+    const cache = new GsiDemTileCache();
+    const tilePixels = new Map();
+    const level = 14;
+    const pathSamples =
+      routeTerrainProfile.samplePlannedRoutePath(plan, ROUTE_CLEARANCE_SAMPLE_NM, true) ?? [];
+    expect(pathSamples.length).toBeLessThan(120);
+    for (const sample of pathSamples) {
+      const { tileX, tileY } = latLonToGsiDemTilePixel(sample.lat, sample.lon, level);
+      const key = gsiDemTileKey(level, tileX, tileY);
+      if (!tilePixels.has(key)) {
+        tilePixels.set(key, { data: makeMinimalRgba(3500), width: 256, height: 256 });
+      }
+    }
+
+    const fetchDelayMs = 12;
+    const fetchFn = vi.fn(async () => {
+      await new Promise((r) => setTimeout(r, fetchDelayMs));
+      return { ok: false, status: 404 } as Response;
+    });
+
+    const start = performance.now();
+    const result = await loadRouteClearanceProfileForViewer(plan, {
+      demLevel: level,
+      tileCache: cache,
+      tilePixelCache: tilePixels,
+      fetchFn,
+    });
+    const elapsed = performance.now() - start;
+
+    expect(elapsed).toBeLessThan(ROUTE_CLEARANCE_PROFILE_TIMEOUT_MS);
+    expect(result.reason).toBe('success');
+    expect(result.profile?.length).toBeGreaterThan(0);
+    expect(profileHasJudgedClearanceSegments(result.profile!, 1000)).toBe(true);
+
+    const added: { id?: string }[] = [];
+    const viewer = {
+      entities: {
+        values: [],
+        remove: vi.fn(),
+        add: (e: { id?: string }) => {
+          added.push(e);
+        },
+      },
+    };
+    applyClearanceProfileToRoutePolylines(viewer as never, result.profile!, 1000);
+    expect(added.some((e) => e.id?.startsWith(ROUTE_CLEARANCE_POLYLINE_PREFIX))).toBe(true);
   });
 
   it('ends with ready or partial on success', async () => {
