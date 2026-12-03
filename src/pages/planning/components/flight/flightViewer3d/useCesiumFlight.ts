@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Cartesian2,
   Cartesian3,
@@ -49,12 +49,11 @@ import {
   applyClearanceProfileToRoutePolylines,
   isRouteAirPolylineEntityId,
 } from './routeClearanceRouteGraphics';
-import { buildRouteTerrainProfile, type RouteTerrainProfilePoint } from './routeTerrainProfile';
+import type { RouteTerrainProfilePoint } from './routeTerrainProfile';
+import { buildClearanceProfileRouteKey } from './clearanceProfileRouteKey';
 import { clearanceProfileInputReady } from './planning3dClearanceEligibility';
-import {
-  deriveRouteClearanceTerrainStatus,
-  type RouteClearanceTerrainStatus,
-} from './routeClearanceProfileStatus';
+import { loadRouteClearanceProfileForViewer } from './routeClearanceProfileLoad';
+import type { RouteClearanceTerrainStatus } from './routeClearanceProfileStatus';
 import type { FlightPlan } from '../../../../../types';
 import { updateCockpitWaypointLabelVisibility } from './flightViewerCockpitLayers';
 import {
@@ -413,6 +412,11 @@ export function useCesiumFlight({
 
   const google3dAllowed = canUseGooglePhotorealistic3D(isProUser);
 
+  const clearanceProfileRouteKey = useMemo(
+    () => buildClearanceProfileRouteKey(flightPlan),
+    [flightPlan],
+  );
+
   const applyCachedClearancePolylines = useCallback((viewer: Viewer) => {
     const profile = clearanceProfileRef.current;
     if (!profile?.length) return;
@@ -633,9 +637,9 @@ export function useCesiumFlight({
   }, [waypoints, ready, rebuildRoute, applyCachedClearancePolylines]);
 
   useEffect(() => {
-    const plan = flightPlan;
+    const plan = flightPlanRef.current;
     const canSample = clearanceProfileInputReady(plan);
-    if (!ready || !canSample) {
+    if (!ready || !canSample || !clearanceProfileRouteKey) {
       clearanceProfileRef.current = null;
       setClearanceTerrainStatus('idle');
       return undefined;
@@ -645,19 +649,21 @@ export function useCesiumFlight({
     setClearanceTerrainStatus('loading');
     clearanceProfileRef.current = null;
 
-    void buildRouteTerrainProfile(plan!)
-      .then((profile) => {
+    void loadRouteClearanceProfileForViewer(plan!)
+      .then((result) => {
         if (cancelled) return;
-        if (!profile?.length) {
+        if (result.terrainStatus === 'unavailable') {
           clearanceProfileRef.current = null;
           setClearanceTerrainStatus('unavailable');
+          if (result.reason === 'error') {
+            console.error('route terrain profile load failed');
+          }
           return;
         }
-        const derived = deriveRouteClearanceTerrainStatus(profile);
-        clearanceProfileRef.current = profile;
-        setClearanceTerrainStatus(derived);
+        clearanceProfileRef.current = result.profile;
+        setClearanceTerrainStatus(result.terrainStatus);
         const viewer = viewerRef.current;
-        if (viewer && !viewer.isDestroyed() && (derived === 'ready' || derived === 'partial')) {
+        if (viewer && !viewer.isDestroyed()) {
           applyCachedClearancePolylines(viewer);
         }
       })
@@ -671,7 +677,7 @@ export function useCesiumFlight({
     return () => {
       cancelled = true;
     };
-  }, [flightPlan, ready, applyCachedClearancePolylines]);
+  }, [clearanceProfileRouteKey, ready, applyCachedClearancePolylines]);
 
   useEffect(() => {
     const viewer = viewerRef.current;
