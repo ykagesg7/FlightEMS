@@ -156,4 +156,30 @@ describe('articleHubFilters', () => {
     const legacy = parseLegacyArticleHubParams(new URLSearchParams('category=操縦'));
     expect(legacy.tab).toBe('usaf');
   });
+
+  it('excludes noindex articles from the article list', () => {
+    const withStub = [
+      ...contents,
+      mockContent('stub', 'CPL学科', 'Engineering Basics Stub'),
+    ];
+    const metasWithStub: Record<string, ArticleMeta> = {
+      ...metas,
+      stub: {
+        title: 'Engineering Basics Stub',
+        slug: '/stub',
+        tags: ['CPL'],
+        series: 'CPL-Learning-Stub',
+        order: 0,
+        noindex: true,
+      },
+    };
+    const filtered = filterArticleHubContents({
+      contents: withStub,
+      metas: metasWithStub,
+      state: defaultState,
+      getProgress: () => null,
+    });
+    expect(filtered.map((c) => c.id)).not.toContain('stub');
+    expect(filtered.map((c) => c.id)).toEqual(['a', 'b', 'c']);
+  });
 });

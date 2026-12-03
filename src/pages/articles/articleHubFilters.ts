@@ -10,6 +10,7 @@ import {
 import { getCourseById } from '../../data/courses';
 import type { LearningContent } from '../../types';
 import type { ArticleMeta } from '../../types/articles';
+import { isArticleListedForLearners } from '../../utils/articleSeoNoindex';
 
 export type ArticleHubTab = 'continue' | 'cpl' | 'ppl' | 'usaf' | 'mindset';
 export type ArticleHubSort = 'date' | 'title' | 'readingTime' | 'series';
@@ -260,7 +261,7 @@ export function buildArticleHubSearchParams(state: ArticleHubState): URLSearchPa
 export function filterArticleHubContents(input: FilterArticleHubInput): LearningContent[] {
   const { contents, metas, state, getProgress, socialStats = {} } = input;
 
-  let filtered = contents;
+  let filtered = contents.filter((c) => isArticleListedForLearners(resolveMeta(c, metas)));
 
   if (state.tab !== 'continue') {
     const categories = TAB_CATEGORIES[state.tab];
