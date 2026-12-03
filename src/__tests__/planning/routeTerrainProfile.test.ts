@@ -6,6 +6,7 @@ import {
   breakpointsFromFlightPlan,
   plannedAltitudesMatchNavProfile,
   sampleRoutePathAtIntervalNm,
+  sampleRoutePathForClearanceProfile,
 } from '../../pages/planning/profile/routeSegmentGeometry';
 import { buildRouteProfileSamples } from '../../pages/planning/profile/buildRouteSamples';
 import {
@@ -21,6 +22,8 @@ import {
 } from '../../pages/planning/components/flight/flightViewer3d/gsiDemTileCache';
 import {
   buildRouteTerrainProfile,
+  decodeDemTileFromResponse,
+  decodeDemTileWithHtmlImage,
   latLonToGsiDemTilePixel,
   resetRouteTerrainInFlightFetchesForTests,
   terrainFtFromDemPixelBuffer,
@@ -118,6 +121,19 @@ describe('gsiDem RGB elevation decode', () => {
 });
 
 describe('route path sampling', () => {
+  it('adds breakpoints and leg midpoints for clearance sampling', () => {
+    const breakpoints = [
+      { label: 'A', lat: 36.5, lon: 137.5, distanceNm: 0, plannedFt: 3000, speedKts: 120 },
+      { label: 'B', lat: 36.2, lon: 137.5, distanceNm: 31, plannedFt: 3000, speedKts: 120 },
+    ];
+    const coarse = sampleRoutePathAtIntervalNm(breakpoints, 0.5);
+    const clearance = sampleRoutePathForClearanceProfile(breakpoints, 0.5);
+    expect(clearance.length).toBeGreaterThanOrEqual(coarse.length);
+    expect(clearance.some((s) => Math.abs(s.distanceNm - 15.5) < 0.05)).toBe(true);
+    expect(clearance[0]!.distanceNm).toBe(0);
+    expect(clearance.at(-1)!.distanceNm).toBe(31);
+  });
+
   it('uses GROUND_ROUTE_SAMPLE_NM spacing along legs', () => {
     const breakpoints = [
       { label: 'A', lat: 0, lon: 0, distanceNm: 0, plannedFt: 0, speedKts: 120 },
@@ -151,8 +167,29 @@ describe('route path sampling', () => {
       fetchFn: vi.fn(async () => ({ ok: false, status: 404 } as Response)),
     });
     const pt = profile![0]!;
+    expect(pt.terrainKnown).toBe(true);
     const terrainFt = terrainFtFromDemPixelBuffer(buffer, pixelX, pixelY);
     expect(pt.clearanceFt).toBeCloseTo(pt.plannedFt - terrainFt, 3);
+  });
+});
+
+describe('dem tile decode', () => {
+  beforeEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('returns missing for non-ok response', async () => {
+    expect(await decodeDemTileFromResponse({ ok: false, status: 404 } as Response)).toBe('missing');
+  });
+
+  it('exposes Image+canvas DEM decode fallback for Safari', () => {
+    expect(typeof decodeDemTileWithHtmlImage).toBe('function');
   });
 });
 

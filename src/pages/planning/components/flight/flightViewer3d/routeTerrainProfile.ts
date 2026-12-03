@@ -10,6 +10,7 @@ import { GROUND_ROUTE_SAMPLE_NM } from './flightViewerGroundRoute';
 import {
   breakpointsFromFlightPlan,
   sampleRoutePathAtIntervalNm,
+  sampleRoutePathForClearanceProfile,
 } from '../../../profile/routeSegmentGeometry';
 
 const METERS_TO_FEET = 3.280839895;
@@ -18,9 +19,11 @@ export type RouteTerrainProfilePoint = {
   distanceNm: number;
   lat: number;
   lon: number;
-  terrainFt: number;
+  /** 地形が取得できたときのみ数値。未取得は null（0 ft と混同しない） */
+  terrainFt: number | null;
   plannedFt: number;
-  clearanceFt: number;
+  clearanceFt: number | null;
+  terrainKnown: boolean;
 };
 
 export type DemTilePixelBuffer = {
@@ -31,12 +34,80 @@ export type DemTilePixelBuffer = {
 
 export type RouteTerrainProfileOptions = {
   sampleNm?: number;
+  /** true のとき折れ点・レグ中点をサンプルに追加（余裕プロファイル専用） */
+  useClearancePathSampling?: boolean;
   demLevel?: number;
   tileCache?: GsiDemTileCache;
   /** 同一タイルの RGB を保持（elevated タイルの再 fetch 防止） */
   tilePixelCache?: Map<string, DemTilePixelBuffer>;
   fetchFn?: typeof fetch;
 };
+
+function imageDataFromCanvas(
+  canvas: HTMLCanvasElement,
+): DemTilePixelBuffer | 'nodata' | 'missing' {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return 'missing';
+  const imageData = ctx.getImageData(0, 0, 256, 256);
+  if (imageDataIsAllGsiDemNoData(imageData.data, 256, 256)) return 'nodata';
+  return { data: imageData.data, width: 256, height: 256 };
+}
+
+/** Image+canvas フォールバック（テストからも利用） */
+export async function decodeDemTileWithHtmlImage(blob: Blob): Promise<DemTilePixelBuffer | 'nodata' | 'missing'> {
+  const ImageCtor = globalThis.Image;
+  if (typeof ImageCtor === 'undefined') return 'missing';
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(blob);
+    const img = new ImageCtor();
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve('missing');
+          return;
+        }
+        ctx.drawImage(img, 0, 0, 256, 256);
+        resolve(imageDataFromCanvas(canvas));
+      } catch {
+        resolve('missing');
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve('missing');
+    };
+    img.src = url;
+  });
+}
+
+/** テスト・フォールバック確認用 */
+export async function decodeDemTileFromResponse(
+  response: Response,
+): Promise<DemTilePixelBuffer | 'nodata' | 'missing'> {
+  if (!response.ok) return 'missing';
+  const blob = await response.blob();
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(blob);
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return decodeDemTileWithHtmlImage(blob);
+      ctx.drawImage(bitmap, 0, 0);
+      return imageDataFromCanvas(canvas);
+    } catch {
+      return decodeDemTileWithHtmlImage(blob);
+    }
+  }
+  return decodeDemTileWithHtmlImage(blob);
+}
 
 /** Web Mercator（地理院タイル）で緯度経度をタイル座標と画素へ */
 export function latLonToGsiDemTilePixel(
@@ -54,26 +125,6 @@ export function latLonToGsiDemTilePixel(
   const pixelX = Math.min(255, Math.max(0, Math.round((xFloat - tileX) * 256)));
   const pixelY = Math.min(255, Math.max(0, Math.round((yFloat - tileY) * 256)));
   return { tileX, tileY, pixelX, pixelY };
-}
-
-async function decodeDemTileFromResponse(
-  response: Response,
-): Promise<DemTilePixelBuffer | 'nodata' | 'missing'> {
-  if (!response.ok) return 'missing';
-  const blob = await response.blob();
-  if (typeof createImageBitmap === 'function') {
-    const bitmap = await createImageBitmap(blob);
-    const canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 256;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return 'missing';
-    ctx.drawImage(bitmap, 0, 0);
-    const imageData = ctx.getImageData(0, 0, 256, 256);
-    if (imageDataIsAllGsiDemNoData(imageData.data, 256, 256)) return 'nodata';
-    return { data: imageData.data, width: 256, height: 256 };
-  }
-  return 'missing';
 }
 
 /** テスト向け: RGBA バッファから標高 ft */
@@ -134,27 +185,41 @@ async function loadDemTilePixels(
   return promise;
 }
 
-async function terrainFtAtLatLon(
+export type TerrainSampleAtLatLon = {
+  terrainFt: number | null;
+  terrainKnown: boolean;
+};
+
+export async function terrainSampleAtLatLon(
   lat: number,
   lon: number,
   level: number,
   cache: GsiDemTileCache,
   pixelCache: Map<string, DemTilePixelBuffer>,
   fetchFn: typeof fetch,
-): Promise<number> {
+): Promise<TerrainSampleAtLatLon> {
   const { tileX, tileY, pixelX, pixelY } = latLonToGsiDemTilePixel(lat, lon, level);
   const buffer = await loadDemTilePixels(level, tileX, tileY, cache, pixelCache, fetchFn);
-  if (!buffer) return 0;
-  return terrainFtFromDemPixelBuffer(buffer, pixelX, pixelY);
+  if (!buffer) {
+    return { terrainFt: null, terrainKnown: false };
+  }
+  return {
+    terrainFt: terrainFtFromDemPixelBuffer(buffer, pixelX, pixelY),
+    terrainKnown: true,
+  };
 }
 
 /** routeSegments 未生成時は null */
 export function samplePlannedRoutePath(
   plan: FlightPlan,
   sampleNm: number = GROUND_ROUTE_SAMPLE_NM,
+  useClearancePathSampling = false,
 ) {
   const breakpoints = breakpointsFromFlightPlan(plan);
   if (!breakpoints) return null;
+  if (useClearancePathSampling) {
+    return sampleRoutePathForClearanceProfile(breakpoints, sampleNm);
+  }
   return sampleRoutePathAtIntervalNm(breakpoints, sampleNm);
 }
 
@@ -166,17 +231,18 @@ export async function buildRouteTerrainProfile(
   options: RouteTerrainProfileOptions = {},
 ): Promise<RouteTerrainProfilePoint[] | null> {
   const sampleNm = options.sampleNm ?? GROUND_ROUTE_SAMPLE_NM;
+  const useClearancePathSampling = options.useClearancePathSampling ?? false;
   const level = options.demLevel ?? GSI_PREVIEW_MAX_FETCH_LEVEL;
   const cache = options.tileCache ?? getSharedGsiDemTileCache();
   const pixelCache = options.tilePixelCache ?? new Map<string, DemTilePixelBuffer>();
   const fetchFn = options.fetchFn ?? fetch;
 
-  const pathSamples = samplePlannedRoutePath(plan, sampleNm);
+  const pathSamples = samplePlannedRoutePath(plan, sampleNm, useClearancePathSampling);
   if (!pathSamples?.length) return null;
 
   const points: RouteTerrainProfilePoint[] = [];
   for (const sample of pathSamples) {
-    const terrainFt = await terrainFtAtLatLon(
+    const sampleTerrain = await terrainSampleAtLatLon(
       sample.lat,
       sample.lon,
       level,
@@ -185,13 +251,18 @@ export async function buildRouteTerrainProfile(
       fetchFn,
     );
     const plannedFt = sample.plannedFt;
+    const clearanceFt =
+      sampleTerrain.terrainKnown && sampleTerrain.terrainFt !== null
+        ? plannedFt - sampleTerrain.terrainFt
+        : null;
     points.push({
       distanceNm: sample.distanceNm,
       lat: sample.lat,
       lon: sample.lon,
-      terrainFt,
+      terrainFt: sampleTerrain.terrainFt,
       plannedFt,
-      clearanceFt: plannedFt - terrainFt,
+      clearanceFt,
+      terrainKnown: sampleTerrain.terrainKnown,
     });
   }
 

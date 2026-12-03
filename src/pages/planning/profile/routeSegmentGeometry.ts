@@ -50,19 +50,32 @@ export function positionAlongNavRouteAtDistanceNm(
 /** NavLog の routeSegments（TOC/TOD 含む）から距離・計画高度付きの折れ点列 */
 export function breakpointsFromFlightPlan(plan: FlightPlan): RouteBreakpoint[] | null {
   const segments = plan.routeSegments;
-  if (!segments?.length || !plan.departure) return null;
+  if (!segments?.length) return null;
+
+  const navPoints = collectNavPoints(plan);
+  if (navPoints.length < 2) return null;
 
   const defaultSpeed = plan.speed > 0 ? plan.speed : 120;
   let cumulative = 0;
   const out: RouteBreakpoint[] = [];
 
   const depPos = positionAlongNavRouteAtDistanceNm(plan, 0);
+  const firstNav = navPoints[0]!;
+  const cruiseAlt = plan.altitude > 0 ? plan.altitude : 3000;
+  const startPlannedFt = plan.departure
+    ? airportElevFt(plan)
+    : firstNav.elevationFt ?? plan.groundElevationFt ?? cruiseAlt;
   out.push({
-    label: plan.departure.value || plan.departure.name || 'DEP',
+    label:
+      plan.departure?.value ||
+      plan.departure?.name ||
+      firstNav.id ||
+      segments[0]?.from ||
+      'DEP',
     lat: depPos.lat,
     lon: depPos.lon,
     distanceNm: 0,
-    plannedFt: airportElevFt(plan),
+    plannedFt: startPlannedFt,
     speedKts: defaultSpeed,
   });
 
@@ -121,6 +134,57 @@ export function sampleRoutePathAtIntervalNm(
   }
 
   return samples;
+}
+
+const CLEARANCE_SAMPLE_DEDUPE_EPS_NM = 0.02;
+
+function dedupeRoutePathSamples(samples: RoutePathSample[]): RoutePathSample[] {
+  const sorted = [...samples].sort((a, b) => a.distanceNm - b.distanceNm);
+  const out: RoutePathSample[] = [];
+  for (const sample of sorted) {
+    const last = out.at(-1);
+    if (
+      last &&
+      Math.abs(last.distanceNm - sample.distanceNm) < CLEARANCE_SAMPLE_DEDUPE_EPS_NM &&
+      Math.abs(last.lat - sample.lat) < 1e-6 &&
+      Math.abs(last.lon - sample.lon) < 1e-6
+    ) {
+      continue;
+    }
+    out.push(sample);
+  }
+  return out;
+}
+
+/**
+ * 余裕プロファイル用: 一定間隔に加え、折れ点と各レグ中点を必ず含める（細い尾根の取りこぼし軽減）。
+ */
+export function sampleRoutePathForClearanceProfile(
+  breakpoints: RouteBreakpoint[],
+  sampleNm: number,
+): RoutePathSample[] {
+  const intervalSamples = sampleRoutePathAtIntervalNm(breakpoints, sampleNm);
+  const anchors: RoutePathSample[] = [];
+  for (let i = 0; i < breakpoints.length; i++) {
+    const bp = breakpoints[i]!;
+    anchors.push({
+      distanceNm: bp.distanceNm,
+      lat: bp.lat,
+      lon: bp.lon,
+      plannedFt: bp.plannedFt,
+    });
+    if (i < breakpoints.length - 1) {
+      const next = breakpoints[i + 1]!;
+      const legDist = next.distanceNm - bp.distanceNm;
+      anchors.push({
+        distanceNm: bp.distanceNm + legDist * 0.5,
+        lat: bp.lat + (next.lat - bp.lat) * 0.5,
+        lon: bp.lon + (next.lon - bp.lon) * 0.5,
+        plannedFt: bp.plannedFt + (next.plannedFt - bp.plannedFt) * 0.5,
+      });
+    }
+  }
+  return dedupeRoutePathSamples([...intervalSamples, ...anchors]);
 }
 
 /** buildRouteProfileSamples の各点と折れ点の計画高度が一致することを検証用に比較 */

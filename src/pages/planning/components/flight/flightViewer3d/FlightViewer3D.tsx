@@ -1,5 +1,5 @@
 import { Dialog, Transition } from '@headlessui/react';
-import React, { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import 'cesium/Build/Cesium/Widgets/widgets.css';
 import { FUKUOKA_VFR_SAMPLE_WAYPOINTS } from './fukuokaVfrSample';
 import { shouldShowGooglePhotorealistic3dProUpsell } from './googlePhotorealistic3dAccess';
@@ -13,6 +13,9 @@ import {
 } from './planning3dViewerUi';
 import type { FlightViewer3DProps } from './types';
 import { derivePlannedPreviewAltitudeFt } from './types';
+import { loadFlightPlanDraft } from '../../../flightPlanDraft';
+import { shouldShowClearanceAirportHint } from './planning3dClearanceEligibility';
+import { setFlightViewer3dShellMountedFlag } from './flightViewer3dDebug';
 import { useCesiumFlight } from './useCesiumFlight';
 
 export type { FlightViewer3DProps, Waypoint3D } from './types';
@@ -22,10 +25,16 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
   routeSegments,
   initialMode = 'gsi',
   isProUser = false,
+  flightPlan: flightPlanProp,
   viewerUi: viewerUiProp,
   onViewerUiChange,
   fillAvailableHeight = false,
 }) => {
+  useLayoutEffect(() => {
+    setFlightViewer3dShellMountedFlag(true);
+    return () => setFlightViewer3dShellMountedFlag(false);
+  }, []);
+
   const [mountEl, setMountEl] = useState<HTMLDivElement | null>(null);
   const resolvedWaypoints = useMemo(
     () => (waypoints.length >= 2 ? waypoints : FUKUOKA_VFR_SAMPLE_WAYPOINTS),
@@ -76,10 +85,24 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
     });
   }, [resolvedWaypoints, routeSegments, isControlled]);
 
-  const { imageryMode, cameraMode, viewControls, playbackSpeed } = viewerUi;
+  const { imageryMode, cameraMode, viewControls, playbackSpeed, clearanceThresholdFt } = viewerUi;
   const [proUpsellOpen, setProUpsellOpen] = useState(false);
 
-  const { ready, error, playing, progressPct, togglePlay, seekProgress, retryInit } = useCesiumFlight({
+  const resolvedFlightPlan = useMemo(() => {
+    if (flightPlanProp !== undefined) return flightPlanProp;
+    return loadFlightPlanDraft();
+  }, [flightPlanProp, resolvedWaypoints]);
+
+  const {
+    ready,
+    error,
+    playing,
+    progressPct,
+    togglePlay,
+    seekProgress,
+    retryInit,
+    clearanceTerrainStatus,
+  } = useCesiumFlight({
     mountEl,
     waypoints: resolvedWaypoints,
     imageryMode,
@@ -87,7 +110,14 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
     isProUser,
     viewControls,
     playbackSpeed,
+    flightPlan: resolvedFlightPlan,
+    clearanceThresholdFt,
   });
+
+  const showClearanceAirportHint = useMemo(
+    () => shouldShowClearanceAirportHint(resolvedFlightPlan, clearanceTerrainStatus),
+    [resolvedFlightPlan, clearanceTerrainStatus],
+  );
 
   const plannedAltFt = useMemo(
     () => derivePlannedPreviewAltitudeFt(resolvedWaypoints, routeSegments),
@@ -188,6 +218,9 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
         playbackSpeed={playbackSpeed}
         previewAltitudeMinFt={previewAltitudeMinFt}
         previewAltitudeMaxFt={previewAltitudeMaxFt}
+        clearanceThresholdFt={clearanceThresholdFt}
+        clearanceTerrainStatus={clearanceTerrainStatus}
+        showClearanceAirportHint={showClearanceAirportHint}
         onTogglePlay={togglePlay}
         onSeekProgress={seekProgress}
         onCameraModeChange={(mode) => setViewerUi({ ...viewerUi, cameraMode: mode })}
@@ -198,6 +231,9 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
           setViewerUi({ ...viewerUi, viewControls: next });
         }}
         onPlaybackSpeedChange={(speed) => setViewerUi({ ...viewerUi, playbackSpeed: speed })}
+        onClearanceThresholdChange={(ft) =>
+          setViewerUi({ ...viewerUi, clearanceThresholdFt: ft })
+        }
       />
 
       <Transition appear show={proUpsellOpen} as={Fragment}>
