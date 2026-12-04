@@ -16,65 +16,76 @@ export const ROUTE_CLEARANCE_PROFILE_TIMEOUT_MS = 25_000;
  */
 export const ROUTE_CLEARANCE_SAMPLE_NM = 0.5;
 
-export class RouteClearanceProfileTimeoutError extends Error {
-  constructor() {
-    super('route clearance profile timed out');
-    this.name = 'RouteClearanceProfileTimeoutError';
-  }
-}
-
-export async function buildRouteTerrainProfileWithTimeout(
-  plan: FlightPlan,
-  options: RouteTerrainProfileOptions = {},
-  timeoutMs: number = ROUTE_CLEARANCE_PROFILE_TIMEOUT_MS,
-): Promise<RouteTerrainProfilePoint[] | null> {
-  let timeoutId: ReturnType<typeof setTimeout> | undefined;
-  try {
-    return await Promise.race([
-      buildRouteTerrainProfile(plan, options),
-      new Promise<never>((_, reject) => {
-        timeoutId = setTimeout(() => {
-          reject(new RouteClearanceProfileTimeoutError());
-        }, timeoutMs);
-      }),
-    ]);
-  } finally {
-    if (timeoutId !== undefined) clearTimeout(timeoutId);
-  }
-}
-
 export type RouteClearanceProfileLoadResult =
   | { terrainStatus: 'unavailable'; profile: null; reason: 'timeout' | 'error' | 'empty' }
   | {
       terrainStatus: 'ready' | 'partial';
       profile: RouteTerrainProfilePoint[];
-      reason: 'success';
+      /** timeout: 25 秒で打ち切ったが、取れた地点があった */
+      reason: 'success' | 'timeout';
     };
 
+/**
+ * 25 秒で打ち切っても、それまでに取れた地点は返す。
+ * 打ち切り後は、まだ始めていないタイル取得を始めない（進行中の取得は結果に入れない）。
+ */
 export async function loadRouteClearanceProfileForViewer(
   plan: FlightPlan,
   options: RouteTerrainProfileOptions = {},
   timeoutMs: number = ROUTE_CLEARANCE_PROFILE_TIMEOUT_MS,
 ): Promise<RouteClearanceProfileLoadResult> {
+  let stopped = false;
+  let latestProgress: RouteTerrainProfilePoint[] | null = null;
   const mergedOptions: RouteTerrainProfileOptions = {
     sampleNm: ROUTE_CLEARANCE_SAMPLE_NM,
     useClearancePathSampling: true,
     ...options,
+    shouldStopTileFetch: () => stopped || (options.shouldStopTileFetch?.() ?? false),
+    onProfileProgress: (points) => {
+      if (!stopped) latestProgress = points;
+      options.onProfileProgress?.(points);
+    },
   };
-  try {
-    const profile = await buildRouteTerrainProfileWithTimeout(plan, mergedOptions, timeoutMs);
+
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  const timeoutPromise = new Promise<'timeout'>((resolve) => {
+    timeoutId = setTimeout(() => {
+      stopped = true;
+      resolve('timeout');
+    }, timeoutMs);
+  });
+
+  const settle = (
+    profile: RouteTerrainProfilePoint[] | null,
+    timedOut: boolean,
+  ): RouteClearanceProfileLoadResult => {
     if (!profile?.length) {
-      return { terrainStatus: 'unavailable', profile: null, reason: 'empty' };
+      return { terrainStatus: 'unavailable', profile: null, reason: timedOut ? 'timeout' : 'empty' };
     }
     const terrainStatus = deriveRouteClearanceTerrainStatus(profile);
     if (terrainStatus === 'unavailable') {
-      return { terrainStatus: 'unavailable', profile: null, reason: 'empty' };
+      return { terrainStatus: 'unavailable', profile: null, reason: timedOut ? 'timeout' : 'empty' };
     }
-    return { terrainStatus, profile, reason: 'success' };
-  } catch (e: unknown) {
-    if (e instanceof RouteClearanceProfileTimeoutError) {
-      return { terrainStatus: 'unavailable', profile: null, reason: 'timeout' };
+    return { terrainStatus, profile, reason: timedOut ? 'timeout' : 'success' };
+  };
+
+  try {
+    const outcome = await Promise.race([
+      buildRouteTerrainProfile(plan, mergedOptions).then((profile) => ({
+        kind: 'done' as const,
+        profile,
+      })),
+      timeoutPromise.then(() => ({ kind: 'timeout' as const })),
+    ]);
+    if (outcome.kind === 'timeout') {
+      return settle(latestProgress, true);
     }
+    return settle(outcome.profile, false);
+  } catch {
+    if (stopped) return settle(latestProgress, true);
     return { terrainStatus: 'unavailable', profile: null, reason: 'error' };
+  } finally {
+    stopped = true;
+    if (timeoutId !== undefined) clearTimeout(timeoutId);
   }
 }
