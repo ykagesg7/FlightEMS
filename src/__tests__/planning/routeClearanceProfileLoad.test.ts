@@ -5,8 +5,6 @@ import { buildClearanceProfileRouteKey } from '../../pages/planning/components/f
 import {
   ROUTE_CLEARANCE_PROFILE_TIMEOUT_MS,
   ROUTE_CLEARANCE_SAMPLE_NM,
-  RouteClearanceProfileTimeoutError,
-  buildRouteTerrainProfileWithTimeout,
   loadRouteClearanceProfileForViewer,
 } from '../../pages/planning/components/flight/flightViewer3d/routeClearanceProfileLoad';
 import { profileHasJudgedClearanceSegments } from '../../pages/planning/components/flight/flightViewer3d/routeClearanceProfileStatus';
@@ -25,22 +23,10 @@ import {
   resetRouteTerrainInFlightFetchesForTests,
 } from '../../pages/planning/components/flight/flightViewer3d/routeTerrainProfile';
 import type { FlightPlan } from '../../types';
-
-function makeMinimalRgba(heightM: number): Uint8ClampedArray {
-  let encoded = Math.round(heightM * 100);
-  if (encoded < 0) encoded += 16_777_216;
-  const r = Math.floor(encoded / 65_536);
-  const g = Math.floor((encoded % 65_536) / 256);
-  const b = encoded % 256;
-  const data = new Uint8ClampedArray(256 * 256 * 4);
-  for (let i = 0; i < data.length; i += 4) {
-    data[i] = r;
-    data[i + 1] = g;
-    data[i + 2] = b;
-    data[i + 3] = 255;
-  }
-  return data;
-}
+import {
+  decodeGsiStyleDemPngResponse,
+  encodeGsiStyleDemPng,
+} from './helpers/gsiDemPngFixture';
 
 function navaidPlan(): FlightPlan {
   const log = computeNavLog({
@@ -57,8 +43,8 @@ function navaidPlan(): FlightPlan {
       cruiseFuelFlowLbPerHr: 2200,
     },
     points: [
-      { id: 'MBE', latitude: 36.6917, longitude: 137.6625, elevationFt: 0 },
-      { id: 'KMC', latitude: 36.1667, longitude: 137.6333, elevationFt: 0 },
+      { id: 'MBE', latitude: 36.156, longitude: 137.9198, elevationFt: 0 },
+      { id: 'KMC', latitude: 36.3965, longitude: 136.4051, elevationFt: 0 },
     ],
     includeVerticalProfile: false,
     preset: aircraftPresets[0],
@@ -68,19 +54,19 @@ function navaidPlan(): FlightPlan {
       waypoints: [
         {
           id: 'MBE',
-          latitude: 36.6917,
-          longitude: 137.6625,
+          latitude: 36.156,
+          longitude: 137.9198,
           name: 'MBE',
           type: 'navaid',
-          coordinates: [137.6625, 36.6917],
+          coordinates: [137.9198, 36.156],
         },
         {
           id: 'KMC',
-          latitude: 36.1667,
-          longitude: 137.6333,
+          latitude: 36.3965,
+          longitude: 136.4051,
           name: 'KMC',
           type: 'navaid',
-          coordinates: [137.6333, 36.1667],
+          coordinates: [136.4051, 36.3965],
         },
       ],
       speed: 120,
@@ -157,41 +143,53 @@ describe('loadRouteClearanceProfileForViewer', () => {
     );
   });
 
-  it('completes MBE-KMC within 25s and yields insufficient clearance for apply', async () => {
+  it('MBE-KMC（実際の座標）: タイルは fetch → PNG 読み取りで取得し、同時取得は最大6枚、同じタイルは1回だけ', async () => {
     vi.restoreAllMocks();
     const cache = new GsiDemTileCache();
-    const tilePixels = new Map();
     const level = 14;
     const pathSamples =
       routeTerrainProfile.samplePlannedRoutePath(plan, ROUTE_CLEARANCE_SAMPLE_NM, true) ?? [];
-    expect(pathSamples.length).toBeLessThan(120);
-    for (const sample of pathSamples) {
-      const { tileX, tileY } = latLonToGsiDemTilePixel(sample.lat, sample.lon, level);
-      const key = gsiDemTileKey(level, tileX, tileY);
-      if (!tilePixels.has(key)) {
-        tilePixels.set(key, { data: makeMinimalRgba(3500), width: 256, height: 256 });
-      }
-    }
+    const routeTiles = new Set(
+      pathSamples.map((sample) => {
+        const { tileX, tileY } = latLonToGsiDemTilePixel(sample.lat, sample.lon, level);
+        return gsiDemTileKey(level, tileX, tileY);
+      }),
+    );
+    expect(pathSamples.length).toBeGreaterThan(120);
+    expect(routeTiles.size).toBeGreaterThan(60);
 
-    const fetchDelayMs = 12;
-    const fetchFn = vi.fn(async () => {
-      await new Promise((r) => setTimeout(r, fetchDelayMs));
-      return { ok: false, status: 404 } as Response;
-    });
+    const png = encodeGsiStyleDemPng(2166.5);
+    let active = 0;
+    let maxActive = 0;
+    const requested: string[] = [];
+    const fetchFn = vi.fn(async (input: RequestInfo | URL) => {
+      requested.push(String(input));
+      active += 1;
+      maxActive = Math.max(maxActive, active);
+      await new Promise((r) => setTimeout(r, 20));
+      active -= 1;
+      return new Response(png, { status: 200, headers: { 'content-type': 'image/png' } });
+    }) as unknown as typeof fetch;
 
-    const start = performance.now();
     const result = await loadRouteClearanceProfileForViewer(plan, {
       demLevel: level,
       tileCache: cache,
-      tilePixelCache: tilePixels,
       fetchFn,
+      decodeTileResponse: decodeGsiStyleDemPngResponse,
     });
-    const elapsed = performance.now() - start;
 
-    expect(elapsed).toBeLessThan(ROUTE_CLEARANCE_PROFILE_TIMEOUT_MS);
     expect(result.reason).toBe('success');
-    expect(result.profile?.length).toBeGreaterThan(0);
+    expect(result.terrainStatus).toBe('ready');
+    expect(result.profile?.every((p) => p.terrainKnown)).toBe(true);
+    // PNG の RGB から読んだ標高（2166.5 m ≒ 7,108 ft）
+    const terrainFt = result.profile![0]!.terrainFt!;
+    expect(Math.round(terrainFt)).toBe(Math.round(2166.5 * 3.280839895));
     expect(profileHasJudgedClearanceSegments(result.profile!, 1000)).toBe(true);
+
+    expect(maxActive).toBeLessThanOrEqual(6);
+    expect(maxActive).toBeGreaterThan(1);
+    expect(requested.length).toBe(routeTiles.size);
+    expect(new Set(requested).size).toBe(requested.length);
 
     const added: { id?: string }[] = [];
     const viewer = {
@@ -207,37 +205,61 @@ describe('loadRouteClearanceProfileForViewer', () => {
     expect(added.some((e) => e.id?.startsWith(ROUTE_CLEARANCE_POLYLINE_PREFIX))).toBe(true);
   });
 
-  it('ends with ready or partial on success', async () => {
-    const profile = [
-      {
-        distanceNm: 0,
-        lat: 36.1,
-        lon: 137.6,
-        terrainFt: 1000,
-        plannedFt: 3000,
-        clearanceFt: 2000,
-        terrainKnown: true,
-      },
-    ];
-    vi.spyOn(routeTerrainProfile, 'buildRouteTerrainProfile').mockResolvedValue(profile);
-    const result = await loadRouteClearanceProfileForViewer(plan);
-    expect(result.reason).toBe('success');
-    expect(result.terrainStatus === 'ready' || result.terrainStatus === 'partial').toBe(true);
+  it('遅い回線（1枚 5 秒）: 25 秒で打ち切っても、取れた区間は残して一部未判定（partial）にする', async () => {
+    vi.restoreAllMocks();
+    vi.useFakeTimers();
+    const cache = new GsiDemTileCache();
+    const png = encodeGsiStyleDemPng(1500);
+    let started = 0;
+    const fetchFn = vi.fn(async () => {
+      started += 1;
+      await new Promise((r) => setTimeout(r, 5_000));
+      return new Response(png, { status: 200, headers: { 'content-type': 'image/png' } });
+    }) as unknown as typeof fetch;
+
+    const promise = loadRouteClearanceProfileForViewer(plan, {
+      tileCache: cache,
+      fetchFn,
+      decodeTileResponse: decodeGsiStyleDemPngResponse,
+    });
+    await vi.advanceTimersByTimeAsync(ROUTE_CLEARANCE_PROFILE_TIMEOUT_MS + 10);
+    const result = await promise;
+
+    expect(result.reason).toBe('timeout');
+    expect(result.terrainStatus).toBe('partial');
+    const profile = result.profile!;
+    const known = profile.filter((p) => p.terrainKnown).length;
+    expect(known).toBeGreaterThan(0);
+    expect(known).toBeLessThan(profile.length);
+    // 6 枚同時 × 5 秒ごと → 25 秒までに 4 回分（24 枚）が終わる
+    expect(known).toBeGreaterThanOrEqual(6);
+    expect(profileHasJudgedClearanceSegments(profile, 1000)).toBe(true);
+    expect(started).toBeGreaterThan(6);
+
+    // 打ち切り後は、順番待ちのタイル取得を始めない
+    const startedAtTimeout = started;
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(started).toBe(startedAtTimeout);
   });
 
-  it('ends unavailable on timeout', async () => {
+  it('遅い回線で 25 秒までに1枚も取れなければ、従来どおり判定できない（unavailable）', async () => {
+    vi.restoreAllMocks();
     vi.useFakeTimers();
-    vi.spyOn(routeTerrainProfile, 'buildRouteTerrainProfile').mockImplementation(
-      () => new Promise(() => {}),
-    );
-    const promise = loadRouteClearanceProfileForViewer(plan, {}, 50);
-    await vi.advanceTimersByTimeAsync(60);
-    const result = await promise;
-    expect(result).toEqual({
-      terrainStatus: 'unavailable',
-      profile: null,
-      reason: 'timeout',
+    const cache = new GsiDemTileCache();
+    const png = encodeGsiStyleDemPng(1500);
+    const fetchFn = vi.fn(async () => {
+      await new Promise((r) => setTimeout(r, 60_000));
+      return new Response(png, { status: 200, headers: { 'content-type': 'image/png' } });
+    }) as unknown as typeof fetch;
+
+    const promise = loadRouteClearanceProfileForViewer(plan, {
+      tileCache: cache,
+      fetchFn,
+      decodeTileResponse: decodeGsiStyleDemPngResponse,
     });
+    await vi.advanceTimersByTimeAsync(ROUTE_CLEARANCE_PROFILE_TIMEOUT_MS + 10);
+    const result = await promise;
+    expect(result).toEqual({ terrainStatus: 'unavailable', profile: null, reason: 'timeout' });
   });
 
   it('ends unavailable on build rejection', async () => {
@@ -252,20 +274,8 @@ describe('loadRouteClearanceProfileForViewer', () => {
     });
   });
 
-  it('uses a default timeout of 25 seconds', () => {
+  it('uses a default timeout of 25 seconds and a tile concurrency of 6', () => {
     expect(ROUTE_CLEARANCE_PROFILE_TIMEOUT_MS).toBe(25_000);
-  });
-
-  it('buildRouteTerrainProfileWithTimeout rejects with timeout error', async () => {
-    vi.useFakeTimers();
-    vi.spyOn(routeTerrainProfile, 'buildRouteTerrainProfile').mockImplementation(
-      () => new Promise(() => {}),
-    );
-    const promise = buildRouteTerrainProfileWithTimeout(plan, {}, 100);
-    const assertRejects = expect(promise).rejects.toBeInstanceOf(
-      RouteClearanceProfileTimeoutError,
-    );
-    await vi.advanceTimersByTimeAsync(100);
-    await assertRejects;
+    expect(routeTerrainProfile.ROUTE_CLEARANCE_TILE_FETCH_CONCURRENCY).toBe(6);
   });
 });

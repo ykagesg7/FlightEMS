@@ -5,6 +5,7 @@ import {
 } from './gsiDemPngAnalysis';
 import { buildGsiDemTileUrl } from './gsiDemPngTerrainProvider';
 import { GsiDemTileCache, getSharedGsiDemTileCache, gsiDemTileKey } from './gsiDemTileCache';
+import { AsyncConcurrencyLimiter } from './asyncConcurrencyLimiter';
 import { GSI_PREVIEW_MAX_FETCH_LEVEL } from './gsiTileConfig';
 import { GROUND_ROUTE_SAMPLE_NM } from './flightViewerGroundRoute';
 import {
@@ -41,7 +42,20 @@ export type RouteTerrainProfileOptions = {
   /** 同一タイルの RGB を保持（elevated タイルの再 fetch 防止） */
   tilePixelCache?: Map<string, DemTilePixelBuffer>;
   fetchFn?: typeof fetch;
+  /** 余裕判定が同時に取る DEM タイル数の上限（既定 6） */
+  tileFetchConcurrency?: number;
+  /** true を返すと、まだ始めていないタイル取得を始めない（打ち切り用） */
+  shouldStopTileFetch?: () => boolean;
+  /** 地点の地形が1つ以上確定するたびに、現在のプロファイル（コピー）を渡す */
+  onProfileProgress?: (points: RouteTerrainProfilePoint[]) => void;
+  /** テスト用: 応答から画素を読む処理の差し替え */
+  decodeTileResponse?: (
+    response: Response,
+  ) => Promise<DemTilePixelBuffer | 'nodata' | 'missing'>;
 };
+
+/** 余裕判定の DEM タイル同時取得数の上限 */
+export const ROUTE_CLEARANCE_TILE_FETCH_CONCURRENCY = 6;
 
 function imageDataFromCanvas(
   canvas: HTMLCanvasElement,
@@ -146,6 +160,11 @@ async function loadDemTilePixels(
   cache: GsiDemTileCache,
   pixelCache: Map<string, DemTilePixelBuffer>,
   fetchFn: typeof fetch,
+  limiter: AsyncConcurrencyLimiter,
+  shouldStop: () => boolean,
+  decodeResponse: (
+    response: Response,
+  ) => Promise<DemTilePixelBuffer | 'nodata' | 'missing'>,
 ): Promise<DemTilePixelBuffer | null> {
   const key = gsiDemTileKey(level, tileX, tileY);
   const cachedPixels = pixelCache.get(key);
@@ -158,10 +177,11 @@ async function loadDemTilePixels(
   if (inflight) return inflight;
 
   const url = buildGsiDemTileUrl(level, tileX, tileY);
-  const promise = (async (): Promise<DemTilePixelBuffer | null> => {
+  const promise = limiter.run(async (): Promise<DemTilePixelBuffer | null> => {
+    if (shouldStop()) return null;
     try {
       const response = await fetchFn(url);
-      const decoded = await decodeDemTileFromResponse(response);
+      const decoded = await decodeResponse(response);
       if (decoded === 'missing') {
         cache.set(level, tileX, tileY, 'missing');
         return null;
@@ -179,7 +199,7 @@ async function loadDemTilePixels(
     } finally {
       inFlightTileFetches.delete(key);
     }
-  })();
+    });
 
   inFlightTileFetches.set(key, promise);
   return promise;
@@ -190,6 +210,20 @@ export type TerrainSampleAtLatLon = {
   terrainKnown: boolean;
 };
 
+type DemTileLoadContext = {
+  limiter: AsyncConcurrencyLimiter;
+  shouldStop: () => boolean;
+  decodeResponse: (
+    response: Response,
+  ) => Promise<DemTilePixelBuffer | 'nodata' | 'missing'>;
+};
+
+const defaultTileLoadContext = (): DemTileLoadContext => ({
+  limiter: new AsyncConcurrencyLimiter(ROUTE_CLEARANCE_TILE_FETCH_CONCURRENCY),
+  shouldStop: () => false,
+  decodeResponse: decodeDemTileFromResponse,
+});
+
 export async function terrainSampleAtLatLon(
   lat: number,
   lon: number,
@@ -197,9 +231,20 @@ export async function terrainSampleAtLatLon(
   cache: GsiDemTileCache,
   pixelCache: Map<string, DemTilePixelBuffer>,
   fetchFn: typeof fetch,
+  context: DemTileLoadContext = defaultTileLoadContext(),
 ): Promise<TerrainSampleAtLatLon> {
   const { tileX, tileY, pixelX, pixelY } = latLonToGsiDemTilePixel(lat, lon, level);
-  const buffer = await loadDemTilePixels(level, tileX, tileY, cache, pixelCache, fetchFn);
+  const buffer = await loadDemTilePixels(
+    level,
+    tileX,
+    tileY,
+    cache,
+    pixelCache,
+    fetchFn,
+    context.limiter,
+    context.shouldStop,
+    context.decodeResponse,
+  );
   if (!buffer) {
     return { terrainFt: null, terrainKnown: false };
   }
@@ -223,8 +268,13 @@ export function samplePlannedRoutePath(
   return sampleRoutePathAtIntervalNm(breakpoints, sampleNm);
 }
 
+function cloneProfile(points: RouteTerrainProfilePoint[]): RouteTerrainProfilePoint[] {
+  return points.map((p) => ({ ...p }));
+}
+
 /**
  * 経路沿いの地形・計画高度・余裕プロファイル（Cesium 非依存）。
+ * タイルは経路順に、同時に最大 tileFetchConcurrency 枚まで取る。同じタイルは1回だけ取る。
  */
 export async function buildRouteTerrainProfile(
   plan: FlightPlan,
@@ -236,35 +286,77 @@ export async function buildRouteTerrainProfile(
   const cache = options.tileCache ?? getSharedGsiDemTileCache();
   const pixelCache = options.tilePixelCache ?? new Map<string, DemTilePixelBuffer>();
   const fetchFn = options.fetchFn ?? fetch;
+  const context: DemTileLoadContext = {
+    limiter: new AsyncConcurrencyLimiter(
+      options.tileFetchConcurrency ?? ROUTE_CLEARANCE_TILE_FETCH_CONCURRENCY,
+    ),
+    shouldStop: options.shouldStopTileFetch ?? (() => false),
+    decodeResponse: options.decodeTileResponse ?? decodeDemTileFromResponse,
+  };
+  const onProgress = options.onProfileProgress;
 
   const pathSamples = samplePlannedRoutePath(plan, sampleNm, useClearancePathSampling);
   if (!pathSamples?.length) return null;
 
-  const points: RouteTerrainProfilePoint[] = [];
-  for (const sample of pathSamples) {
-    const sampleTerrain = await terrainSampleAtLatLon(
-      sample.lat,
-      sample.lon,
-      level,
-      cache,
-      pixelCache,
-      fetchFn,
-    );
-    const plannedFt = sample.plannedFt;
-    const clearanceFt =
-      sampleTerrain.terrainKnown && sampleTerrain.terrainFt !== null
-        ? plannedFt - sampleTerrain.terrainFt
-        : null;
-    points.push({
-      distanceNm: sample.distanceNm,
-      lat: sample.lat,
-      lon: sample.lon,
-      terrainFt: sampleTerrain.terrainFt,
-      plannedFt,
-      clearanceFt,
-      terrainKnown: sampleTerrain.terrainKnown,
-    });
-  }
+  const points: RouteTerrainProfilePoint[] = pathSamples.map((sample) => ({
+    distanceNm: sample.distanceNm,
+    lat: sample.lat,
+    lon: sample.lon,
+    terrainFt: null,
+    plannedFt: sample.plannedFt,
+    clearanceFt: null,
+    terrainKnown: false,
+  }));
+
+  // 経路順に、タイルごとの地点番号をまとめる
+  const tileOrder: string[] = [];
+  const samplesByTile = new Map<
+    string,
+    { tileX: number; tileY: number; indexes: number[] }
+  >();
+  pathSamples.forEach((sample, index) => {
+    const { tileX, tileY } = latLonToGsiDemTilePixel(sample.lat, sample.lon, level);
+    const key = gsiDemTileKey(level, tileX, tileY);
+    let entry = samplesByTile.get(key);
+    if (!entry) {
+      entry = { tileX, tileY, indexes: [] };
+      samplesByTile.set(key, entry);
+      tileOrder.push(key);
+    }
+    entry.indexes.push(index);
+  });
+
+  const fillFromBuffer = (indexes: number[], buffer: DemTilePixelBuffer | null) => {
+    if (!buffer) return;
+    for (const index of indexes) {
+      const sample = pathSamples[index]!;
+      const point = points[index]!;
+      const { pixelX, pixelY } = latLonToGsiDemTilePixel(sample.lat, sample.lon, level);
+      const terrainFt = terrainFtFromDemPixelBuffer(buffer, pixelX, pixelY);
+      point.terrainFt = terrainFt;
+      point.terrainKnown = true;
+      point.clearanceFt = point.plannedFt - terrainFt;
+    }
+  };
+
+  await Promise.all(
+    tileOrder.map(async (key) => {
+      const entry = samplesByTile.get(key)!;
+      const buffer = await loadDemTilePixels(
+        level,
+        entry.tileX,
+        entry.tileY,
+        cache,
+        pixelCache,
+        fetchFn,
+        context.limiter,
+        context.shouldStop,
+        context.decodeResponse,
+      );
+      fillFromBuffer(entry.indexes, buffer);
+      if (buffer && onProgress) onProgress(cloneProfile(points));
+    }),
+  );
 
   return points;
 }

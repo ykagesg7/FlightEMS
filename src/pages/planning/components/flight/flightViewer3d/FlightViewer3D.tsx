@@ -3,7 +3,7 @@ import React, { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useR
 import 'cesium/Build/Cesium/Widgets/widgets.css';
 import { FUKUOKA_VFR_SAMPLE_WAYPOINTS } from './fukuokaVfrSample';
 import { shouldShowGooglePhotorealistic3dProUpsell } from './googlePhotorealistic3dAccess';
-import { FlightViewer3DControls } from './flightViewer3dControls';
+import { FlightViewer3DControls, FlightViewerClearanceNotice } from './flightViewer3dControls';
 import {
   createDefaultPlanning3dViewerUi,
   planning3dRouteGeometryKey,
@@ -102,6 +102,7 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
     seekProgress,
     retryInit,
     clearanceTerrainStatus,
+    clearanceTerrainSummary,
   } = useCesiumFlight({
     mountEl,
     waypoints: resolvedWaypoints,
@@ -209,6 +210,11 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
         ) : null}
       </div>
 
+      <FlightViewerClearanceNotice
+        status={clearanceTerrainStatus}
+        summary={clearanceTerrainSummary}
+      />
+
       <FlightViewer3DControls
         ready={ready}
         playing={playing}
@@ -219,7 +225,6 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
         previewAltitudeMinFt={previewAltitudeMinFt}
         previewAltitudeMaxFt={previewAltitudeMaxFt}
         clearanceThresholdFt={clearanceThresholdFt}
-        clearanceTerrainStatus={clearanceTerrainStatus}
         showClearanceAirportHint={showClearanceAirportHint}
         onTogglePlay={togglePlay}
         onSeekProgress={seekProgress}

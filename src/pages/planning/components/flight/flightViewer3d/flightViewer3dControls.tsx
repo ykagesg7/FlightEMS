@@ -1,5 +1,9 @@
 import React from 'react';
 import {
+  formatClearanceFeet,
+  type RouteClearanceTerrainSummary,
+} from './routeClearanceSummary';
+import {
   CLEARANCE_THRESHOLD_CHOICES_FT,
   type ClearanceThresholdFt,
 } from './routeClearanceSegments';
@@ -17,7 +21,6 @@ export type FlightViewer3DControlsProps = {
   previewAltitudeMinFt: number;
   previewAltitudeMaxFt: number;
   clearanceThresholdFt: ClearanceThresholdFt;
-  clearanceTerrainStatus: RouteClearanceTerrainStatus;
   showClearanceAirportHint: boolean;
   onTogglePlay: () => void;
   onSeekProgress: (pct: number) => void;
@@ -39,7 +42,6 @@ export const FlightViewer3DControls: React.FC<FlightViewer3DControlsProps> = ({
   previewAltitudeMinFt,
   previewAltitudeMaxFt,
   clearanceThresholdFt,
-  clearanceTerrainStatus,
   showClearanceAirportHint,
   onTogglePlay,
   onSeekProgress,
@@ -228,21 +230,6 @@ export const FlightViewer3DControls: React.FC<FlightViewer3DControlsProps> = ({
         ))}
         <span className="text-gray-500">ft</span>
       </div>
-      {clearanceTerrainStatus === 'loading' ? (
-        <p className="text-gray-500" data-testid="flight-viewer-clearance-loading">
-          地形データを読み込み中…
-        </p>
-      ) : null}
-      {clearanceTerrainStatus === 'unavailable' ? (
-        <p className="text-amber-100/90" data-testid="flight-viewer-clearance-unavailable" role="status">
-          地形を取得できず、余裕判定を行っていません（経路中心線の地点でデータが取得できませんでした）。
-        </p>
-      ) : null}
-      {clearanceTerrainStatus === 'partial' ? (
-        <p className="text-amber-100/90" data-testid="flight-viewer-clearance-partial" role="status">
-          一部の地点で地形を取得できませんでした。取得できた区間のみ赤く表示しています。
-        </p>
-      ) : null}
       {showClearanceAirportHint ? (
         <p className="text-gray-400" data-testid="flight-viewer-clearance-airport-hint">
           出発・到着空港を設定するか、経由地を2点以上入れると、余裕判定を開始できます。
@@ -254,3 +241,97 @@ export const FlightViewer3DControls: React.FC<FlightViewer3DControlsProps> = ({
     </fieldset>
   </div>
 );
+
+export type FlightViewerClearanceNoticeProps = {
+  status: RouteClearanceTerrainStatus;
+  summary: RouteClearanceTerrainSummary | null;
+};
+
+/**
+ * 3D 画面（canvas）の直下、操作ボタンより上に出す余裕判定の警告枠。
+ * 画面下の固定ボタン（入力／地図、約 61px＋safe-area）より上に来る配置にして、390 幅でも隠れにくくする。
+ */
+export const FlightViewerClearanceNotice: React.FC<FlightViewerClearanceNoticeProps> = ({
+  status,
+  summary,
+}) => {
+  if (status !== 'loading' && status !== 'partial' && status !== 'unavailable' && status !== 'ready') {
+    return null;
+  }
+  if (status === 'ready' && !summary) return null;
+
+  const boxBase = 'shrink-0 border-y px-3 py-2 text-xs leading-snug';
+  const summaryRows = summary ? (
+    <dl
+      className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 tabular-nums"
+      data-testid="flight-viewer-clearance-summary"
+    >
+      <dt className="text-gray-300">地形の最高点</dt>
+      <dd className="text-right font-semibold">{formatClearanceFeet(summary.maxTerrainFt)} ft</dd>
+      <dt className="text-gray-300">その地点の計画高度</dt>
+      <dd className="text-right font-semibold">
+        {formatClearanceFeet(summary.plannedFtAtMaxTerrain)} ft
+      </dd>
+      <dt className="text-gray-300">差（計画高度 − 地形）</dt>
+      <dd
+        className={`text-right font-bold ${summary.differenceFt < 0 ? 'text-red-300' : ''}`}
+        data-testid="flight-viewer-clearance-difference"
+      >
+        {formatClearanceFeet(summary.differenceFt)} ft
+      </dd>
+    </dl>
+  ) : null;
+
+  if (status === 'loading') {
+    return (
+      <div
+        className={`${boxBase} border-brand-primary/30 bg-brand-secondary/40 text-gray-300`}
+        data-testid="flight-viewer-clearance-loading"
+        role="status"
+      >
+        地形データを読み込み中…
+      </div>
+    );
+  }
+
+  if (status === 'unavailable') {
+    return (
+      <div
+        className={`${boxBase} border-amber-300/70 bg-amber-500/20 text-amber-50`}
+        data-testid="flight-viewer-clearance-unavailable"
+        role="alert"
+      >
+        <p className="font-bold">⚠ 地形を取得できず、余裕判定を行っていません</p>
+        <p>（経路中心線の地点でデータが取得できませんでした）</p>
+      </div>
+    );
+  }
+
+  if (status === 'partial') {
+    return (
+      <div
+        className={`${boxBase} border-amber-300/70 bg-amber-500/20 text-amber-50`}
+        data-testid="flight-viewer-clearance-partial"
+        role="alert"
+      >
+        <p className="font-bold">
+          ⚠ 一部未判定：地形を取得できなかった区間があります
+          {summary ? `（${summary.knownCount}/${summary.totalCount} 地点で取得）` : ''}
+        </p>
+        <p>取得できた区間のみ余裕を判定し、しきい値未満の区間を赤く表示しています。</p>
+        {summaryRows}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`${boxBase} border-brand-primary/30 bg-brand-secondary/40 text-gray-200`}
+      data-testid="flight-viewer-clearance-ready"
+      role="status"
+    >
+      <p className="font-semibold">経路中心線の地形（取得済み）</p>
+      {summaryRows}
+    </div>
+  );
+};

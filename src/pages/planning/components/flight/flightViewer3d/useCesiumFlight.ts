@@ -53,6 +53,10 @@ import type { RouteTerrainProfilePoint } from './routeTerrainProfile';
 import { buildClearanceProfileRouteKey } from './clearanceProfileRouteKey';
 import { clearanceProfileInputReady } from './planning3dClearanceEligibility';
 import type { RouteClearanceTerrainStatus } from './routeClearanceProfileStatus';
+import {
+  summarizeRouteClearanceTerrain,
+  type RouteClearanceTerrainSummary,
+} from './routeClearanceSummary';
 import type { FlightPlan } from '../../../../../types';
 import { updateCockpitWaypointLabelVisibility } from './flightViewerCockpitLayers';
 import {
@@ -105,6 +109,7 @@ export type UseCesiumFlightResult = {
   totalDurationSec: number;
   retryInit: () => void;
   clearanceTerrainStatus: RouteClearanceTerrainStatus;
+  clearanceTerrainSummary: RouteClearanceTerrainSummary | null;
 };
 
 function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
@@ -392,6 +397,9 @@ export function useCesiumFlight({
   const [clearanceTerrainStatus, setClearanceTerrainStatus] =
     useState<RouteClearanceTerrainStatus>('idle');
 
+  const [clearanceTerrainSummary, setClearanceTerrainSummary] =
+    useState<RouteClearanceTerrainSummary | null>(null);
+
   const clearanceProfileRef = useRef<RouteTerrainProfilePoint[] | null>(null);
   const clearanceThresholdRef = useRef(clearanceThresholdFt);
   clearanceThresholdRef.current = clearanceThresholdFt;
@@ -641,11 +649,13 @@ export function useCesiumFlight({
     if (!ready || !canSample || !clearanceProfileRouteKey) {
       clearanceProfileRef.current = null;
       setClearanceTerrainStatus('idle');
+      setClearanceTerrainSummary(null);
       return undefined;
     }
 
     let cancelled = false;
     setClearanceTerrainStatus('loading');
+    setClearanceTerrainSummary(null);
     clearanceProfileRef.current = null;
 
     void import('./routeClearanceProfileLoad')
@@ -655,6 +665,7 @@ export function useCesiumFlight({
         if (result.terrainStatus === 'unavailable') {
           clearanceProfileRef.current = null;
           setClearanceTerrainStatus('unavailable');
+          setClearanceTerrainSummary(null);
           if (result.reason === 'error') {
             console.error('route terrain profile load failed');
           }
@@ -662,6 +673,7 @@ export function useCesiumFlight({
         }
         clearanceProfileRef.current = result.profile;
         setClearanceTerrainStatus(result.terrainStatus);
+        setClearanceTerrainSummary(summarizeRouteClearanceTerrain(result.profile));
         const viewer = viewerRef.current;
         if (viewer && !viewer.isDestroyed()) {
           applyCachedClearancePolylines(viewer);
@@ -672,6 +684,7 @@ export function useCesiumFlight({
         console.error('route terrain profile failed', e);
         clearanceProfileRef.current = null;
         setClearanceTerrainStatus('unavailable');
+        setClearanceTerrainSummary(null);
       });
 
     return () => {
@@ -824,5 +837,6 @@ export function useCesiumFlight({
     totalDurationSec,
     retryInit,
     clearanceTerrainStatus,
+    clearanceTerrainSummary,
   };
 }
