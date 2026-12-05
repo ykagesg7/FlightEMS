@@ -18,6 +18,24 @@ function materialForSegment(insufficient: boolean): ColorMaterialProperty {
   return new ColorMaterialProperty(Color.fromCssColorString(css).withAlpha(0.92));
 }
 
+/**
+ * 経路の空中ポリラインの見た目。
+ * 差がマイナスの区間は計画高度が地形より低いため、線は地形の中に入る。
+ * depthFailMaterial を同じ色で付けて、山に隠れても見えるようにする
+ *（地上ルートの depthFailMaterial と同じ手法）。
+ */
+export function routeAirPolylineGraphics(insufficient: boolean): {
+  width: number;
+  material: ColorMaterialProperty;
+  depthFailMaterial: ColorMaterialProperty;
+} {
+  return {
+    width: insufficient ? 5 : 3,
+    material: materialForSegment(insufficient),
+    depthFailMaterial: materialForSegment(insufficient),
+  };
+}
+
 export function isRouteAirPolylineEntityId(id: string): boolean {
   return id === ROUTE_POLYLINE_ID || id.startsWith(ROUTE_CLEARANCE_POLYLINE_PREFIX);
 }
@@ -32,7 +50,7 @@ export function removeRouteAirPolylines(viewer: Viewer): void {
   }
 }
 
-function positionsFromProfilePoints(points: RouteTerrainProfilePoint[]): Cartesian3[] {
+export function positionsFromProfilePoints(points: RouteTerrainProfilePoint[]): Cartesian3[] {
   return points.map((p) => Cartesian3.fromDegrees(p.lon, p.lat, feetToMeters(p.plannedFt)));
 }
 
@@ -42,8 +60,7 @@ export function addDefaultRouteAirPolyline(viewer: Viewer, positions: Cartesian3
     id: ROUTE_POLYLINE_ID,
     polyline: {
       positions,
-      width: 3,
-      material: materialForSegment(false),
+      ...routeAirPolylineGraphics(false),
     },
   });
 }
@@ -59,8 +76,7 @@ export function addClearanceColoredRoutePolylines(
       id: `${ROUTE_CLEARANCE_POLYLINE_PREFIX}${index}`,
       polyline: {
         positions,
-        width: 3,
-        material: materialForSegment(seg.insufficient),
+        ...routeAirPolylineGraphics(seg.insufficient),
       },
     });
   });
