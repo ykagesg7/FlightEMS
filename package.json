@@ -85,6 +85,7 @@
     "react-virtualized-auto-sizer": "^1.0.26",
     "react-window": "^1.8.11",
     "rehype-katex": "^7.0.1",
+    "remark-cjk-friendly": "^2.3.4",
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
     "tailwind-merge": "^2.6.0",
