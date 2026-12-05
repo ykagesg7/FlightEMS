@@ -1,7 +1,7 @@
 import { Cartesian3, Color, ColorMaterialProperty, type Viewer } from 'cesium';
 import { feetToMeters } from './flightViewer3dMath';
 import {
-  splitRouteTerrainProfileByClearance,
+  splitRouteTerrainProfileByNegativeClearance,
   type RouteClearancePolylineSegment,
 } from './routeClearanceSegments';
 import type { RouteTerrainProfilePoint } from './routeTerrainProfile';
@@ -10,7 +10,8 @@ export const ROUTE_POLYLINE_ID = 'flight-viewer-route-line';
 export const ROUTE_CLEARANCE_POLYLINE_PREFIX = 'flight-viewer-route-clearance-';
 
 const ROUTE_MAGENTA_CSS = '#FF00FF';
-const ROUTE_LOW_CLEARANCE_CSS = '#FF3333';
+/** 差がマイナスの区間（断面図の赤と同じ色） */
+export const ROUTE_LOW_CLEARANCE_CSS = '#FF3333';
 
 function materialForSegment(insufficient: boolean): ColorMaterialProperty {
   const css = insufficient ? ROUTE_LOW_CLEARANCE_CSS : ROUTE_MAGENTA_CSS;
@@ -65,12 +66,12 @@ export function addClearanceColoredRoutePolylines(
   });
 }
 
+/** 差（計画高度 − 地形）がマイナスの区間だけを赤にする（しきい値ボタンの値は使わない） */
 export function applyClearanceProfileToRoutePolylines(
   viewer: Viewer,
   profile: RouteTerrainProfilePoint[],
-  thresholdFt: number,
 ): void {
-  const segments = splitRouteTerrainProfileByClearance(profile, thresholdFt);
+  const segments = splitRouteTerrainProfileByNegativeClearance(profile);
   removeRouteAirPolylines(viewer);
   addClearanceColoredRoutePolylines(viewer, segments);
 }

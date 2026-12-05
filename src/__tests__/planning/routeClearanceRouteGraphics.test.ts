@@ -44,7 +44,7 @@ describe('applyClearanceProfileToRoutePolylines', () => {
       point(20, 3000, 500),
     ];
 
-    applyClearanceProfileToRoutePolylines(viewer as never, profile, 1000);
+    applyClearanceProfileToRoutePolylines(viewer as never, profile);
 
     expect(removed.some((e) => e.id === ROUTE_POLYLINE_ID)).toBe(true);
     expect(added.some((e) => e.id?.startsWith(ROUTE_CLEARANCE_POLYLINE_PREFIX))).toBe(true);

@@ -6,6 +6,12 @@ export type ClearanceThresholdFt = (typeof CLEARANCE_THRESHOLD_CHOICES_FT)[numbe
 
 export const DEFAULT_CLEARANCE_THRESHOLD_FT: ClearanceThresholdFt = 1000;
 
+/**
+ * 経路線・断面図を赤くする境目。差（計画高度 − 地形）がこれ「未満」、つまりマイナスの区間だけを赤にする。
+ * しきい値ボタン（500〜2000 ft）は赤の判定には使わず、断面図の目安線にだけ使う。
+ */
+export const RED_CLEARANCE_BELOW_FT = 0;
+
 export function parseClearanceThresholdFt(raw: unknown): ClearanceThresholdFt {
   if (typeof raw !== 'number' || !Number.isFinite(raw)) {
     return DEFAULT_CLEARANCE_THRESHOLD_FT;
@@ -122,4 +128,14 @@ export function splitRouteTerrainProfileByClearance(
   }
 
   return segments;
+}
+
+/**
+ * 差（計画高度 − 地形）がマイナスの区間を赤にする区切り。経路線・断面図・警告枠で同じ判定を使う。
+ * 隣接サンプル間は両端の地形の大きい方で判定する（既存の取りこぼし軽減と同じ）。
+ */
+export function splitRouteTerrainProfileByNegativeClearance(
+  profile: RouteTerrainProfilePoint[],
+): RouteClearancePolylineSegment[] {
+  return splitRouteTerrainProfileByClearance(profile, RED_CLEARANCE_BELOW_FT);
 }

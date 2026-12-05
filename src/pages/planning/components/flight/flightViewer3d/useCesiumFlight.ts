@@ -96,7 +96,6 @@ export type UseCesiumFlightOptions = {
   playbackSpeed?: FlightPlaybackSpeed;
   /** NavLog 整合の計画高度で余裕判定（未設定・区間なし時は赤判定しない） */
   flightPlan?: FlightPlan | null;
-  clearanceThresholdFt?: number;
 };
 
 export type UseCesiumFlightResult = {
@@ -110,6 +109,8 @@ export type UseCesiumFlightResult = {
   retryInit: () => void;
   clearanceTerrainStatus: RouteClearanceTerrainStatus;
   clearanceTerrainSummary: RouteClearanceTerrainSummary | null;
+  /** 断面図用の点列（ready / partial のときだけ。地形未取得の点は terrainFt=null のまま） */
+  clearanceProfile: RouteTerrainProfilePoint[] | null;
 };
 
 function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
@@ -374,7 +375,6 @@ export function useCesiumFlight({
   viewControls = DEFAULT_FLIGHT_VIEW_CONTROLS,
   playbackSpeed = 1,
   flightPlan = null,
-  clearanceThresholdFt = 1000,
 }: UseCesiumFlightOptions): UseCesiumFlightResult {
   const viewerRef = useRef<Viewer | null>(null);
   const tilesetRef = useRef<Cesium3DTileset | null>(null);
@@ -399,10 +399,9 @@ export function useCesiumFlight({
 
   const [clearanceTerrainSummary, setClearanceTerrainSummary] =
     useState<RouteClearanceTerrainSummary | null>(null);
+  const [clearanceProfile, setClearanceProfile] = useState<RouteTerrainProfilePoint[] | null>(null);
 
   const clearanceProfileRef = useRef<RouteTerrainProfilePoint[] | null>(null);
-  const clearanceThresholdRef = useRef(clearanceThresholdFt);
-  clearanceThresholdRef.current = clearanceThresholdFt;
   const flightPlanRef = useRef(flightPlan);
   flightPlanRef.current = flightPlan;
 
@@ -427,7 +426,7 @@ export function useCesiumFlight({
   const applyCachedClearancePolylines = useCallback((viewer: Viewer) => {
     const profile = clearanceProfileRef.current;
     if (!profile?.length) return;
-    applyClearanceProfileToRoutePolylines(viewer, profile, clearanceThresholdRef.current);
+    applyClearanceProfileToRoutePolylines(viewer, profile);
     applyFlightRouteLayerVisibility(viewer, cameraModeRef.current);
   }, []);
 
@@ -650,12 +649,14 @@ export function useCesiumFlight({
       clearanceProfileRef.current = null;
       setClearanceTerrainStatus('idle');
       setClearanceTerrainSummary(null);
+      setClearanceProfile(null);
       return undefined;
     }
 
     let cancelled = false;
     setClearanceTerrainStatus('loading');
     setClearanceTerrainSummary(null);
+    setClearanceProfile(null);
     clearanceProfileRef.current = null;
 
     void import('./routeClearanceProfileLoad')
@@ -666,6 +667,7 @@ export function useCesiumFlight({
           clearanceProfileRef.current = null;
           setClearanceTerrainStatus('unavailable');
           setClearanceTerrainSummary(null);
+          setClearanceProfile(null);
           if (result.reason === 'error') {
             console.error('route terrain profile load failed');
           }
@@ -674,6 +676,7 @@ export function useCesiumFlight({
         clearanceProfileRef.current = result.profile;
         setClearanceTerrainStatus(result.terrainStatus);
         setClearanceTerrainSummary(summarizeRouteClearanceTerrain(result.profile));
+        setClearanceProfile(result.profile);
         const viewer = viewerRef.current;
         if (viewer && !viewer.isDestroyed()) {
           applyCachedClearancePolylines(viewer);
@@ -685,6 +688,7 @@ export function useCesiumFlight({
         clearanceProfileRef.current = null;
         setClearanceTerrainStatus('unavailable');
         setClearanceTerrainSummary(null);
+        setClearanceProfile(null);
       });
 
     return () => {
@@ -700,7 +704,7 @@ export function useCesiumFlight({
     }
     if (!clearanceProfileRef.current?.length) return;
     applyCachedClearancePolylines(viewer);
-  }, [clearanceThresholdFt, ready, clearanceTerrainStatus, applyCachedClearancePolylines]);
+  }, [ready, clearanceTerrainStatus, applyCachedClearancePolylines]);
 
   useEffect(() => {
     const viewer = viewerRef.current;
@@ -838,5 +842,6 @@ export function useCesiumFlight({
     retryInit,
     clearanceTerrainStatus,
     clearanceTerrainSummary,
+    clearanceProfile,
   };
 }
