@@ -48,7 +48,21 @@ function fetchedAtIsoFromEntry(entry: CacheEntry): string {
   return new Date(entry.fetchedAt).toISOString();
 }
 
-async function fetchAirportWeather(icao: string): Promise<AirportFetchState> {
+/** 同じ空港の取得が同時に走るときは1回にまとめる（ブリーフィングと出発前チェックの両方が使う） */
+const inFlight = new Map<string, Promise<AirportFetchState>>();
+
+function fetchAirportWeather(icao: string): Promise<AirportFetchState> {
+  const key = cacheKeyForIcao(icao);
+  const running = inFlight.get(key);
+  if (running) return running;
+  const promise = fetchAirportWeatherUncached(icao).finally(() => {
+    inFlight.delete(key);
+  });
+  inFlight.set(key, promise);
+  return promise;
+}
+
+async function fetchAirportWeatherUncached(icao: string): Promise<AirportFetchState> {
   const cached = readCacheEntry(icao);
   if (cached) {
     return {
