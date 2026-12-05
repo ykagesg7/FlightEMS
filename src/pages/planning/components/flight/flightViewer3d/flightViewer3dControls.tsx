@@ -8,6 +8,8 @@ import {
   type ClearanceThresholdFt,
 } from './routeClearanceSegments';
 import type { RouteClearanceTerrainStatus } from './useCesiumFlight';
+import type { RouteTerrainProfilePoint } from './routeTerrainProfile';
+import { RouteTerrainProfileChart } from './RouteTerrainProfileChart';
 import type { FlightCameraMode, FlightPlaybackSpeed, FlightViewControls } from './types';
 import { PREVIEW_ALTITUDE_STEP_FT } from './types';
 
@@ -230,6 +232,9 @@ export const FlightViewer3DControls: React.FC<FlightViewer3DControlsProps> = ({
         ))}
         <span className="text-gray-500">ft</span>
       </div>
+      <p className="text-gray-400 leading-snug" data-testid="flight-viewer-clearance-threshold-note">
+        経路線と断面図の赤は「計画高度が地形より低い区間」です。しきい値は断面図の点線（地形＋しきい値の目安）に使います。
+      </p>
       {showClearanceAirportHint ? (
         <p className="text-gray-400" data-testid="flight-viewer-clearance-airport-hint">
           出発・到着空港を設定するか、経由地を2点以上入れると、余裕判定を開始できます。
@@ -245,6 +250,10 @@ export const FlightViewer3DControls: React.FC<FlightViewer3DControlsProps> = ({
 export type FlightViewerClearanceNoticeProps = {
   status: RouteClearanceTerrainStatus;
   summary: RouteClearanceTerrainSummary | null;
+  /** 断面図の点列（ready / partial のとき枠の中に断面図を出す） */
+  profile?: RouteTerrainProfilePoint[] | null;
+  /** しきい値ボタンの値（断面図の点線） */
+  thresholdFt?: number | null;
 };
 
 /**
@@ -254,6 +263,8 @@ export type FlightViewerClearanceNoticeProps = {
 export const FlightViewerClearanceNotice: React.FC<FlightViewerClearanceNoticeProps> = ({
   status,
   summary,
+  profile = null,
+  thresholdFt = null,
 }) => {
   if (status !== 'loading' && status !== 'partial' && status !== 'unavailable' && status !== 'ready') {
     return null;
@@ -279,8 +290,16 @@ export const FlightViewerClearanceNotice: React.FC<FlightViewerClearanceNoticePr
       >
         {formatClearanceFeet(summary.differenceFt)} ft
       </dd>
+      <dt className="text-gray-300">最高点の位置</dt>
+      <dd className="text-right" data-testid="flight-viewer-clearance-max-distance">
+        出発から {summary.distanceNmAtMaxTerrain.toFixed(1)} nm
+      </dd>
     </dl>
   ) : null;
+  const chart =
+    profile && profile.length >= 2 ? (
+      <RouteTerrainProfileChart profile={profile} thresholdFt={thresholdFt} />
+    ) : null;
 
   if (status === 'loading') {
     return (
@@ -318,8 +337,9 @@ export const FlightViewerClearanceNotice: React.FC<FlightViewerClearanceNoticePr
           ⚠ 一部未判定：地形を取得できなかった区間があります
           {summary ? `（${summary.knownCount}/${summary.totalCount} 地点で取得）` : ''}
         </p>
-        <p>取得できた区間のみ余裕を判定し、しきい値未満の区間を赤く表示しています。</p>
+        <p>取得できた区間のみ余裕を判定し、計画高度が地形より低い区間を赤く表示しています。</p>
         {summaryRows}
+        {chart}
       </div>
     );
   }
@@ -332,6 +352,7 @@ export const FlightViewerClearanceNotice: React.FC<FlightViewerClearanceNoticePr
     >
       <p className="font-semibold">経路中心線の地形（取得済み）</p>
       {summaryRows}
+      {chart}
     </div>
   );
 };

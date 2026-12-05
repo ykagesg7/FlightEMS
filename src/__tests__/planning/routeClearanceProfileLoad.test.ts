@@ -201,7 +201,7 @@ describe('loadRouteClearanceProfileForViewer', () => {
         },
       },
     };
-    applyClearanceProfileToRoutePolylines(viewer as never, result.profile!, 1000);
+    applyClearanceProfileToRoutePolylines(viewer as never, result.profile!);
     expect(added.some((e) => e.id?.startsWith(ROUTE_CLEARANCE_POLYLINE_PREFIX))).toBe(true);
   });
 

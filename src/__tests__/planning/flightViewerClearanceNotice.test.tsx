@@ -35,6 +35,7 @@ describe('summarizeRouteClearanceTerrain', () => {
       maxTerrainFt: 7108,
       plannedFtAtMaxTerrain: 1980,
       differenceFt: 1980 - 7108,
+      distanceNmAtMaxTerrain: 12,
       knownCount: 3,
       totalCount: 4,
     });
@@ -55,6 +56,7 @@ describe('FlightViewerClearanceNotice', () => {
     maxTerrainFt: 7108,
     plannedFtAtMaxTerrain: 1980,
     differenceFt: -5128,
+    distanceNmAtMaxTerrain: 12,
     knownCount: 70,
     totalCount: 151,
   };

@@ -8,6 +8,8 @@ export type RouteClearanceTerrainSummary = {
   plannedFtAtMaxTerrain: number;
   /** 差 = 計画高度 − 地形（ft）。負なら計画高度が地形より低い */
   differenceFt: number;
+  /** 地形の最高点の、出発からの距離（nm） */
+  distanceNmAtMaxTerrain: number;
   /** 地形が取れた地点数 */
   knownCount: number;
   /** 全地点数 */
@@ -34,6 +36,7 @@ export function summarizeRouteClearanceTerrain(
     maxTerrainFt: best.terrainFt,
     plannedFtAtMaxTerrain: best.plannedFt,
     differenceFt: best.plannedFt - best.terrainFt,
+    distanceNmAtMaxTerrain: best.distanceNm,
     knownCount,
     totalCount: profile.length,
   };

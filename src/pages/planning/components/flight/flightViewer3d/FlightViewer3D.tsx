@@ -103,6 +103,7 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
     retryInit,
     clearanceTerrainStatus,
     clearanceTerrainSummary,
+    clearanceProfile,
   } = useCesiumFlight({
     mountEl,
     waypoints: resolvedWaypoints,
@@ -112,7 +113,6 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
     viewControls,
     playbackSpeed,
     flightPlan: resolvedFlightPlan,
-    clearanceThresholdFt,
   });
 
   const showClearanceAirportHint = useMemo(
@@ -213,6 +213,8 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
       <FlightViewerClearanceNotice
         status={clearanceTerrainStatus}
         summary={clearanceTerrainSummary}
+        profile={clearanceProfile}
+        thresholdFt={clearanceThresholdFt}
       />
 
       <FlightViewer3DControls
