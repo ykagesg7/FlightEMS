@@ -24,6 +24,7 @@ import { applyNavLogToPlan, computeNavLog } from '../../nav/computeNavLog';
 import { collectNavPoints, segmentOverrideKey } from '../../nav/navPoints';
 import { useRouteWinds } from '../../nav/useRouteWinds';
 import { PreflightBriefingPanel } from '../briefing/PreflightBriefingPanel';
+import { PreflightCheckList } from '../briefing/PreflightCheckList';
 import { AircraftPerformancePanel } from './AircraftPerformancePanel';
 import FlightParameters from './FlightParameters';
 import { FlightSummary } from './FlightSummary';
@@ -507,6 +508,13 @@ const PlanningTab: React.FC<PlanningTabProps> = ({
     <div className={planningTabRootGridClass(layout)}>
       {isBrief && (
         <div className="col-span-full space-y-3 sm:space-y-4">
+          <PlanningCard title="出発前チェック" defaultOpen>
+            <PreflightCheckList
+              flightPlan={flightPlan}
+              clearancePlan={flightPlanFor3dViewer}
+              airspaceDatasets={airspaceDatasets}
+            />
+          </PlanningCard>
           <PlanningCard title="ブリーフィング" defaultOpen>
             <PreflightBriefingPanel flightPlan={flightPlan} layout={layout} embedded />
           </PlanningCard>
@@ -750,6 +758,16 @@ const PlanningTab: React.FC<PlanningTabProps> = ({
             />
           </div>
         </PlanningCard>
+        )}
+
+        {isPlan && (
+          <PlanningCard title="出発前チェック" defaultOpen>
+            <PreflightCheckList
+              flightPlan={flightPlan}
+              clearancePlan={flightPlanFor3dViewer}
+              airspaceDatasets={airspaceDatasets}
+            />
+          </PlanningCard>
         )}
 
         {isBrief && routeReady && (
