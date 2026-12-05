@@ -3,6 +3,7 @@ import type { AviationWeatherData } from '@/types/aviation';
 import { formatMETAR, formatTAF, translateFlightCategory } from '@/services/aviationWeather';
 import { escapeHtml, kvItem } from './common';
 import { swimNotamOpenChip } from './swimNotamPopup';
+import { JST_TIME_ZONE } from '@/utils/flightTime';
 
 /** ISO 等の長い文字列でポップアップ幅が膨らまないよう表示用に短縮 */
 function formatLastUpdatedLabel(raw: string): string {
@@ -10,6 +11,7 @@ function formatLastUpdatedLabel(raw: string): string {
   const d = new Date(raw);
   if (Number.isNaN(d.getTime())) return raw;
   return d.toLocaleString('ja-JP', {
+    timeZone: JST_TIME_ZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -82,6 +84,7 @@ export const createWeatherPopupContent = (
     if (metar.rawOb && metar.obsTime) {
       // obsTimeはUnixタイムスタンプなのでミリ秒に変換
       const observationTime = new Date(metar.obsTime * 1000).toLocaleString('ja-JP', {
+        timeZone: JST_TIME_ZONE,
         month: 'short',
         day: 'numeric',
         hour: '2-digit',
@@ -113,6 +116,7 @@ export const createWeatherPopupContent = (
     // 必須フィールドのチェック（NOAA APIの実際のフィールド名）
     if (taf.rawTAF && taf.issueTime && taf.validTimeFrom !== undefined && taf.validTimeTo !== undefined) {
       const issueTime = new Date(taf.issueTime).toLocaleString('ja-JP', {
+        timeZone: JST_TIME_ZONE,
         month: 'short',
         day: 'numeric',
         hour: '2-digit',
@@ -120,12 +124,14 @@ export const createWeatherPopupContent = (
       });
       // validTimeFrom/ToはUnixタイムスタンプなのでミリ秒に変換
       const validFrom = new Date(taf.validTimeFrom * 1000).toLocaleString('ja-JP', {
+        timeZone: JST_TIME_ZONE,
         month: 'short',
         day: 'numeric',
         hour: '2-digit',
         minute: '2-digit'
       });
       const validTo = new Date(taf.validTimeTo * 1000).toLocaleString('ja-JP', {
+        timeZone: JST_TIME_ZONE,
         month: 'short',
         day: 'numeric',
         hour: '2-digit',

@@ -1,4 +1,5 @@
 import React from 'react';
+import { JST_TIME_ZONE } from '@/utils/flightTime';
 
 interface TrackImportPanelProps {
   message: string | null;
@@ -57,7 +58,7 @@ export const TrackImportPanel: React.FC<TrackImportPanelProps> = ({
 
       {gpsRecording ? (
         <div className="mt-3 rounded border border-whiskyPapa-yellow/30 bg-black/30 px-3 py-2 text-xs text-gray-200">
-          GPS記録中: {gpsPointCount} points / 最終取得: {gpsLastFixAt ? new Date(gpsLastFixAt).toLocaleTimeString('ja-JP') : '--'}
+          GPS記録中: {gpsPointCount} points / 最終取得: {gpsLastFixAt ? new Date(gpsLastFixAt).toLocaleTimeString('ja-JP', { timeZone: JST_TIME_ZONE }) : '--'}
           {typeof gpsAccuracyM === 'number' ? ` / 精度 ${gpsAccuracyM.toFixed(0)}m` : ''}
         </div>
       ) : null}

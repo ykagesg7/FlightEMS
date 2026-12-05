@@ -8,6 +8,7 @@ import type { Profile } from '../../../stores/authStore';
 import { toAppError } from '../../../types/error';
 import supabase from '../../../utils/supabase';
 import { useSensitiveMfaGate } from '../hooks/useSensitiveMfaGate';
+import { JST_TIME_ZONE } from '@/utils/flightTime';
 
 interface ProfileSecuritySectionProps {
   userEmail: string | null | undefined;
@@ -180,7 +181,7 @@ export const ProfileSecuritySection: React.FC<ProfileSecuritySectionProps> = ({
             <Typography variant="caption" color="muted" className="mt-1 block">
               最後に更新:{' '}
               {profile?.password_updated_at
-                ? new Date(profile.password_updated_at).toLocaleDateString('ja-JP')
+                ? new Date(profile.password_updated_at).toLocaleDateString('ja-JP', { timeZone: JST_TIME_ZONE })
                 : '不明'}
             </Typography>
           </div>

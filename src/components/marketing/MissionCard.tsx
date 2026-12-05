@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { CheckCircle2, Circle, Trophy, Clock } from 'lucide-react';
 import type { Mission, UserRank } from '../../types/gamification';
 import { RANK_INFO } from '../../types/gamification';
+import { JST_TIME_ZONE } from '@/utils/flightTime';
 
 interface MissionCardProps {
   mission: Mission;
@@ -126,7 +127,7 @@ export const MissionCard: React.FC<MissionCardProps> = ({
         {isCompleted ? (
           <div className="text-sm text-gray-400">
             {completedAt &&
-              `達成: ${new Date(completedAt).toLocaleDateString('ja-JP')}`}
+              `達成: ${new Date(completedAt).toLocaleDateString('ja-JP', { timeZone: JST_TIME_ZONE })}`}
           </div>
         ) : isLocked ? (
           <div className="text-sm text-gray-500">ロック中</div>

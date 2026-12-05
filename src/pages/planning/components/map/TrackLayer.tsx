@@ -4,6 +4,7 @@ import L from 'leaflet';
 import type { FlightTrack } from '../../tracks/types';
 import { interpolateTrackPoint } from '../../tracks/interpolateTrack';
 import { downsampleTrackPoints } from '../../tracks/downsampleTrack';
+import { JST_TIME_ZONE } from '@/utils/flightTime';
 
 interface TrackLayerProps {
   tracks: FlightTrack[];
@@ -54,7 +55,7 @@ export const TrackLayer: React.FC<TrackLayerProps> = ({ tracks, currentTime }) =
                 <Popup>
                   <div>
                     <strong>{track.name}</strong>
-                    <p>{new Date(playbackPoint.timestamp).toLocaleString('ja-JP')}</p>
+                    <p>{new Date(playbackPoint.timestamp).toLocaleString('ja-JP', { timeZone: JST_TIME_ZONE })}</p>
                     {typeof playbackPoint.altitudeFt === 'number' ? <p>ALT {playbackPoint.altitudeFt.toFixed(0)} ft</p> : null}
                   </div>
                 </Popup>

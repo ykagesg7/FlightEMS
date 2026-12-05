@@ -9,6 +9,7 @@ import {
 } from '../../../constants/articleHubCategories';
 import { LearningStats } from '../../../hooks/useArticleProgress';
 import { LearningContent } from '../../../types';
+import { JST_TIME_ZONE } from '@/utils/flightTime';
 
 interface ProgressSidebarProps {
   stats: LearningStats;
@@ -224,6 +225,7 @@ export const ProgressSidebar: React.FC<ProgressSidebarProps> = ({
               </div>
               <div className="text-xs text-[var(--text-muted)]">
                 {new Date(activity.readAt).toLocaleDateString('ja-JP', {
+                  timeZone: JST_TIME_ZONE,
                   month: 'short',
                   day: 'numeric',
                   hour: '2-digit',

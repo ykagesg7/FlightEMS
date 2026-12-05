@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { ArticleIndexEntry } from '../../../types/articles';
 import { getRelatedArticles } from '../../../utils/articlesIndex';
 import { buildArticleCanonicalPath } from '../../../utils/articleCanonicalPath';
+import { JST_TIME_ZONE } from '@/utils/flightTime';
 
 interface RelatedArticlesProps {
   currentSlug: string;
@@ -65,6 +66,7 @@ const RelatedArticles: React.FC<RelatedArticlesProps> = ({
     if (!dateString) return null;
     try {
       return new Date(dateString).toLocaleDateString('ja-JP', {
+        timeZone: JST_TIME_ZONE,
         year: 'numeric',
         month: 'short',
         day: 'numeric',

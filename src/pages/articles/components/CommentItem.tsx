@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArticleComment } from '../../../types/articles';
 import { CommentForm } from './CommentForm';
+import { JST_TIME_ZONE } from '@/utils/flightTime';
 
 interface CommentItemProps {
   comment: ArticleComment;
@@ -35,6 +36,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
     if (diffDays < 7) return `${diffDays}日前`;
 
     return date.toLocaleDateString('ja-JP', {
+      timeZone: JST_TIME_ZONE,
       year: 'numeric',
       month: 'short',
       day: 'numeric'

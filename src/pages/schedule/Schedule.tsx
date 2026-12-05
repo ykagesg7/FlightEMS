@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Calendar, ExternalLink, MapPin, Plane, Twitter, Youtube } from 'lucide-react';
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, Typography } from '../../components/ui';
+import { JST_TIME_ZONE } from '@/utils/flightTime';
 
 // プロモーション動画の設定
 // 特定の動画IDを設定する場合は、YouTube動画IDを指定してください
@@ -240,6 +241,7 @@ const Schedule: React.FC = () => {
     }
     const date = new Date(dateString);
     return date.toLocaleDateString('ja-JP', {
+      timeZone: JST_TIME_ZONE,
       year: 'numeric',
       month: 'long',
       day: 'numeric',
