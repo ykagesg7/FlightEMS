@@ -4,6 +4,7 @@ import type { PublicUserBadge } from '../../utils/cohort';
 import { formatCohortWeeklyBadgeLabel } from '../../utils/cohort';
 import { fetchPublicUserBadges } from '../../utils/cohortApi';
 import { useModalDialog } from '../../hooks/useModalDialog';
+import { JST_TIME_ZONE } from '@/utils/flightTime';
 
 interface PublicUserBadgesPanelProps {
   userId: string;
@@ -74,7 +75,7 @@ export const PublicUserBadgesPanel: React.FC<PublicUserBadgesPanelProps> = ({
               {badgeLabel(b.achievement_type, b.metadata)}
               {b.achieved_at && (
                 <span className="ml-2 text-xs text-[var(--text-muted)]">
-                  {new Date(b.achieved_at).toLocaleDateString('ja-JP')}
+                  {new Date(b.achieved_at).toLocaleDateString('ja-JP', { timeZone: JST_TIME_ZONE })}
                 </span>
               )}
             </li>

@@ -49,6 +49,7 @@ import { useFlightViewer3dProUser } from '../../hooks/useFlightViewer3dProUser';
 import { mergeWaypointSearchOptions } from '../../userWaypoints/mergeWaypointSearchOptions';
 import { useUserSavedWaypoints } from '../../userWaypoints/useUserSavedWaypoints';
 import { PlanningGuidedFlow, resolvePlanningGuideStep } from '../PlanningGuidedFlow';
+import { JST_TIME_ZONE } from '@/utils/flightTime';
 
 interface PlanningTabProps {
   layout?: PlanningPanelLayout;
@@ -641,6 +642,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({
                 <span className="sm:text-xs text-gray-400 whitespace-nowrap self-center">
                   最終保存{' '}
                   {lastSavedAt.toLocaleTimeString('ja-JP', {
+                    timeZone: JST_TIME_ZONE,
                     hour: '2-digit',
                     minute: '2-digit',
                     second: '2-digit',

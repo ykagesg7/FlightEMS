@@ -1,4 +1,5 @@
 import React from 'react';
+import { JST_TIME_ZONE } from '@/utils/flightTime';
 
 interface ReplayTimelineProps {
   range: { start: number; end: number } | null;
@@ -11,7 +12,7 @@ interface ReplayTimelineProps {
 }
 
 function formatTimeLabel(value: number | null): string {
-  return value ? new Date(value).toLocaleString('ja-JP') : '--';
+  return value ? new Date(value).toLocaleString('ja-JP', { timeZone: JST_TIME_ZONE }) : '--';
 }
 
 export const ReplayTimeline: React.FC<ReplayTimelineProps> = ({

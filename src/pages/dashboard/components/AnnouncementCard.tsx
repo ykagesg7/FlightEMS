@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { JST_TIME_ZONE } from '@/utils/flightTime';
 
 export type AnnouncementCardProps = {
   id: string;
@@ -23,6 +24,7 @@ export const AnnouncementCard: React.FC<AnnouncementCardProps> = ({
     try {
       const parsed = new Date(dateString);
       return new Intl.DateTimeFormat('ja-JP', {
+        timeZone: JST_TIME_ZONE,
         year: 'numeric',
         month: 'long',
         day: 'numeric',

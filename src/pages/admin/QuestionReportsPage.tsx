@@ -16,6 +16,7 @@ import {
 } from '../test/utils/questionReportLinks';
 import { FilterListbox } from '../test/components/FilterListbox';
 import { ADMIN_CARD_CLASS, ADMIN_INPUT_CLASS, AdminPageShell } from './components/AdminPageShell';
+import { JST_TIME_ZONE } from '@/utils/flightTime';
 
 type AdminReportRow = {
   id: string;
@@ -211,7 +212,7 @@ export const QuestionReportsPage: React.FC = () => {
                       </span>
                     </p>
                     <p className="mt-1 text-xs text-[var(--text-muted)]">
-                      {new Date(report.created_at).toLocaleString('ja-JP')}
+                      {new Date(report.created_at).toLocaleString('ja-JP', { timeZone: JST_TIME_ZONE })}
                       {q ? ` · ${q.main_subject} / ${q.sub_subject}` : ''}
                       {q?.verification_status ? ` · ${q.verification_status}` : ''}
                     </p>

@@ -15,6 +15,7 @@ import { DebriefSummary } from './DebriefSummary';
 import { ReplayTimeline } from './ReplayTimeline';
 import { TrackImportPanel } from './TrackImportPanel';
 import { TrackList } from './TrackList';
+import { JST_TIME_ZONE } from '@/utils/flightTime';
 
 interface DebriefPanelProps {
   flightPlan: FlightPlan;
@@ -131,7 +132,7 @@ export const DebriefPanel: React.FC<DebriefPanelProps> = ({
       setCloudSaving(true);
       const sessionId = await saveDebriefSessionToSupabase({
         userId: user.id,
-        title: `Debrief ${new Date().toLocaleString('ja-JP')}`,
+        title: `Debrief ${new Date().toLocaleString('ja-JP', { timeZone: JST_TIME_ZONE })}`,
         flightPlan,
         tracks,
       });
@@ -157,7 +158,7 @@ export const DebriefPanel: React.FC<DebriefPanelProps> = ({
       ...prev,
       {
         id,
-        name: `GPS ${new Date().toLocaleString('ja-JP')}`,
+        name: `GPS ${new Date().toLocaleString('ja-JP', { timeZone: JST_TIME_ZONE })}`,
         color: colorForTrackIndex(prev.length),
         points: [],
         importedAt: new Date().toISOString(),

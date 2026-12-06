@@ -3,6 +3,7 @@ import { Typography } from '../../../components/ui';
 import { useAuthStore } from '../../../stores/authStore';
 import { formatCohortWeeklyBadgeLabel } from '../../../utils/cohort';
 import supabase from '../../../utils/supabase';
+import { JST_TIME_ZONE } from '@/utils/flightTime';
 
 interface CohortBadgeRow {
   id: string;
@@ -76,7 +77,7 @@ export const ProfileUserBadgesSection: React.FC = () => {
             {badgeLabel(b.achievement_type, b.metadata)}
             {b.achieved_at && (
               <span className="ml-2 text-xs text-[var(--text-muted)]">
-                {new Date(b.achieved_at).toLocaleDateString('ja-JP')}
+                {new Date(b.achieved_at).toLocaleDateString('ja-JP', { timeZone: JST_TIME_ZONE })}
               </span>
             )}
           </li>

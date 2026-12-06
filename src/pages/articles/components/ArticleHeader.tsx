@@ -1,5 +1,6 @@
 import React from 'react';
 import type { ArticleMeta } from '../../../types/articles';
+import { JST_TIME_ZONE } from '@/utils/flightTime';
 
 interface ArticleHeaderProps {
   meta: ArticleMeta;
@@ -11,6 +12,7 @@ const ArticleHeader: React.FC<ArticleHeaderProps> = ({ meta }) => {
     if (!dateString) return null;
     try {
       return new Date(dateString).toLocaleDateString('ja-JP', {
+        timeZone: JST_TIME_ZONE,
         year: 'numeric',
         month: 'long',
         day: 'numeric',

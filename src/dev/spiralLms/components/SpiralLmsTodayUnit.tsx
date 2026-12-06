@@ -12,6 +12,7 @@ import {
   spiralLmsQuadrantLabel,
   type SpiralLmsNodeDisplayContext,
 } from '../../../utils/spiralLmsNodeDisplay';
+import { JST_TIME_ZONE } from '@/utils/flightTime';
 
 type SpiralLmsTodayUnitProps = {
   nodes: readonly SpiralLmsNode[];
@@ -94,7 +95,7 @@ export const SpiralLmsTodayUnit: React.FC<SpiralLmsTodayUnitProps> = ({
               <p className="text-xs text-[color:var(--text-secondary)]">
                 試行 {displayContext.progressByNodeId[todayNode.id]?.attempts ?? 0} 回
                 {displayContext.progressByNodeId[todayNode.id]?.last_attempt_at
-                  ? ` · 最終: ${new Date(displayContext.progressByNodeId[todayNode.id]!.last_attempt_at!).toLocaleString('ja-JP')}`
+                  ? ` · 最終: ${new Date(displayContext.progressByNodeId[todayNode.id]!.last_attempt_at!).toLocaleString('ja-JP', { timeZone: JST_TIME_ZONE })}`
                   : ''}
               </p>
             ) : (
