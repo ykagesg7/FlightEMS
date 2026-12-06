@@ -76,6 +76,7 @@ npm run type-check   # tsc -b
 | ルール | 強制する仕組み |
 |--------|----------------|
 | MDX の `**太字**` は「」『』（）の隣でもそのまま書く（`<strong>` への手置換は不要） | `vite/mdxPipeline.ts`（`remark-cjk-friendly`）＋ `vite/mdxPipeline.test.ts` |
+| 取り下げ記事（`WITHDRAWN_ARTICLE_IDS`）には、記事名でも slug でも事前生成 HTML（`dist/articles/*`）を作らない | `src/__tests__/vite/prerenderArticlesPlugin.test.ts`（本物の `prerenderArticlesPlugin` を一時フォルダで動かして出力を確かめる） |
 
 ## ワークフロー
 
