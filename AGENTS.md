@@ -76,6 +76,7 @@ npm run type-check   # tsc -b
 | ルール | 強制する仕組み |
 |--------|----------------|
 | MDX の `**太字**` は「」『』（）の隣でもそのまま書く（`<strong>` への手置換は不要） | `vite/mdxPipeline.ts`（`remark-cjk-friendly`）＋ `vite/mdxPipeline.test.ts` |
+| 日時・時刻の表示は `timeZone` を必ず指定する（端末のタイムゾーンに任せない） | ESLint `no-restricted-syntax`（`eslint.config.js`）。エラーメッセージが `JST_TIME_ZONE` / `formatJstWallClockTime()`（`src/utils/flightTime.ts`）を案内する |
 
 ## ワークフロー
 
