@@ -26,12 +26,3 @@ export function deriveRouteClearanceTerrainStatus(
   if (knownCount < totalCount) return 'partial';
   return 'ready';
 }
-
-export function profileHasJudgedClearanceSegments(
-  profile: RouteTerrainProfilePoint[],
-  thresholdFt: number,
-): boolean {
-  return profile.some(
-    (p) => p.terrainKnown && p.clearanceFt !== null && p.clearanceFt < thresholdFt,
-  );
-}

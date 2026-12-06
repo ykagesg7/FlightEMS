@@ -8,7 +8,7 @@ import {
 } from '../../../utils/airspace';
 import type { RouteClearanceTerrainStatus } from '../components/flight/flightViewer3d/routeClearanceProfileStatus';
 import { countTerrainKnownPoints } from '../components/flight/flightViewer3d/routeClearanceProfileStatus';
-import { splitRouteTerrainProfileByClearance } from '../components/flight/flightViewer3d/routeClearanceSegments';
+import { splitRouteTerrainProfileByNegativeClearance } from '../components/flight/flightViewer3d/routeClearanceSegments';
 import { formatClearanceFeet } from '../components/flight/flightViewer3d/routeClearanceSummary';
 import {
   samplePlannedRoutePath,
@@ -113,7 +113,7 @@ export function buildClearanceCheckItems(state: RouteClearanceCheckState): Prefl
   }
 
   const items: PreflightCheckItem[] = [];
-  const negativeRuns = splitRouteTerrainProfileByClearance(profile, 0).filter((s) => s.insufficient);
+  const negativeRuns = splitRouteTerrainProfileByNegativeClearance(profile).filter((s) => s.insufficient);
   if (negativeRuns.length > 0) {
     let minDiff: number | null = null;
     for (const p of profile) {

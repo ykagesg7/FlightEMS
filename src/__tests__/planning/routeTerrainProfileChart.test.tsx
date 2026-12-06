@@ -12,7 +12,6 @@ import {
   applyClearanceProfileToRoutePolylines,
 } from '../../pages/planning/components/flight/flightViewer3d/routeClearanceRouteGraphics';
 import {
-  splitRouteTerrainProfileByClearance,
   splitRouteTerrainProfileByNegativeClearance,
 } from '../../pages/planning/components/flight/flightViewer3d/routeClearanceSegments';
 import { summarizeRouteClearanceTerrain } from '../../pages/planning/components/flight/flightViewer3d/routeClearanceSummary';
@@ -53,8 +52,6 @@ function fakeViewer() {
 describe('赤の判定（差がマイナスだけ）', () => {
   it('差が +500 ft（しきい値 1000 ft 未満）は赤にしない。差がマイナスだけ赤', () => {
     const profile = [pt(0, 3000, 1000), pt(5, 3000, 2500), pt(10, 3000, 3600), pt(15, 3000, 1000)];
-    // 以前の判定（しきい値 1000 ft 未満）では +500 ft の点も赤だった
-    expect(splitRouteTerrainProfileByClearance(profile, 1000).filter((s) => s.insufficient).length).toBe(1);
     const red = splitRouteTerrainProfileByNegativeClearance(profile).filter((s) => s.insufficient);
     expect(red).toHaveLength(1);
     expect(red[0]!.points.some((p) => p.distanceNm === 10)).toBe(true);

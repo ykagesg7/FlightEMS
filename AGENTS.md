@@ -76,6 +76,7 @@ npm run type-check   # tsc -b
 | ルール | 強制する仕組み |
 |--------|----------------|
 | MDX の `**太字**` は「」『』（）の隣でもそのまま書く（`<strong>` への手置換は不要） | `vite/mdxPipeline.ts`（`remark-cjk-friendly`）＋ `vite/mdxPipeline.test.ts` |
+| planning の地形余裕の「赤」は差（計画高度 − 地形）がマイナスの区間だけ。しきい値ボタンは断面図の目安線専用 | 型：`splitRouteTerrainProfileByNegativeClearance(profile)` だけが赤を判定し、しきい値の引数がない（渡すと tsc エラー）＋ `src/__tests__/planning/routeClearanceSegments.test.ts` |
 
 ## ワークフロー
 

@@ -17,7 +17,6 @@ import {
 } from '../../pages/planning/components/flight/flightViewer3d/gsiDemTileCache';
 import {
   deriveRouteClearanceTerrainStatus,
-  profileHasJudgedClearanceSegments,
 } from '../../pages/planning/components/flight/flightViewer3d/routeClearanceProfileStatus';
 import type { FlightPlan } from '../../types';
 
@@ -155,7 +154,7 @@ describe('routeTerrainProfile clearance fixes', () => {
     expect(known.length).toBeGreaterThan(0);
     expect(known.some((p) => (p.clearanceFt ?? 0) < 1000)).toBe(true);
     expect(deriveRouteClearanceTerrainStatus(profile!)).not.toBe('unavailable');
-    expect(profileHasJudgedClearanceSegments(profile!, 1000)).toBe(true);
+    expect(profile!.some((p) => p.terrainKnown && p.clearanceFt !== null && p.clearanceFt < 1000)).toBe(true);
   });
 
   it('marks profile unavailable when all tile fetches fail', async () => {
