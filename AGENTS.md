@@ -71,6 +71,12 @@ npm run type-check   # tsc -b
 常時ルール: [`.cursor/rules/core-project.mdc`](.cursor/rules/core-project.mdc)  
 （日本語応答、版変更・UI 無断変更禁止、秘密情報は `.env.local`、`any` 多用禁止）
 
+## 再発防止ルール表
+
+| ルール | 強制する仕組み |
+|--------|----------------|
+| MDX の `**太字**` は「」『』（）の隣でもそのまま書く（`<strong>` への手置換は不要） | `vite/mdxPipeline.ts`（`remark-cjk-friendly`）＋ `vite/mdxPipeline.test.ts` |
+
 ## ワークフロー
 
 1. 大きな仕様/UI/DB/機能変更 → Skill [`docs-sync`](.cursor/skills/docs-sync/SKILL.md)

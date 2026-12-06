@@ -4,9 +4,6 @@ import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { defineConfig, loadEnv, type PluginOption } from 'vite';
-import remarkGfm from 'remark-gfm';
-import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
 import { cesiumStaticAssetsPlugin } from './vite/cesiumStaticAssetsPlugin';
 import { resolveCesiumBaseUrl } from './vite/cesiumVersion';
 import {
@@ -17,6 +14,7 @@ import { devOpenskyApiPlugin } from './vite/devOpenskyApiPlugin';
 import { devWeatherApiPlugin } from './vite/devWeatherApiPlugin';
 import { articlesIndexPlugin } from './vite/articlesIndexPlugin';
 import { injectGoogleTagPlugin } from './vite/injectGoogleTagPlugin';
+import { mdxRehypePlugins, mdxRemarkPlugins } from './vite/mdxPipeline';
 import { resolveCanonicalSiteOriginFromEnv } from './src/config/siteOriginEnv';
 import { prerenderArticlesPlugin } from './vite/prerenderArticlesPlugin';
 
@@ -131,8 +129,8 @@ export default defineConfig(({ mode }) => {
     }),
     mdx({
       providerImportSource: '@mdx-js/react',
-      remarkPlugins: [remarkGfm, remarkMath],
-      rehypePlugins: [rehypeKatex],
+      remarkPlugins: mdxRemarkPlugins,
+      rehypePlugins: mdxRehypePlugins,
     }),
     injectGoogleTagPlugin(gaMeasurementId, mode === 'production'),
     articlesIndexPlugin(),
