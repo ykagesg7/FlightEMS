@@ -7,7 +7,6 @@ import {
   ROUTE_CLEARANCE_SAMPLE_NM,
   loadRouteClearanceProfileForViewer,
 } from '../../pages/planning/components/flight/flightViewer3d/routeClearanceProfileLoad';
-import { profileHasJudgedClearanceSegments } from '../../pages/planning/components/flight/flightViewer3d/routeClearanceProfileStatus';
 import {
   applyClearanceProfileToRoutePolylines,
   ROUTE_CLEARANCE_POLYLINE_PREFIX,
@@ -184,7 +183,7 @@ describe('loadRouteClearanceProfileForViewer', () => {
     // PNG の RGB から読んだ標高（2166.5 m ≒ 7,108 ft）
     const terrainFt = result.profile![0]!.terrainFt!;
     expect(Math.round(terrainFt)).toBe(Math.round(2166.5 * 3.280839895));
-    expect(profileHasJudgedClearanceSegments(result.profile!, 1000)).toBe(true);
+    expect(result.profile!.some((p) => p.terrainKnown && p.clearanceFt !== null && p.clearanceFt < 1000)).toBe(true);
 
     expect(maxActive).toBeLessThanOrEqual(6);
     expect(maxActive).toBeGreaterThan(1);
@@ -233,7 +232,7 @@ describe('loadRouteClearanceProfileForViewer', () => {
     expect(known).toBeLessThan(profile.length);
     // 6 枚同時 × 5 秒ごと → 25 秒までに 4 回分（24 枚）が終わる
     expect(known).toBeGreaterThanOrEqual(6);
-    expect(profileHasJudgedClearanceSegments(profile, 1000)).toBe(true);
+    expect(profile.some((p) => p.terrainKnown && p.clearanceFt !== null && p.clearanceFt < 1000)).toBe(true);
     expect(started).toBeGreaterThan(6);
 
     // 打ち切り後は、順番待ちのタイル取得を始めない

@@ -7,10 +7,10 @@ export type ClearanceThresholdFt = (typeof CLEARANCE_THRESHOLD_CHOICES_FT)[numbe
 export const DEFAULT_CLEARANCE_THRESHOLD_FT: ClearanceThresholdFt = 1000;
 
 /**
- * 経路線・断面図を赤くする境目。差（計画高度 − 地形）がこれ「未満」、つまりマイナスの区間だけを赤にする。
- * しきい値ボタン（500〜2000 ft）は赤の判定には使わず、断面図の目安線にだけ使う。
+ * 赤の判定は差（計画高度 − 地形）がマイナスの区間だけ。しきい値ボタン（500〜2000 ft）は断面図の目安線にだけ使い、
+ * 赤の判定には渡せない（判定関数にしきい値の引数がない）。
  */
-export const RED_CLEARANCE_BELOW_FT = 0;
+const RED_CLEARANCE_BELOW_FT = 0;
 
 export function parseClearanceThresholdFt(raw: unknown): ClearanceThresholdFt {
   if (typeof raw !== 'number' || !Number.isFinite(raw)) {
@@ -24,48 +24,38 @@ export function parseClearanceThresholdFt(raw: unknown): ClearanceThresholdFt {
 
 export type ClearancePointClass = 'insufficient' | 'sufficient' | 'unknown';
 
-export function classifyClearancePoint(
-  point: RouteTerrainProfilePoint,
-  thresholdFt: number,
-): ClearancePointClass {
+export function classifyClearancePoint(point: RouteTerrainProfilePoint): ClearancePointClass {
   if (!point.terrainKnown || point.clearanceFt === null) {
     return 'unknown';
   }
-  return point.clearanceFt < thresholdFt ? 'insufficient' : 'sufficient';
-}
-
-/** 余裕がしきい値「未満」なら真（赤区間）。地形未取得は偽 */
-export function isInsufficientClearance(point: RouteTerrainProfilePoint, thresholdFt: number): boolean {
-  return classifyClearancePoint(point, thresholdFt) === 'insufficient';
+  return point.clearanceFt < RED_CLEARANCE_BELOW_FT ? 'insufficient' : 'sufficient';
 }
 
 /** 隣接サンプル間は両端の地形の大きい方で余裕を判定（サンプル間の尾根取りこぼし軽減） */
 export function clearanceInsufficientBetweenPoints(
   a: RouteTerrainProfilePoint,
   b: RouteTerrainProfilePoint,
-  thresholdFt: number,
 ): boolean {
   if (!a.terrainKnown || !b.terrainKnown || a.terrainFt === null || b.terrainFt === null) {
     return false;
   }
   const plannedMin = Math.min(a.plannedFt, b.plannedFt);
   const terrainMax = Math.max(a.terrainFt, b.terrainFt);
-  return plannedMin - terrainMax < thresholdFt;
+  return plannedMin - terrainMax < RED_CLEARANCE_BELOW_FT;
 }
 
 function effectiveClearanceClass(
   profile: RouteTerrainProfilePoint[],
   index: number,
-  thresholdFt: number,
 ): ClearancePointClass {
   const point = profile[index]!;
-  const pointClass = classifyClearancePoint(point, thresholdFt);
+  const pointClass = classifyClearancePoint(point);
   if (pointClass === 'insufficient') return 'insufficient';
   const prevEdge =
-    index > 0 && clearanceInsufficientBetweenPoints(profile[index - 1]!, point, thresholdFt);
+    index > 0 && clearanceInsufficientBetweenPoints(profile[index - 1]!, point);
   const nextEdge =
     index < profile.length - 1 &&
-    clearanceInsufficientBetweenPoints(point, profile[index + 1]!, thresholdFt);
+    clearanceInsufficientBetweenPoints(point, profile[index + 1]!);
   if (prevEdge || nextEdge) return 'insufficient';
   return pointClass;
 }
@@ -80,16 +70,16 @@ function segmentInsufficientFromClass(klass: ClearancePointClass): boolean {
 }
 
 /**
- * 連続する同じ判定の点をまとめ、描画用ポリライン区間に分割する（中心線サンプル点ベース）。
+ * 差（計画高度 − 地形）がマイナスの区間を赤にする区切り。経路線・断面図・出発前チェックで同じ判定を使う。
+ * 連続する同じ判定の点を描画用ポリライン区間にまとめる。隣接サンプル間は両端の地形の大きい方で判定する。
  */
-export function splitRouteTerrainProfileByClearance(
+export function splitRouteTerrainProfileByNegativeClearance(
   profile: RouteTerrainProfilePoint[],
-  thresholdFt: number,
 ): RouteClearancePolylineSegment[] {
   if (profile.length === 0) return [];
   if (profile.length === 1) {
     const only = profile[0]!;
-    const klass = classifyClearancePoint(only, thresholdFt);
+    const klass = classifyClearancePoint(only);
     return [
       {
         insufficient: segmentInsufficientFromClass(klass),
@@ -100,7 +90,7 @@ export function splitRouteTerrainProfileByClearance(
 
   const tagged = profile.map((p, index) => ({
     point: p,
-    klass: effectiveClearanceClass(profile, index, thresholdFt),
+    klass: effectiveClearanceClass(profile, index),
   }));
 
   const segments: RouteClearancePolylineSegment[] = [];
@@ -128,14 +118,4 @@ export function splitRouteTerrainProfileByClearance(
   }
 
   return segments;
-}
-
-/**
- * 差（計画高度 − 地形）がマイナスの区間を赤にする区切り。経路線・断面図・警告枠で同じ判定を使う。
- * 隣接サンプル間は両端の地形の大きい方で判定する（既存の取りこぼし軽減と同じ）。
- */
-export function splitRouteTerrainProfileByNegativeClearance(
-  profile: RouteTerrainProfilePoint[],
-): RouteClearancePolylineSegment[] {
-  return splitRouteTerrainProfileByClearance(profile, RED_CLEARANCE_BELOW_FT);
 }
