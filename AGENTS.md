@@ -78,6 +78,7 @@ npm run type-check   # tsc -b
 | MDX の `**太字**` は「」『』（）の隣でもそのまま書く（`<strong>` への手置換は不要） | `vite/mdxPipeline.ts`（`remark-cjk-friendly`）＋ `vite/mdxPipeline.test.ts` |
 | 日時・時刻の表示は `timeZone` を必ず指定する（端末のタイムゾーンに任せない） | ESLint `no-restricted-syntax`（`eslint.config.js`）。エラーメッセージが `JST_TIME_ZONE` / `formatJstWallClockTime()`（`src/utils/flightTime.ts`）を案内する |
 | planning の地形余裕の「赤」は差（計画高度 − 地形）がマイナスの区間だけ。しきい値ボタンは断面図の目安線専用 | 型：`splitRouteTerrainProfileByNegativeClearance(profile)` だけが赤を判定し、しきい値の引数がない（渡すと tsc エラー）＋ `src/__tests__/planning/routeClearanceSegments.test.ts` |
+| 取り下げ記事（`WITHDRAWN_ARTICLE_IDS`）には、記事名でも slug でも事前生成 HTML（`dist/articles/*`）を作らない | `src/__tests__/vite/prerenderArticlesPlugin.test.ts`（本物の `prerenderArticlesPlugin` を一時フォルダで動かして出力を確かめる） |
 
 ## ワークフロー
 
