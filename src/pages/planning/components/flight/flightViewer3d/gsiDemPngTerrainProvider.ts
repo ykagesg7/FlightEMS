@@ -21,6 +21,7 @@ import {
   GSI_DEM5A_MAX_LEVEL,
   GSI_DEM_PNG_MIN_LEVEL,
   GSI_PREVIEW_MAX_FETCH_LEVEL,
+  gsiDemTileIntersectsJapanBounds,
   shouldFetchGsiDemNetworkTile,
 } from './gsiTileConfig';
 
@@ -207,6 +208,10 @@ export class GsiDemPngTerrainProvider {
 
     if (!shouldFetchGsiDemNetworkTile(fetchLevel)) {
       return Promise.resolve(this.createFlatTerrainData(level, true));
+    }
+
+    if (!gsiDemTileIntersectsJapanBounds(fetchLevel, fetchX, fetchY)) {
+      return Promise.resolve(this.barrenTerrain(level));
     }
 
     const skipped = this._cache.shouldSkipNetworkFetch(fetchLevel, fetchX, fetchY);
