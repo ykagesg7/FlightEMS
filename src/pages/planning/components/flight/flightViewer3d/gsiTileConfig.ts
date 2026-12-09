@@ -52,3 +52,27 @@ export const gsiSeamlessPhotoImageryOptions = {
   maximumLevel: GSI_SEAMLESS_PHOTO_MAX_LEVEL,
   rectangle: GSI_JAPAN_IMAGERY_RECTANGLE,
 } as const;
+
+/** Web Mercator のタイル y 境界（0〜1）を緯度（度）へ */
+function webMercatorTileYToLatDeg(yFraction: number): number {
+  return (Math.atan(Math.sinh(Math.PI * (1 - 2 * yFraction))) * 180) / Math.PI;
+}
+
+/**
+ * 地理院 XYZ タイル（z/x/y）が日本域（GSI_JAPAN_BOUNDS）と重なるか。
+ * 重ならないタイルは地理院に無く 404 になるため、取得前にここで弾く。
+ * 判定はタイル全体の範囲で行い、一部でも日本域にかかれば true（域内の挙動は変えない）。
+ */
+export function gsiDemTileIntersectsJapanBounds(level: number, x: number, y: number): boolean {
+  const n = 2 ** level;
+  const west = (x / n) * 360 - 180;
+  const east = ((x + 1) / n) * 360 - 180;
+  const north = webMercatorTileYToLatDeg(y / n);
+  const south = webMercatorTileYToLatDeg((y + 1) / n);
+  return (
+    east > GSI_JAPAN_BOUNDS.west &&
+    west < GSI_JAPAN_BOUNDS.east &&
+    north > GSI_JAPAN_BOUNDS.south &&
+    south < GSI_JAPAN_BOUNDS.north
+  );
+}

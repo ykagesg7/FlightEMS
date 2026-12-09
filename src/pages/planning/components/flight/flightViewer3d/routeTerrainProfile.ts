@@ -6,7 +6,7 @@ import {
 import { buildGsiDemTileUrl } from './gsiDemPngTerrainProvider';
 import { GsiDemTileCache, getSharedGsiDemTileCache, gsiDemTileKey } from './gsiDemTileCache';
 import { AsyncConcurrencyLimiter } from './asyncConcurrencyLimiter';
-import { GSI_PREVIEW_MAX_FETCH_LEVEL } from './gsiTileConfig';
+import { GSI_PREVIEW_MAX_FETCH_LEVEL, gsiDemTileIntersectsJapanBounds } from './gsiTileConfig';
 import { GROUND_ROUTE_SAMPLE_NM } from './flightViewerGroundRoute';
 import {
   breakpointsFromFlightPlan,
@@ -169,6 +169,8 @@ async function loadDemTilePixels(
   const key = gsiDemTileKey(level, tileX, tileY);
   const cachedPixels = pixelCache.get(key);
   if (cachedPixels) return cachedPixels;
+
+  if (!gsiDemTileIntersectsJapanBounds(level, tileX, tileY)) return null;
 
   const skip = cache.shouldSkipNetworkFetch(level, tileX, tileY);
   if (skip) return null;
