@@ -148,6 +148,8 @@ function splitLegsForVertical(
     const overrideKey = segmentOverrideKey(leg.from, leg.to);
     const ovr = overrides?.[overrideKey];
     const baseCas = ovr?.casKt != null && ovr.casKt > 0 ? ovr.casKt : cruiseCas;
+    // 区間ごとの CAS 上書き（NavLog の CAS 欄で打った値）は、上昇・降下の行でも機体の上昇・降下 CAS より優先する
+    const hasCasOverride = ovr?.casKt != null && ovr.casKt > 0;
     const baseAlt = ovr?.altitudeFt != null && ovr.altitudeFt >= 0 ? ovr.altitudeFt : cruiseAlt;
     const legStart = cumulative;
     const legEnd = cumulative + leg.distanceNm;
@@ -214,7 +216,7 @@ function splitLegsForVertical(
         const climbFrac1 = profile.tocDistanceNm > 0 ? bNm / profile.tocDistanceNm : 1;
         startAlt = departureElevFt + (baseAlt - departureElevFt) * climbFrac0;
         endAlt = departureElevFt + (baseAlt - departureElevFt) * climbFrac1;
-        cas = climbProf?.targetCasKt ?? baseCas;
+        cas = hasCasOverride ? baseCas : (climbProf?.targetCasKt ?? baseCas);
       } else if (aNm >= profile.todDistanceNm - 0.05) {
         phase = 'descent';
         const descentLen = Math.max(0.001, totalDistanceNm - profile.todDistanceNm);
@@ -222,7 +224,7 @@ function splitLegsForVertical(
         const d1 = (bNm - profile.todDistanceNm) / descentLen;
         startAlt = baseAlt + (arrivalElevFt - baseAlt) * d0;
         endAlt = baseAlt + (arrivalElevFt - baseAlt) * d1;
-        cas = descentProf?.targetCasKt ?? baseCas;
+        cas = hasCasOverride ? baseCas : (descentProf?.targetCasKt ?? baseCas);
       }
 
       subLegs.push({
