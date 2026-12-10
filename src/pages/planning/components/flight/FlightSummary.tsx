@@ -1,9 +1,10 @@
 import React from 'react';
-import { FlightPlan, RouteSegment } from '../../../../types/index';
+import { FlightPlan, RouteSegment, SegmentOverride } from '../../../../types/index';
 import { formatBearing } from '../../../../utils/format';
 import type { PlanningPanelLayout } from '../../planningPanelLayout';
 import { RouteProfilePanel } from '../profile/RouteProfilePanel';
 import { resolveNavPointLabel } from '../../utils/waypointDisplayName';
+import { casOverridePatch } from '../../nav/computeNavLog';
 
 interface FlightSummaryProps {
   layout?: PlanningPanelLayout;
@@ -11,7 +12,7 @@ interface FlightSummaryProps {
   fuelBelowReserve?: boolean;
   aboveServiceCeiling?: boolean;
   aboveMaxFuel?: boolean;
-  onSegmentOverrideChange?: (from: string, to: string, patch: { casKt?: number; altitudeFt?: number }) => void;
+  onSegmentOverrideChange?: (from: string, to: string, patch: Partial<SegmentOverride>) => void;
   onOpenAirspace3d?: () => void;
   onPreloadAirspace3d?: () => void;
 }
@@ -29,7 +30,8 @@ const navLogReadOnlyClass = 'cursor-default border-transparent bg-transparent te
 
 /**
  * NavLog の CAS 欄。入力中の文字列を下書きとして持ち、正しい正の数値になったときだけ上書きを保存する。
- * 空にしたときは上書きを消し、既定値を placeholder で薄く見せる（入力中に元の値へ戻さない）。
+ * 空にしたときはその行の上書きを消し、既定値を placeholder で薄く見せる（入力中に元の値へ戻さない）。
+ * 上書きは行（上昇・巡航・降下）ごと。ある行で打った値は、同じ区間のほかの行には効かない。
  * フォーカスが外れたときに下書きを捨て、計算結果の値を表示する。
  */
 const NavLogCasInput: React.FC<{
@@ -197,7 +199,7 @@ export const FlightSummary: React.FC<FlightSummaryProps> = ({
                       readOnly={readOnly}
                       onCommit={(casKt) => {
                         const [from, to] = overrideEndpoints(segment);
-                        onSegmentOverrideChange?.(from, to, { casKt });
+                        onSegmentOverrideChange?.(from, to, casOverridePatch(segment.phase ?? 'cruise', casKt));
                       }}
                     />
                     <span className="ml-1">kt</span>

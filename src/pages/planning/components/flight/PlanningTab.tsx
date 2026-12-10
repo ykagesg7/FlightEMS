@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '../../../../components/ui/DropdownMenu';
 import { aircraftPresets, getAircraftPreset } from '../../../../data/aircraftPresets';
-import { AircraftPreset, AirportGroupOption, AirportOption, FlightPlan, NavaidOption, WaypointOption } from '../../../../types/index';
+import { AircraftPreset, AirportGroupOption, AirportOption, FlightPlan, NavaidOption, SegmentOverride, WaypointOption } from '../../../../types/index';
 import { groupBy } from '../../../../utils';
 import { AirspaceDataset, findAirspaceFrequency } from '../../../../utils/airspace';
 import { downloadPlanDocument, fromPlanDocument, toPlanDocument } from '../../../../utils/planDocument';
@@ -452,7 +452,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({
   }, [flightPlan.departure, flightPlan.arrival, navLog.segments.length]);
 
   const handleSegmentOverrideChange = React.useCallback(
-    (from: string, to: string, patch: { casKt?: number; altitudeFt?: number }) => {
+    (from: string, to: string, patch: Partial<SegmentOverride>) => {
       const key = segmentOverrideKey(from, to);
       setFlightPlan((prev) => ({
         ...prev,
