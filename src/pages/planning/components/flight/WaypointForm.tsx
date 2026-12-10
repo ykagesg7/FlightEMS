@@ -9,11 +9,23 @@ function validateDecimalCoord(value: string, max: number) {
   return !isNaN(num) && Math.abs(num) <= max;
 }
 
-function validateDMSCoord(value: string, isLatitude: boolean) {
-  if (isLatitude) {
-    return /^(?:[NS])?\d{6}(?:[NS])?$/i.test(value);
-  }
-  return /^(?:[EW])?\d{7}(?:[EW])?$/i.test(value);
+export type DmsCoordCheck = 'ok' | 'format' | 'range';
+
+export const DMS_RANGE_ERROR_MESSAGE = '分・秒は60未満で入力してください';
+export const DMS_INVALID_ERROR_MESSAGE = '座標の入力が正しくありません';
+
+/** DMS 文字列（緯度 ddmmss / 経度 dddmmss）の書式と、分・秒が60未満かを確かめる */
+export function checkDMSCoord(value: string, isLatitude: boolean): DmsCoordCheck {
+  const formatOk = isLatitude
+    ? /^(?:[NS])?\d{6}(?:[NS])?$/i.test(value)
+    : /^(?:[EW])?\d{7}(?:[EW])?$/i.test(value);
+  if (!formatOk) return 'format';
+
+  const digits = value.replace(/[NSEW]/gi, '');
+  const minutes = parseInt(isLatitude ? digits.slice(2, 4) : digits.slice(3, 5), 10);
+  const seconds = parseInt(isLatitude ? digits.slice(4, 6) : digits.slice(5, 7), 10);
+  if (minutes >= 60 || seconds >= 60) return 'range';
+  return 'ok';
 }
 
 export interface WaypointCoordinateFormHandle {
@@ -78,19 +90,40 @@ const WaypointForm = forwardRef<WaypointCoordinateFormHandle, WaypointFormProps>
       let lonDecimal: number | null = null;
 
       if (coordinateInputMode === 'DMS') {
-        const latValid = validateDMSCoord(coordinates.dms.lat, true);
-        const lonValid = validateDMSCoord(coordinates.dms.lon, false);
+        const latCheck = checkDMSCoord(coordinates.dms.lat, true);
+        const lonCheck = checkDMSCoord(coordinates.dms.lon, false);
 
-        if (!latValid || !lonValid) {
+        if (latCheck !== 'ok' || lonCheck !== 'ok') {
           setErrors({
-            lat: latValid ? '' : '有効な緯度を入力してください（例: N354336）',
-            lon: lonValid ? '' : '有効な経度を入力してください（例: E1394500）',
+            lat:
+              latCheck === 'ok'
+                ? ''
+                : latCheck === 'range'
+                  ? DMS_RANGE_ERROR_MESSAGE
+                  : '有効な緯度を入力してください（例: N354336）',
+            lon:
+              lonCheck === 'ok'
+                ? ''
+                : lonCheck === 'range'
+                  ? DMS_RANGE_ERROR_MESSAGE
+                  : '有効な経度を入力してください（例: E1394500）',
           });
           return null;
         }
 
-        latDecimal = dmsToDecimal(coordinates.dms.lat, true);
-        lonDecimal = dmsToDecimal(coordinates.dms.lon, false);
+        // dmsToDecimal の例外を onClick の外へ漏らさず、入力エラーとして見せる
+        try {
+          latDecimal = dmsToDecimal(coordinates.dms.lat, true);
+        } catch {
+          setErrors({ lat: DMS_INVALID_ERROR_MESSAGE, lon: '' });
+          return null;
+        }
+        try {
+          lonDecimal = dmsToDecimal(coordinates.dms.lon, false);
+        } catch {
+          setErrors({ lat: '', lon: DMS_INVALID_ERROR_MESSAGE });
+          return null;
+        }
       } else {
         const latValid = validateDecimalCoord(coordinates.decimal.lat, 90);
         const lonValid = validateDecimalCoord(coordinates.decimal.lon, 180);
