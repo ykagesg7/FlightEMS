@@ -49,6 +49,11 @@
       "permanent": true
     },
     {
+      "source": "/articles/1.3.1_SingleSeatMentality",
+      "destination": "/articles/single-seat-mentality",
+      "permanent": true
+    },
+    {
       "source": "/articles/1.3.7_OodaKeepTheLoopMoving",
       "destination": "/articles/ooda-keep-the-loop-moving",
       "permanent": true
