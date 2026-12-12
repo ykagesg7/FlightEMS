@@ -1,4 +1,4 @@
-import type { AircraftPreset, FlightPlan, RouteSegment, RouteSegmentPhase } from '../../../types';
+import type { AircraftPreset, FlightPlan, RouteSegment, RouteSegmentPhase, SegmentOverride } from '../../../types';
 import { calculateAirspeeds, calculateDistance, calculateETA, calculateETE, formatTime } from '../../../utils';
 import { calculateTrueBearing, trueToMagneticDeg } from '../../../utils/bearing';
 import { interpolateJapanMagneticVariationWestDeg } from '../../../utils/japanMagneticVariation';
@@ -89,6 +89,33 @@ function buildGeometricLegs(points: NavPoint[]): GeometricLeg[] {
   return legs;
 }
 
+const positive = (n: number | undefined): number | undefined =>
+  n != null && Number.isFinite(n) && n > 0 ? n : undefined;
+
+/**
+ * 行（相）ごとの CAS 上書きを返す。なければ undefined。
+ * 旧形式の `casKt`（区間単位）は、巡航行の上書きとして扱う（以前の巡航行と同じ挙動）。
+ */
+export function resolveSegmentCasOverride(
+  ovr: SegmentOverride | undefined,
+  phase: RouteSegmentPhase,
+): number | undefined {
+  if (!ovr) return undefined;
+  if (phase === 'climb') return positive(ovr.climbCasKt);
+  if (phase === 'descent') return positive(ovr.descentCasKt);
+  return positive(ovr.cruiseCasKt) ?? positive(ovr.casKt);
+}
+
+/**
+ * NavLog の CAS 欄で打った値を、保存する上書きの差分にする（undefined は上書きを消す）。
+ * 巡航行は旧形式 `casKt` も消す（残すと空欄にしても旧値が戻るため）。
+ */
+export function casOverridePatch(phase: RouteSegmentPhase, casKt: number | undefined): Partial<SegmentOverride> {
+  if (phase === 'climb') return { climbCasKt: casKt };
+  if (phase === 'descent') return { descentCasKt: casKt };
+  return { cruiseCasKt: casKt, casKt: undefined };
+}
+
 type SubLeg = {
   from: string;
   to: string;
@@ -147,7 +174,8 @@ function splitLegsForVertical(
     const leg = legs[gi];
     const overrideKey = segmentOverrideKey(leg.from, leg.to);
     const ovr = overrides?.[overrideKey];
-    const baseCas = ovr?.casKt != null && ovr.casKt > 0 ? ovr.casKt : cruiseCas;
+    // CAS の上書きは行（上昇・巡航・降下）ごと。打っていない行は、巡航は計画の速度、上昇・降下は機体の CAS
+    const baseCas = resolveSegmentCasOverride(ovr, 'cruise') ?? cruiseCas;
     const baseAlt = ovr?.altitudeFt != null && ovr.altitudeFt >= 0 ? ovr.altitudeFt : cruiseAlt;
     const legStart = cumulative;
     const legEnd = cumulative + leg.distanceNm;
@@ -214,7 +242,7 @@ function splitLegsForVertical(
         const climbFrac1 = profile.tocDistanceNm > 0 ? bNm / profile.tocDistanceNm : 1;
         startAlt = departureElevFt + (baseAlt - departureElevFt) * climbFrac0;
         endAlt = departureElevFt + (baseAlt - departureElevFt) * climbFrac1;
-        cas = climbProf?.targetCasKt ?? baseCas;
+        cas = resolveSegmentCasOverride(ovr, 'climb') ?? climbProf?.targetCasKt ?? baseCas;
       } else if (aNm >= profile.todDistanceNm - 0.05) {
         phase = 'descent';
         const descentLen = Math.max(0.001, totalDistanceNm - profile.todDistanceNm);
@@ -222,7 +250,7 @@ function splitLegsForVertical(
         const d1 = (bNm - profile.todDistanceNm) / descentLen;
         startAlt = baseAlt + (arrivalElevFt - baseAlt) * d0;
         endAlt = baseAlt + (arrivalElevFt - baseAlt) * d1;
-        cas = descentProf?.targetCasKt ?? baseCas;
+        cas = resolveSegmentCasOverride(ovr, 'descent') ?? descentProf?.targetCasKt ?? baseCas;
       }
 
       subLegs.push({

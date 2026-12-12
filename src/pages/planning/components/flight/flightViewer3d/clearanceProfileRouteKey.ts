@@ -38,7 +38,10 @@ export function buildClearanceProfileRouteKey(plan: FlightPlan | null | undefine
     if (!ov) continue;
     const cas = typeof ov.casKt === 'number' ? ov.casKt : '';
     const alt = typeof ov.altitudeFt === 'number' ? ov.altitudeFt : '';
-    parts.push(`o:${key}:${cas}:${alt}`);
+    const phaseCas = [ov.climbCasKt, ov.cruiseCasKt, ov.descentCasKt]
+      .map((v) => (typeof v === 'number' ? v : ''))
+      .join('/');
+    parts.push(phaseCas === '//' ? `o:${key}:${cas}:${alt}` : `o:${key}:${cas}:${alt}:${phaseCas}`);
   }
 
   const planAlt = finiteNumberLabel(p.altitude);

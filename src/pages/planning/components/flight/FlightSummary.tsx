@@ -1,9 +1,10 @@
 import React from 'react';
-import { FlightPlan, RouteSegment } from '../../../../types/index';
+import { FlightPlan, RouteSegment, SegmentOverride } from '../../../../types/index';
 import { formatBearing } from '../../../../utils/format';
 import type { PlanningPanelLayout } from '../../planningPanelLayout';
 import { RouteProfilePanel } from '../profile/RouteProfilePanel';
 import { resolveNavPointLabel } from '../../utils/waypointDisplayName';
+import { casOverridePatch } from '../../nav/computeNavLog';
 
 interface FlightSummaryProps {
   layout?: PlanningPanelLayout;
@@ -11,7 +12,7 @@ interface FlightSummaryProps {
   fuelBelowReserve?: boolean;
   aboveServiceCeiling?: boolean;
   aboveMaxFuel?: boolean;
-  onSegmentOverrideChange?: (from: string, to: string, patch: { casKt?: number; altitudeFt?: number }) => void;
+  onSegmentOverrideChange?: (from: string, to: string, patch: Partial<SegmentOverride>) => void;
   onOpenAirspace3d?: () => void;
   onPreloadAirspace3d?: () => void;
 }
@@ -22,6 +23,52 @@ function overrideEndpoints(segment: RouteSegment): [string, string] {
   if (sep < 0) return [segment.from, segment.to];
   return [key.slice(0, sep), key.slice(sep + 2) || segment.to];
 }
+
+const navLogInputClass =
+  'w-16 bg-whiskyPapa-black-dark border border-whiskyPapa-yellow/20 text-white text-right rounded px-1 py-0.5 focus:outline-none focus:ring-2 focus:ring-whiskyPapa-yellow';
+const navLogReadOnlyClass = 'cursor-default border-transparent bg-transparent text-gray-300 focus:ring-0';
+
+/**
+ * NavLog の CAS 欄。入力中の文字列を下書きとして持ち、正しい正の数値になったときだけ上書きを保存する。
+ * 空にしたときはその行の上書きを消し、既定値を placeholder で薄く見せる（入力中に元の値へ戻さない）。
+ * 上書きは行（上昇・巡航・降下）ごと。ある行で打った値は、同じ区間のほかの行には効かない。
+ * フォーカスが外れたときに下書きを捨て、計算結果の値を表示する。
+ */
+const NavLogCasInput: React.FC<{
+  value: number;
+  readOnly: boolean;
+  onCommit: (casKt: number | undefined) => void;
+}> = ({ value, readOnly, onCommit }) => {
+  const [draft, setDraft] = React.useState<string | null>(null);
+  const computed = Number.isFinite(value) ? String(value) : '';
+  const shown = draft !== null ? draft : computed;
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      readOnly={readOnly}
+      aria-readonly={readOnly || undefined}
+      value={shown}
+      placeholder={draft === '' ? computed : undefined}
+      onChange={(e) => {
+        if (readOnly) return;
+        const raw = e.target.value;
+        setDraft(raw);
+        const trimmed = raw.trim();
+        if (trimmed === '') {
+          onCommit(undefined);
+          return;
+        }
+        if (/^\d+$/.test(trimmed)) {
+          const n = parseInt(trimmed, 10);
+          if (n > 0) onCommit(n);
+        }
+      }}
+      onBlur={() => setDraft(null)}
+      className={`${navLogInputClass} ${readOnly ? navLogReadOnlyClass : ''}`}
+    />
+  );
+};
 
 export const FlightSummary: React.FC<FlightSummaryProps> = ({
   layout = 'full',
@@ -36,6 +83,9 @@ export const FlightSummary: React.FC<FlightSummaryProps> = ({
   const isSplitLayout = layout === 'split';
   const [view, setView] = React.useState<'log' | 'profile'>('log');
   const segments = flightPlan.routeSegments ?? [];
+  // ブリーフィングモードでは PlanningTab が onSegmentOverrideChange を渡さない＝閲覧専用
+  // （このコンポーネントの利用箇所は PlanningTab の NavLog カードだけ）
+  const readOnly = onSegmentOverrideChange == null;
 
   return (
     <div>
@@ -144,15 +194,13 @@ export const FlightSummary: React.FC<FlightSummaryProps> = ({
                   <td className="px-2 py-1 text-white">{resolveNavPointLabel(flightPlan, segment.to)}</td>
                   <td className="px-2 py-1 text-gray-300">{segment.phase ?? 'cruise'}</td>
                   <td className="px-2 py-1 text-white text-right">
-                    <input
-                      type="number"
-                      min="1"
-                      value={Number.isFinite(segment.speed) ? segment.speed : ''}
-                      onChange={(e) => {
+                    <NavLogCasInput
+                      value={segment.speed}
+                      readOnly={readOnly}
+                      onCommit={(casKt) => {
                         const [from, to] = overrideEndpoints(segment);
-                        onSegmentOverrideChange?.(from, to, { casKt: parseInt(e.target.value, 10) });
+                        onSegmentOverrideChange?.(from, to, casOverridePatch(segment.phase ?? 'cruise', casKt));
                       }}
-                      className="w-16 bg-whiskyPapa-black-dark border border-whiskyPapa-yellow/20 text-white text-right rounded px-1 py-0.5 focus:outline-none focus:ring-2 focus:ring-whiskyPapa-yellow"
                     />
                     <span className="ml-1">kt</span>
                   </td>
@@ -170,7 +218,9 @@ export const FlightSummary: React.FC<FlightSummaryProps> = ({
                         const [from, to] = overrideEndpoints(segment);
                         onSegmentOverrideChange?.(from, to, { altitudeFt: parseInt(e.target.value, 10) });
                       }}
-                      className="w-16 bg-whiskyPapa-black-dark border border-whiskyPapa-yellow/20 text-white text-right rounded px-1 py-0.5 focus:outline-none focus:ring-2 focus:ring-whiskyPapa-yellow"
+                      readOnly={readOnly}
+                      aria-readonly={readOnly || undefined}
+                      className={`${navLogInputClass} ${readOnly ? navLogReadOnlyClass : ''}`}
                     />
                     <span className="ml-1">ft</span>
                   </td>

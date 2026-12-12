@@ -37,6 +37,19 @@ export interface Waypoint {
 
 export type RouteSegmentPhase = 'climb' | 'cruise' | 'descent';
 
+/**
+ * 幾何レグごとの上書き。CAS は行（上昇・巡航・降下）ごとに分けて持つ。
+ * `casKt` は旧形式（区間単位）。保存済みの計画を読んだときは巡航行の上書きとして扱う（読み取り専用の後方互換。新しくは書かない）。
+ */
+export interface SegmentOverride {
+  /** @deprecated 旧形式（区間単位）。巡航行の上書きとして読む。新しい入力では `cruiseCasKt` を使う */
+  casKt?: number;
+  climbCasKt?: number;
+  cruiseCasKt?: number;
+  descentCasKt?: number;
+  altitudeFt?: number;
+}
+
 export interface RouteSegment {
   from: string;
   to: string;
@@ -95,8 +108,8 @@ export interface FlightPlan {
   totalFuelRemainingLb?: number;
   /** true のとき経路 ETE/燃料に Open-Meteo の上層風を反映（参考・非商用枠） */
   useOpenMeteoWind?: boolean;
-  /** 幾何レグ `${from}->${to}` ごとの CAS/高度上書き */
-  segmentOverrides?: Record<string, { casKt?: number; altitudeFt?: number }>;
+  /** 幾何レグ `${from}->${to}` ごとの CAS（上昇・巡航・降下の行別）/高度上書き */
+  segmentOverrides?: Record<string, SegmentOverride>;
   alternateFuelLb?: number;
   /** 機体プリセットの性能値を計画単位で上書き */
   performanceOverrides?: AircraftPerformanceOverrides;
