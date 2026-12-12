@@ -12,7 +12,6 @@ export const WITHDRAWN_ARTICLE_IDS: readonly string[] = [
   '1.2.5_RightPeopleOnBoard',
   '1.2.6_GiveAndTake',
   '1.2.7_GiveAndTake2',
-  '1.3.1_SingleSeatMentality',
   '1.3.2_WingmanMentality',
   '1.3.3_DebriefingMentality',
   '1.3.4_ShurabaMentality',
