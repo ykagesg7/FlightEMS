@@ -678,6 +678,41 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
     ],
   },
+  '2026-W51': {
+    isoWeek: '2026-W51',
+    seriesTitle: '心構え＋学科再掲＋計器実技',
+    intro:
+      '今週は日曜にシングルシート・メンタリティの心構え（再掲）。水はピトー静圧・3つの計器の再掲。金は高度・速度・昇降のクロスチェック。',
+    articles: [
+      {
+        id: '1.3.1_SingleSeatMentality',
+        publishDate: '2026-12-13',
+        announceDate: '2026-12-13',
+        syncPublish: false,
+        title: '【メンタリティー】戦闘機乗りの心構え～シングルシート・メンタリティ～',
+        slug: '/articles/single-seat-mentality',
+        hook: '後席に教官がおっても、操縦席の最終責任は自分一人にある。',
+      },
+      {
+        id: 'PPL-1-2-2_PitotStatic',
+        publishDate: '2026-01-22',
+        announceDate: '2026-12-16',
+        syncPublish: false,
+        title: '【航空工学】空気の圧力を読む「3つの計器」 ～ピトー管ともつ鍋のストロー～',
+        slug: '/articles/ppl-1-2-2-pitot-static',
+        hook: 'ピトー管と静圧孔。速度計・高度計・昇降計に命を吹き込む入り口ばい。',
+      },
+      {
+        id: 'IF-1-5_AirData_CrossCheck',
+        publishDate: '2026-11-11',
+        announceDate: '2026-12-18',
+        syncPublish: false,
+        title: '【操縦】計器飛行第5話：高度・速度・昇降のクロスチェック',
+        slug: '/articles/if-1-5-air-data-cross-check',
+        hook: '針を追うな、姿勢を直せ。ALT・A/S・VV が同じ物語を語っているかを見抜け。',
+      },
+    ],
+  },
 };
 
 export function getDigestForIsoWeek(isoWeek: string): WeeklyArticleDigest | null {
