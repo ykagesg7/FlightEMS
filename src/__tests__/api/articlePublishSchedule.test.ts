@@ -166,7 +166,7 @@ describe('api/lib/articlePublishSchedule', () => {
     expect(if15).toBeDefined();
     expect(if15?.syncPublish).toBe(false);
     expect(if15?.announceDate).toBe('2026-11-11');
-    expect(if15?.publishDate).toBe('2026-11-11');
+    expect(if15?.publishDate).toBe('2026-12-18');
     expect(weekdayJstFromPublishDate(if15!.announceDate!)).toBe(3);
     expect(listArticlesForPublishSync().some((a) => a.id === 'IF-1-5_AirData_CrossCheck')).toBe(
       false,
