@@ -82,6 +82,11 @@ export interface RouteSegment {
   windUnsolvable?: boolean;
   /** 幾何レグの override キー（TOC/TOD 分割後も元レグを指す） */
   overrideKey?: string;
+  /**
+   * その区間（幾何レグ）の目標高度 ft。NavLog の高度欄に打つ値と同じで、上昇・巡航・降下のどの行も同じ値になる。
+   * `altitude`（行の平均高度）とは別。3D・出力は引き続き `altitude` を使う
+   */
+  targetAltitudeFt?: number;
 }
 
 export interface FlightPlan {

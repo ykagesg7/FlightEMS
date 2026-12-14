@@ -29,16 +29,19 @@ const navLogInputClass =
 const navLogReadOnlyClass = 'cursor-default border-transparent bg-transparent text-gray-300 focus:ring-0';
 
 /**
- * NavLog の CAS 欄。入力中の文字列を下書きとして持ち、正しい正の数値になったときだけ上書きを保存する。
- * 空にしたときはその行の上書きを消し、既定値を placeholder で薄く見せる（入力中に元の値へ戻さない）。
- * 上書きは行（上昇・巡航・降下）ごと。ある行で打った値は、同じ区間のほかの行には効かない。
+ * NavLog の数値欄（CAS・高度）。入力中の文字列を下書きとして持ち、正しい数値になったときだけ上書きを保存する。
+ * 空にしたときはその上書きを消し、既定値を placeholder で薄く見せる（入力中に元の値へ戻さない）。
+ * CAS の上書きは行（上昇・巡航・降下）ごと。ある行で打った値は、同じ区間のほかの行には効かない。
+ * 高度の上書きは区間ごと。その区間の上昇・巡航・降下の行すべてが同じ目標高度を指す。
  * フォーカスが外れたときに下書きを捨て、計算結果の値を表示する。
+ * minValue: 保存してよい最小値（CAS は 1、高度は 0）。
  */
-const NavLogCasInput: React.FC<{
+const NavLogNumberInput: React.FC<{
   value: number;
   readOnly: boolean;
-  onCommit: (casKt: number | undefined) => void;
-}> = ({ value, readOnly, onCommit }) => {
+  minValue: number;
+  onCommit: (value: number | undefined) => void;
+}> = ({ value, readOnly, minValue, onCommit }) => {
   const [draft, setDraft] = React.useState<string | null>(null);
   const computed = Number.isFinite(value) ? String(value) : '';
   const shown = draft !== null ? draft : computed;
@@ -61,7 +64,7 @@ const NavLogCasInput: React.FC<{
         }
         if (/^\d+$/.test(trimmed)) {
           const n = parseInt(trimmed, 10);
-          if (n > 0) onCommit(n);
+          if (n >= minValue) onCommit(n);
         }
       }}
       onBlur={() => setDraft(null)}
@@ -69,6 +72,14 @@ const NavLogCasInput: React.FC<{
     />
   );
 };
+
+/** 上昇・降下の行に、その行の実際の高度の動き（開始→終了 ft）を小さく添える。巡航の行は何も出さない */
+function climbDescentAltitudeNote(segment: RouteSegment): React.ReactNode {
+  const { startAltitudeFt: a, endAltitudeFt: b } = segment;
+  if (segment.phase === 'cruise' || a == null || b == null || !Number.isFinite(a) || !Number.isFinite(b)) return null;
+  if (Math.round(a) === Math.round(b)) return null;
+  return <div className="text-xs opacity-70">{`${Math.round(a)}→${Math.round(b)}`}</div>;
+}
 
 export const FlightSummary: React.FC<FlightSummaryProps> = ({
   layout = 'full',
@@ -194,9 +205,10 @@ export const FlightSummary: React.FC<FlightSummaryProps> = ({
                   <td className="px-2 py-1 text-white">{resolveNavPointLabel(flightPlan, segment.to)}</td>
                   <td className="px-2 py-1 text-gray-300">{segment.phase ?? 'cruise'}</td>
                   <td className="px-2 py-1 text-white text-right">
-                    <NavLogCasInput
+                    <NavLogNumberInput
                       value={segment.speed}
                       readOnly={readOnly}
+                      minValue={1}
                       onCommit={(casKt) => {
                         const [from, to] = overrideEndpoints(segment);
                         onSegmentOverrideChange?.(from, to, casOverridePatch(segment.phase ?? 'cruise', casKt));
@@ -210,19 +222,17 @@ export const FlightSummary: React.FC<FlightSummaryProps> = ({
                     {segment.windUnsolvable ? <span className="ml-1 text-amber-300">!</span> : null}
                   </td>
                   <td className="px-2 py-1 text-white text-right">
-                    <input
-                      type="number"
-                      min="0"
-                      value={Number.isFinite(segment.altitude) ? segment.altitude : ''}
-                      onChange={(e) => {
-                        const [from, to] = overrideEndpoints(segment);
-                        onSegmentOverrideChange?.(from, to, { altitudeFt: parseInt(e.target.value, 10) });
-                      }}
+                    <NavLogNumberInput
+                      value={segment.targetAltitudeFt ?? segment.altitude}
                       readOnly={readOnly}
-                      aria-readonly={readOnly || undefined}
-                      className={`${navLogInputClass} ${readOnly ? navLogReadOnlyClass : ''}`}
+                      minValue={0}
+                      onCommit={(altitudeFt) => {
+                        const [from, to] = overrideEndpoints(segment);
+                        onSegmentOverrideChange?.(from, to, { altitudeFt });
+                      }}
                     />
                     <span className="ml-1">ft</span>
+                    {climbDescentAltitudeNote(segment)}
                   </td>
                   <td className="px-2 py-1 text-white text-right">{segment.distance?.toFixed(1)} nm</td>
                   <td className="px-2 py-1 text-white text-right">
