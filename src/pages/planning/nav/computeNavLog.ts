@@ -128,6 +128,8 @@ type SubLeg = {
   startAltitudeFt: number;
   endAltitudeFt: number;
   casKt: number;
+  /** 区間の目標高度（上書きがなければ計画の高度）。行が上昇・降下でも同じ値 */
+  targetAltitudeFt: number;
   overrideKey: string;
   geometricIndex: number;
 };
@@ -193,6 +195,7 @@ function splitLegsForVertical(
         startAltitudeFt: baseAlt,
         endAltitudeFt: baseAlt,
         casKt: baseCas,
+        targetAltitudeFt: baseAlt,
         overrideKey,
         geometricIndex: gi,
       });
@@ -265,6 +268,7 @@ function splitLegsForVertical(
         startAltitudeFt: startAlt,
         endAltitudeFt: endAlt,
         casKt: cas,
+        targetAltitudeFt: baseAlt,
         overrideKey,
         geometricIndex: gi,
       });
@@ -344,7 +348,12 @@ export function computeNavLog(input: NavLogInput): NavLog {
   const reserveFuel = plan.reserveFuelLb ?? preset?.reserveFuelLb ?? 0;
   const alternateFuel = plan.alternateFuelLb ?? preset?.alternateFuelLb ?? 0;
   const initialFuel = initialFuelLb;
-  const defaultCruiseFf = plan.cruiseFuelFlowLbPerHr ?? preset?.cruiseFuelFlowLbPerHr ?? 0;
+  // 機体性能パネルの「巡航 FF」（performanceOverrides）を最優先する。計画の欄は機体選択時に既定値が入るため、先に見ると上書きが効かない
+  const defaultCruiseFf =
+    positive(plan.performanceOverrides?.cruiseFuelFlowLbPerHr) ??
+    plan.cruiseFuelFlowLbPerHr ??
+    preset?.cruiseFuelFlowLbPerHr ??
+    0;
 
   let remainingFuel = initialFuel - taxiFuel;
   let totalFuelUsed = taxiFuel;
@@ -416,6 +425,7 @@ export function computeNavLog(input: NavLogInput): NavLog {
       verticalSpeedFpm: vsFpm,
       fuelFlowLbPerHr: ff,
       overrideKey: sub.overrideKey,
+      targetAltitudeFt: sub.targetAltitudeFt,
     };
     if (freq?.frequency) {
       seg.frequency = freq.frequency;

@@ -46,6 +46,68 @@ const LIMIT_FIELDS: Field[] = [
 const inputClass =
   'w-full min-h-[44px] rounded border border-whiskyPapa-yellow/30 bg-whiskyPapa-black-dark px-2 py-2 text-right text-sm text-white focus:outline-none focus:ring-2 focus:ring-whiskyPapa-yellow';
 
+/** 数字（小数 1 つまで）として打てる途中の文字列か。"0." や ".5" のように、確定前の形も通す */
+const PARTIAL_DECIMAL = /^\d*\.?\d*$/;
+
+/**
+ * 性能値の入力欄。打っている途中の文字列を下書きとして持ち、有効な数になったときだけ保存する。
+ * 0 や "0." のような途中の形では保存せず（打ち切らない）、空にしたときは上書きを消す。
+ * フォーカスが外れたら下書きを捨て、保存されている値（なければ空＋既定値の薄字）を見せる。
+ * allowZero: 0 を有効な値として保存してよいか（燃料は可、速度・率は不可）。
+ */
+function NumberField({
+  id,
+  value,
+  placeholder,
+  allowZero = false,
+  onCommit,
+}: {
+  id: string;
+  value: number | undefined;
+  placeholder: string;
+  allowZero?: boolean;
+  onCommit: (value: number | undefined) => void;
+}) {
+  const [draft, setDraft] = React.useState<string | null>(null);
+  const shown = draft ?? (value != null ? String(value) : '');
+  return (
+    <input
+      id={id}
+      type="text"
+      inputMode="decimal"
+      value={shown}
+      placeholder={placeholder}
+      onChange={(event) => {
+        const raw = event.target.value.trim();
+        if (!PARTIAL_DECIMAL.test(raw)) return;
+        setDraft(raw);
+        if (raw === '') {
+          onCommit(undefined);
+          return;
+        }
+        const parsed = Number(raw);
+        if (!Number.isFinite(parsed)) return;
+        if (parsed > 0 || (allowZero && parsed === 0 && /\d/.test(raw))) onCommit(parsed);
+      }}
+      onBlur={() => setDraft(null)}
+      className={inputClass}
+    />
+  );
+}
+
+type FuelKey = 'taxiFuelLb' | 'reserveFuelLb' | 'alternateFuelLb';
+
+const FUEL_FIELDS: Array<{ key: FuelKey; label: string }> = [
+  { key: 'taxiFuelLb', label: 'タキシー燃料' },
+  { key: 'reserveFuelLb', label: '予備燃料' },
+  { key: 'alternateFuelLb', label: '代替燃料' },
+];
+
+/** 機体プリセットの燃料の既定値（計画の燃料欄が空のときに使われる値） */
+function presetFuelDefault(preset: AircraftPreset | undefined, key: FuelKey): number | undefined {
+  return preset?.[key];
+}
+
 export function AircraftPerformancePanel({
   flightPlan,
   setFlightPlan,
@@ -59,14 +121,13 @@ export function AircraftPerformancePanel({
   const overrides = flightPlan.performanceOverrides;
 
   const handleChange = React.useCallback(
-    (key: FieldKey, raw: string) => {
-      const parsed = Number(raw);
+    (key: FieldKey, value: number | undefined) => {
       setFlightPlan((prev) => {
         const next: AircraftPerformanceOverrides = { ...prev.performanceOverrides };
-        if (raw.trim() === '' || !Number.isFinite(parsed) || parsed <= 0) {
+        if (value == null) {
           delete next[key];
         } else {
-          next[key] = parsed;
+          next[key] = value;
         }
         return {
           ...prev,
@@ -75,6 +136,14 @@ export function AircraftPerformancePanel({
       });
     },
     [setFlightPlan],
+  );
+
+  /** 燃料は計画の欄（taxiFuelLb など）へ直接入れる。空にしたときは機体既定の値に戻す */
+  const handleFuelChange = React.useCallback(
+    (key: FuelKey, value: number | undefined) => {
+      setFlightPlan((prev) => ({ ...prev, [key]: value ?? presetFuelDefault(preset, key) }));
+    },
+    [setFlightPlan, preset],
   );
 
   const handleDescentMode = React.useCallback(
@@ -89,10 +158,16 @@ export function AircraftPerformancePanel({
       ...prev,
       performanceOverrides: undefined,
       descentMode: 'standard',
+      taxiFuelLb: presetFuelDefault(preset, 'taxiFuelLb') ?? prev.taxiFuelLb,
+      reserveFuelLb: presetFuelDefault(preset, 'reserveFuelLb') ?? prev.reserveFuelLb,
+      alternateFuelLb: presetFuelDefault(preset, 'alternateFuelLb'),
     }));
-  }, [setFlightPlan]);
+  }, [setFlightPlan, preset]);
 
-  const overrideCount = overrides ? Object.keys(overrides).length : 0;
+  const fuelChangedCount = FUEL_FIELDS.filter(
+    ({ key }) => flightPlan[key] != null && flightPlan[key] !== presetFuelDefault(preset, key),
+  ).length;
+  const overrideCount = (overrides ? Object.keys(overrides).length : 0) + fuelChangedCount;
 
   const renderField = (field: Field) => (
     <div key={field.key}>
@@ -102,16 +177,11 @@ export function AircraftPerformancePanel({
       >
         {field.label} ({field.unit})
       </label>
-      <input
+      <NumberField
         id={`perf-${field.key}`}
-        type="number"
-        inputMode="decimal"
-        min="0"
-        step={field.step ?? 1}
-        value={overrides?.[field.key] ?? ''}
+        value={overrides?.[field.key]}
         placeholder={defaults[field.key] ? String(defaults[field.key]) : '--'}
-        onChange={(event) => handleChange(field.key, event.target.value)}
-        className={inputClass}
+        onCommit={(value) => handleChange(field.key, value)}
       />
     </div>
   );
@@ -129,7 +199,7 @@ export function AircraftPerformancePanel({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="max-w-prose leading-relaxed text-gray-400">
           プリセットは教育用モックです。空欄はプリセット既定（薄字）を使います。値を入れると
-          この計画だけ上書きされ、保存・読み込みにも引き継がれます。
+          この計画だけ上書きされ（機体の既定値は書き換えません）、保存・読み込みにも引き継がれます。
         </p>
         <button
           type="button"
@@ -174,6 +244,29 @@ export function AircraftPerformancePanel({
       <fieldset>
         <legend className="mb-1 text-xs font-medium text-whiskyPapa-yellow">巡航・限界</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{LIMIT_FIELDS.map(renderField)}</div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="mb-1 text-xs font-medium text-whiskyPapa-yellow">燃料（タキシー・予備・代替）</legend>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {FUEL_FIELDS.map(({ key, label }) => {
+            const fallback = presetFuelDefault(preset, key);
+            return (
+              <div key={key}>
+                <label htmlFor={`perf-${key}`} className="mb-1 block text-gray-300 sm:text-xs">
+                  {label} (lb)
+                </label>
+                <NumberField
+                  id={`perf-${key}`}
+                  value={flightPlan[key] ?? fallback}
+                  placeholder={fallback != null ? String(fallback) : '--'}
+                  allowZero
+                  onCommit={(value) => handleFuelChange(key, value)}
+                />
+              </div>
+            );
+          })}
+        </div>
       </fieldset>
     </div>
   );
