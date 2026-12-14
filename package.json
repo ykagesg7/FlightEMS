@@ -136,6 +136,7 @@
     "@fastify/busboy": ">=3.2.2",
     "path-to-regexp": "6.3.0",
     "undici": ">=6.29.1",
-    "katex": "^0.19.1"
+    "katex": "^0.19.1",
+    "tar": "8.0.2"
   }
 }
