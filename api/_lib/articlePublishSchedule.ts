@@ -695,7 +695,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'PPL-1-2-2_PitotStatic',
-        publishDate: '2026-01-22',
+        publishDate: '2026-12-16',
         announceDate: '2026-12-16',
         syncPublish: false,
         title: '【航空工学】空気の圧力を読む「3つの計器」 ～ピトー管ともつ鍋のストロー～',
