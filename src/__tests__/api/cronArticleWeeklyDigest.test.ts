@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getDigestForIsoWeek } from '../../../api/_lib/articlePublishSchedule';
+import { getArticleAnnounceDate, getDigestForIsoWeek } from '../../../api/_lib/articlePublishSchedule';
 import { getIsoWeekJst } from '../../../api/_lib/cohortWeek';
 import { resolveWeeklyArticleDigestPlan } from '../../../api/_lib/cronArticleWeeklyDigest';
 import { getWeeklyArticleDigestEmailContent } from '../../../api/_lib/notificationEmail';
@@ -87,4 +87,58 @@ describe('api/cronArticleWeeklyDigest remindWeek', () => {
       expect(htmlContent).toContain(`今週の振り返り（${remindWeek}）`);
     },
   );
+});
+
+describe('api/cronArticleWeeklyDigest 2026-W51 Monday catch-up', () => {
+  const mondayCatchUp = new Date('2026-12-14T07:00:00+09:00'); // 0 22 * * 0 UTC
+
+  it('resolves 2026-W51 with week_start timing on Mon 2026-12-14 07:00 JST', () => {
+    expect(resolveWeeklyArticleDigestPlan(mondayCatchUp)).toEqual({
+      isoWeek: '2026-W51',
+      remindWeek: '2026-W50',
+      timing: 'week_start',
+    });
+    // Sunday 2026-12-13 17:00 JST preview also targets W51
+    expect(resolveWeeklyArticleDigestPlan(new Date('2026-12-13T17:00:00+09:00')).isoWeek).toBe(
+      '2026-W51',
+    );
+  });
+
+  it('lists Sun 1.3.1, Wed PPL-1-2-2, Fri IF-1-5 for 2026-W51', () => {
+    const digest = getDigestForIsoWeek('2026-W51');
+    expect(digest).not.toBeNull();
+    expect(
+      digest!.articles.map((a) => [a.id, a.slug, getArticleAnnounceDate(a), a.syncPublish]),
+    ).toEqual([
+      ['1.3.1_SingleSeatMentality', '/articles/single-seat-mentality', '2026-12-13', false],
+      ['PPL-1-2-2_PitotStatic', '/articles/ppl-1-2-2-pitot-static', '2026-12-16', false],
+      ['IF-1-5_AirData_CrossCheck', '/articles/if-1-5-air-data-cross-check', '2026-12-18', false],
+    ]);
+  });
+
+  it('renders Monday catch-up mail with 今すぐ / 水 / 金 labels and W51 links', () => {
+    const digest = getDigestForIsoWeek('2026-W51')!;
+    const previousDigest = getDigestForIsoWeek('2026-W50');
+    const { subject, htmlContent } = getWeeklyArticleDigestEmailContent(
+      digest,
+      'https://example.test',
+      previousDigest,
+      'week_start',
+      '2026-12-14',
+    );
+    expect(subject).toBe('Flight Academy — 今週の案内＋先週の振り返り（2026-W51）');
+    expect(htmlContent).toContain('先週の振り返り（2026-W50）');
+    expect(htmlContent).toMatch(/<strong>今すぐ<\/strong>.*シングルシート・メンタリティ/);
+    expect(htmlContent).toMatch(/<strong>水<\/strong>.*3つの計器/);
+    expect(htmlContent).toMatch(/<strong>金<\/strong>.*計器飛行第5話/);
+    for (const slug of [
+      'single-seat-mentality',
+      'ppl-1-2-2-pitot-static',
+      'if-1-5-air-data-cross-check',
+    ]) {
+      expect(htmlContent).toContain(
+        `https://example.test/articles/${slug}?utm_source=newsletter&utm_medium=email&utm_campaign=2026-W51`,
+      );
+    }
+  });
 });

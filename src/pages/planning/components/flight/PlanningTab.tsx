@@ -429,7 +429,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({
         prev.routeSegments.length === next.routeSegments.length &&
         prev.routeSegments.every((s, i) => {
           const n = next.routeSegments[i];
-          return s.from === n.from && s.to === n.to && s.eta === n.eta && s.speed === n.speed && s.altitude === n.altitude;
+          return s.from === n.from && s.to === n.to && s.eta === n.eta && s.speed === n.speed && s.altitude === n.altitude && s.targetAltitudeFt === n.targetAltitudeFt;
         })
       ) {
         return prev;
@@ -584,7 +584,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({
                 ))}
               </select>
               <div className="mt-1 text-gray-300">
-                巡航FF: {selectedPreset?.cruiseFuelFlowLbPerHr ?? '--'} lb/hr / 予備: {selectedPreset?.reserveFuelLb ?? '--'} lb / タキシー: {selectedPreset?.taxiFuelLb ?? '--'} lb
+                巡航FF: {flightPlan.performanceOverrides?.cruiseFuelFlowLbPerHr ?? flightPlan.cruiseFuelFlowLbPerHr ?? selectedPreset?.cruiseFuelFlowLbPerHr ?? '--'} lb/hr / 予備: {flightPlan.reserveFuelLb ?? selectedPreset?.reserveFuelLb ?? '--'} lb / タキシー: {flightPlan.taxiFuelLb ?? selectedPreset?.taxiFuelLb ?? '--'} lb（下の「機体性能」で変更できます）
               </div>
             </div>
             <div className={isSplitLayout ? 'w-full' : 'w-full lg:w-48'}>
@@ -661,7 +661,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({
           <FlightParameters layout={layout} flightPlan={flightPlan} setFlightPlan={setFlightPlan} variant="setup" />
           <details className="mt-4 rounded border border-whiskyPapa-yellow/20">
             <summary className="min-h-[44px] cursor-pointer list-none px-3 py-2 text-xs font-medium text-whiskyPapa-yellow sm:text-sm">
-              機体性能（上昇・降下・巡航）
+              機体性能（上昇・降下・巡航・燃料）を編集
             </summary>
             <div className="border-t border-whiskyPapa-yellow/10 p-3">
               <AircraftPerformancePanel
