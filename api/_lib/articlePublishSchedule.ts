@@ -713,6 +713,32 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
     ],
   },
+  '2026-W52': {
+    isoWeek: '2026-W52',
+    seriesTitle: '心構え＋学科再掲',
+    intro:
+      '今週は日曜にウィングマン・メンタリティの心構え（再掲）。水は磁気コンパスの再掲。',
+    articles: [
+      {
+        id: '1.3.2_WingmanMentality',
+        publishDate: '2025-06-10',
+        announceDate: '2026-12-20',
+        syncPublish: false,
+        title: '【メンタリティー】戦闘機乗りの心構え２～Wingman Mentality～',
+        slug: '/articles/wingman-mentality',
+        hook: '一匹狼ではなく、一匹狼の群れ。互いを完璧に信頼し合う最強のチームを創れ。',
+      },
+      {
+        id: 'PPL-1-2-3_MagneticCompass',
+        publishDate: '2026-01-24',
+        announceDate: '2026-12-23',
+        syncPublish: false,
+        title: '【航空工学】酔っ払いの羅針盤「磁気コンパス」 ～中洲の千鳥足とANDSの法則～',
+        slug: '/articles/ppl-1-2-3-magnetic-compass',
+        hook: '電気もバキュームも死んだ時、最後に頼れるのは磁気コンパス。その酔っ払い運転の癖を見抜け。',
+      },
+    ],
+  },
 };
 
 export function getDigestForIsoWeek(isoWeek: string): WeeklyArticleDigest | null {
