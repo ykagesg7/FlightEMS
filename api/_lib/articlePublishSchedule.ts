@@ -669,7 +669,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'IF-1-5_AirData_CrossCheck',
-        publishDate: '2026-11-11',
+        publishDate: '2026-12-18',
         announceDate: '2026-11-11',
         syncPublish: false,
         title: '【操縦】計器飛行第5話：高度・速度・昇降のクロスチェック',
@@ -704,7 +704,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'IF-1-5_AirData_CrossCheck',
-        publishDate: '2026-11-11',
+        publishDate: '2026-12-18',
         announceDate: '2026-12-18',
         syncPublish: false,
         title: '【操縦】計器飛行第5話：高度・速度・昇降のクロスチェック',
