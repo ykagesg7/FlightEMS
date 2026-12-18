@@ -40,6 +40,11 @@
     "permanent": true
   },
   {
+    "source": "/articles/1.3.2_WingmanMentality",
+    "destination": "/articles/wingman-mentality",
+    "permanent": true
+  },
+  {
     "source": "/articles/1.3.7_OodaKeepTheLoopMoving",
     "destination": "/articles/ooda-keep-the-loop-moving",
     "permanent": true
