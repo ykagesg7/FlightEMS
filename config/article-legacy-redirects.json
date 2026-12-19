@@ -520,6 +520,11 @@
     "permanent": true
   },
   {
+    "source": "/articles/IF-1-6_CompassTurn_Heading",
+    "destination": "/articles/if-1-6-compass-turn-heading",
+    "permanent": true
+  },
+  {
     "source": "/articles/L1-Q3-1_PathToPilot",
     "destination": "/articles/l1-q3-1-path-to-pilot",
     "permanent": true
