@@ -730,7 +730,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'PPL-1-2-3_MagneticCompass',
-        publishDate: '2026-01-24',
+        publishDate: '2026-12-23',
         announceDate: '2026-12-23',
         syncPublish: false,
         title: '【航空工学】酔っ払いの羅針盤「磁気コンパス」 ～中洲の千鳥足とANDSの法則～',
