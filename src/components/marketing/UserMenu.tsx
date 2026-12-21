@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 import { isAdminUser } from '../../utils/isAdminUser';
 import { GUEST_CTA_TERTIARY_CLASS } from '../../constants/guestSurfaceCta';
+import { useAvatarImageFallback } from '../../hooks/useAvatarImageFallback';
 
 /**
  * UserMenu Component
@@ -15,6 +16,10 @@ export const UserMenu: React.FC = () => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  // 画像の読み込みに失敗したらイニシャル表示へフォールバックする（avatar_url が変われば再試行）
+  const { showImage: showAvatarImage, onError: handleAvatarError } = useAvatarImageFallback(
+    profile?.avatar_url,
+  );
 
   // 外部クリックでメニューを閉じる
   useEffect(() => {
@@ -42,12 +47,13 @@ export const UserMenu: React.FC = () => {
 
   // ユーザーアバターの表示（プロフィール画像またはイニシャル）
   const getAvatarDisplay = () => {
-    if (profile?.avatar_url) {
+    if (profile?.avatar_url && showAvatarImage) {
       return (
         <img
           src={profile.avatar_url}
           alt={profile.username || 'User'}
           className="h-8 w-8 rounded-full border-2 border-brand-primary/50 object-cover"
+          onError={handleAvatarError}
         />
       );
     }

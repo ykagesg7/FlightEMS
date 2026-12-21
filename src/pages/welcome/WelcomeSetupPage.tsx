@@ -23,6 +23,7 @@ import { AuthInput } from '../auth/components/AuthInput';
 import { AuthLayout } from '../auth/components/AuthLayout';
 import { AuthTextLink } from '../auth/components/AuthTextLink';
 import { useNotificationSettings } from '../profile/hooks/useNotificationSettings';
+import { useAvatarImageFallback } from '../../hooks/useAvatarImageFallback';
 import { registerPushSubscriptionIfAllowed } from '../../utils/pushNotifications';
 
 const FULL_SETUP_STEPS = 4;
@@ -111,6 +112,9 @@ const WelcomeSetupPage: React.FC = () => {
     if (user) return deriveOAuthAvatarUrl(user);
     return null;
   }, [profile?.avatar_url, user]);
+  // 画像の読み込みに失敗したらイニシャル表示へフォールバックする（URL が変われば再試行）
+  const { showImage: showAvatarPreview, onError: handleAvatarPreviewError } =
+    useAvatarImageFallback(oauthAvatarPreview);
 
   const finishSetup = useCallback(async () => {
     if (!user) return;
@@ -317,8 +321,13 @@ const WelcomeSetupPage: React.FC = () => {
 
           <div className="flex flex-col items-center gap-3 rounded-lg border border-brand-primary/20 bg-brand-secondary-dark/50 p-4">
             <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-brand-primary/40 bg-brand-secondary-dark">
-              {oauthAvatarPreview ? (
-                <img src={oauthAvatarPreview} alt="" className="h-full w-full object-cover" />
+              {oauthAvatarPreview && showAvatarPreview ? (
+                <img
+                  src={oauthAvatarPreview}
+                  alt=""
+                  className="h-full w-full object-cover"
+                  onError={handleAvatarPreviewError}
+                />
               ) : (
                 <span className="text-2xl font-semibold text-brand-primary">
                   {(username || '?').charAt(0).toUpperCase()}
