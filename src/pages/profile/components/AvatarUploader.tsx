@@ -1,4 +1,5 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useAvatarImageFallback } from '../../../hooks/useAvatarImageFallback';
 import { Button } from '../../../components/ui';
 import { Card } from '../../../components/ui/Card';
 import { Typography } from '../../../components/ui/Typography';
@@ -23,37 +24,17 @@ export const AvatarUploader: React.FC<AvatarUploaderProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(currentAvatarUrl || null);
+  // アップロード直後のローカルプレビュー（blob: URL）。保存済み avatar_url は含めない
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
-  // 画像アクセステスト関数（画像読み込みで確認、タイムアウトを短縮）
-  const testImageAccess = async (imageUrl: string): Promise<{ canAccess: boolean; error?: string }> => {
-    return new Promise((resolve) => {
-      let resolved = false;
-      const img = new Image();
-      const timeoutId = setTimeout(() => {
-        if (!resolved) {
-          resolved = true;
-          resolve({ canAccess: false, error: 'タイムアウト' });
-        }
-      }, 1000); // タイムアウトを1秒に短縮
+  // 保存済み avatar_url が外から変わったら（削除・再取得など）、古いローカルプレビューを捨てる
+  useEffect(() => {
+    setPreviewUrl(null);
+  }, [currentAvatarUrl]);
 
-      img.onload = () => {
-        if (!resolved) {
-          resolved = true;
-          clearTimeout(timeoutId);
-          resolve({ canAccess: true });
-        }
-      };
-      img.onerror = () => {
-        if (!resolved) {
-          resolved = true;
-          clearTimeout(timeoutId);
-          resolve({ canAccess: false, error: '画像の読み込みに失敗しました' });
-        }
-      };
-      img.src = imageUrl;
-    });
-  };
+  // 読み込みに失敗した保存済み avatar_url は表示せず、イニシャルへフォールバックする
+  const { showImage: showStoredAvatar, onError: handleStoredAvatarError } =
+    useAvatarImageFallback(currentAvatarUrl);
 
   // アバター画像アップロード処理
   const handleAvatarUpload = useCallback(
@@ -112,28 +93,9 @@ export const AvatarUploader: React.FC<AvatarUploaderProps> = ({
 
         setUploadProgress(80);
 
-        // 画像アクセステストを実行（非ブロッキング、バックグラウンドで実行）
+        // avatars は公開バケット前提のため、保存する URL は常に public URL とする
+        // （署名付き URL は期限切れで表示できなくなるため保存しない）
         const finalImageUrl = publicUrl;
-        // パブリックURLを直接使用し、アクセステストは非同期で実行（ブロッキングしない）
-        testImageAccess(publicUrl).then((accessTestResult) => {
-          // アクセステストが失敗した場合のみ署名付きURLを生成（非同期）
-          if (!accessTestResult.canAccess) {
-            supabase.storage
-              .from('avatars')
-              .createSignedUrl(uploadData.path, 60 * 60 * 24 * 365)
-              .then(({ data: signedUrlData, error: signedError }) => {
-                if (!signedError && signedUrlData?.signedUrl) {
-                  // 署名付きURLでプロフィールを更新（非同期）
-                  updateProfile({ avatar_url: signedUrlData.signedUrl });
-                }
-              })
-              .catch(() => {
-                // エラーは無視（パブリックURLを使用）
-              });
-          }
-        }).catch(() => {
-          // エラーは無視（パブリックURLを使用）
-        });
 
         setUploadProgress(90);
 
@@ -190,7 +152,7 @@ export const AvatarUploader: React.FC<AvatarUploaderProps> = ({
         console.error('Avatar upload error:', err);
         const appError = toAppError(err);
         onError?.(appError.message || 'アバター画像のアップロードに失敗しました');
-        setPreviewUrl(currentAvatarUrl || null);
+        setPreviewUrl(null);
         setUploadProgress(0);
       } finally {
         setIsUploading(false);
@@ -199,7 +161,7 @@ export const AvatarUploader: React.FC<AvatarUploaderProps> = ({
         }
       }
     },
-    [user, updateProfile, currentAvatarUrl, onUploadComplete, onError]
+    [user, updateProfile, onUploadComplete, onError]
   );
 
   // アバター削除処理
@@ -310,7 +272,10 @@ export const AvatarUploader: React.FC<AvatarUploaderProps> = ({
     return 'U';
   };
 
-  const displayUrl = previewUrl || currentAvatarUrl;
+  const storedAvatarUrl = showStoredAvatar ? currentAvatarUrl : null;
+  const displayUrl = previewUrl || storedAvatarUrl;
+  // 壊れて表示できない avatar_url でも削除はできるようにする
+  const hasAvatar = Boolean(displayUrl || currentAvatarUrl);
 
   return (
     <Card variant="brand" padding="lg" className="text-center">
@@ -331,7 +296,12 @@ export const AvatarUploader: React.FC<AvatarUploaderProps> = ({
               alt="プロフィール画像"
               className="w-full h-full rounded-full object-cover border-4 border-brand-primary shadow-lg transition-transform duration-300 group-hover:scale-105"
               onError={() => {
-                setPreviewUrl(null);
+                if (previewUrl) {
+                  // ローカルプレビューが読めない場合は保存済み avatar_url の表示へ戻す
+                  setPreviewUrl(null);
+                } else {
+                  handleStoredAvatarError();
+                }
               }}
             />
           ) : (
@@ -406,7 +376,7 @@ export const AvatarUploader: React.FC<AvatarUploaderProps> = ({
         >
           {isUploading ? 'アップロード中...' : '画像を選択'}
         </Button>
-        {displayUrl && (
+        {hasAvatar && (
           <Button
             variant="ghost"
             size="sm"
