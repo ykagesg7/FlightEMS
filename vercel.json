@@ -554,6 +554,11 @@
       "permanent": true
     },
     {
+      "source": "/articles/NAV-1-1_Pilotage_DeadReckoning",
+      "destination": "/articles/nav-1-1-pilotage-dead-reckoning",
+      "permanent": true
+    },
+    {
       "source": "/articles/PPL-1-1-1_TemperatureBasics",
       "destination": "/articles/ppl-1-1-1-temperature-basics",
       "permanent": true
