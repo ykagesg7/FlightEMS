@@ -125,6 +125,19 @@ export const COURSES: CourseDef[] = [
     ],
   },
   {
+    id: 'nav',
+    title: 'NAV（航法）',
+    audience: 'Navigation',
+    description: 'Navigation シリーズ。',
+    modules: [
+      {
+        id: 'nav-navigation',
+        title: '航法',
+        source: { kind: 'series', series: 'Navigation' },
+      },
+    ],
+  },
+  {
     id: 'mentality',
     title: 'メンタリティ',
     audience: 'Pilot mindset',
