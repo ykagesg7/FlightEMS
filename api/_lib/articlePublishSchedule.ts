@@ -314,6 +314,8 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       {
         id: '1.1.1_UnconsciousSuccess',
         publishDate: '2026-09-27',
+        announceDate: '2026-09-27',
+        syncPublish: false,
         title: '【７つの習慣】その１、道真公と学ぶ「主体性」',
         slug: '/articles/unconscious-success',
         hook: '関心の輪と影響の輪を、太宰府の左遷で噛み砕く。',
@@ -736,6 +738,58 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         title: '【航空工学】磁気コンパス ～伏角の癖と4つの誤差のメカニズム～',
         slug: '/articles/ppl-1-2-3-magnetic-compass',
         hook: '電気もジャイロも途絶えた空で、最後に頼れるのは磁気コンパス。伏角が生む自差・ANDS・UNOS・振動誤差の4つの仕組みを見抜け。',
+      },
+    ],
+  },
+  '2026-W53': {
+    isoWeek: '2026-W53',
+    seriesTitle: '学科再掲＋航法実技',
+    intro:
+      '今週は水曜にレシプロエンジン（4サイクル）の再掲。金は航法実技第1話（地文航法・推測航法）の案内。',
+    articles: [
+      {
+        id: 'PPL-1-2-4_ReciprocatingEngine',
+        publishDate: '2026-01-26',
+        announceDate: '2026-12-30',
+        syncPublish: false,
+        title: '【航空工学】エンジンの心臓「4サイクル」 ～博多一口餃子と爆発の連鎖～',
+        slug: '/articles/ppl-1-2-4-reciprocating-engine',
+        hook: '吸って、潰して、燃やして、吐く。4サイクルが空を飛ぶパワーの芯ばい。',
+      },
+      {
+        id: 'NAV-1-1_Pilotage_DeadReckoning',
+        publishDate: '2027-01-01',
+        announceDate: '2027-01-01',
+        syncPublish: false,
+        title: '【操縦】航法第1話：景色と地図を重ねろ ～Pilotage / Dead Reckoning～',
+        slug: '/articles/nav-1-1-pilotage-dead-reckoning',
+        hook: '膝の航空図と窓の外を重ねろ。地文航法と推測航法、1分以内の時刻管理まで航法入門の芯ばい。',
+      },
+    ],
+  },
+  '2027-W01': {
+    isoWeek: '2027-W01',
+    seriesTitle: '心構え＋学科再掲',
+    intro:
+      '今週は日曜に７つの習慣「主体性」の再掲。水はキャブレター・ミクスチャーの再掲。金曜の航法第2話は記事未執筆のため次回まで見送り。',
+    articles: [
+      {
+        id: '1.1.1_UnconsciousSuccess',
+        publishDate: '2026-09-27',
+        announceDate: '2027-01-03',
+        syncPublish: false,
+        title: '【７つの習慣】その１、道真公と学ぶ「主体性」',
+        slug: '/articles/unconscious-success',
+        hook: '関心の輪と影響の輪を、太宰府の左遷で噛み砕く。',
+      },
+      {
+        id: 'PPL-1-2-5_CarburetorMixture',
+        publishDate: '2026-01-28',
+        announceDate: '2027-01-06',
+        syncPublish: false,
+        title: '【航空工学】エンジンのシェフ「キャブレター」 ～ハイボールの黄金比とアイシング～',
+        slug: '/articles/ppl-1-2-5-carburetor-mixture',
+        hook: '空気と燃料の黄金比を外すとエンジンは止まる。リーン操作とキャブ・アイシングの恐怖を見抜け。',
       },
     ],
   },
