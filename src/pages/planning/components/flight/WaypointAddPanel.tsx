@@ -189,7 +189,7 @@ const WaypointAddPanel: React.FC<WaypointAddPanelProps> = ({
   return (
     <div className="mb-4 sm:mb-6 p-3 sm:p-4 rounded-lg border border-whiskyPapa-yellow/20">
       <h3 className="text-sm sm:text-md font-medium text-white mb-2 sm:mb-3">ウェイポイントを追加</h3>
-      <p className="text-gray-500 mb-3">
+      <p className="text-[var(--text-muted)] mb-3">
         モードを選び、入力後に「ルートに追加」を押してください。計画タブの座標モードではキーボードで座標を入力できます。
       </p>
 
@@ -349,7 +349,7 @@ const WaypointAddPanel: React.FC<WaypointAddPanelProps> = ({
           ) : null}
           {userSavedError ? <p className="text-xs text-amber-300">{userSavedError}</p> : null}
           {userSavedWaypoints.length === 0 ? (
-            <p className="text-sm text-gray-500">保存済みポイントはありません。座標タブで追加し「マイポイントとして保存」をオンにしてください。</p>
+            <p className="text-sm text-[var(--text-muted)]">保存済みポイントはありません。座標タブで追加し「マイポイントとして保存」をオンにしてください。</p>
           ) : (
             <ul className="max-h-48 space-y-2 overflow-y-auto">
               {userSavedWaypoints.map((row) => (

@@ -130,7 +130,7 @@ export const MissionCard: React.FC<MissionCardProps> = ({
               `達成: ${new Date(completedAt).toLocaleDateString('ja-JP', { timeZone: JST_TIME_ZONE })}`}
           </div>
         ) : isLocked ? (
-          <div className="text-sm text-gray-500">ロック中</div>
+          <div className="text-sm text-[var(--text-muted)]">ロック中</div>
         ) : (
           <Link
             to={getActionLink()}

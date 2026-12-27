@@ -14,6 +14,12 @@ import CalloutBox from './CalloutBox';
 import CodeBlock from './CodeBlock';
 import Highlight from './Highlight';
 import ImageWithOptimization from './ImageWithOptimization';
+import {
+  blockquoteClassName,
+  classifyBlockquote,
+  getBlockquoteLeadingText,
+} from './blockquoteVariant';
+import { countMdxTableColumns } from './mdxTableUtils';
 import { MdxHeadingIdProvider, useMdxHeadingId } from './MdxHeadingIdContext';
 
 const DiagramComponent = React.lazy(() => import('./DiagramComponent'));
@@ -70,6 +76,31 @@ function MdxThemeHeading({
   return <Tag className={className} {...props} id={id} />;
 }
 
+const MdxWideTableContext = React.createContext(false);
+
+function MdxTableTh({
+  borderColor,
+  ...props
+}: TableCellProps & { borderColor: string }) {
+  const wide = React.useContext(MdxWideTableContext);
+  return (
+    <th
+      className={`border ${borderColor} bg-brand-surface p-3 text-left text-[var(--text-primary)] ${wide ? 'whitespace-nowrap' : 'break-words'}`}
+      {...props}
+    />
+  );
+}
+
+function MdxTableTd({ borderColor, textColor, ...props }: TableCellProps & { borderColor: string; textColor: string }) {
+  const wide = React.useContext(MdxWideTableContext);
+  return (
+    <td
+      className={`border ${borderColor} p-3 ${wide ? 'whitespace-nowrap min-w-[4.5rem] tabular-nums' : 'break-words'} ${textColor}`}
+      {...props}
+    />
+  );
+}
+
 const MDXContentWithTheme: React.FC<{ children: React.ReactNode; contentKey?: string }> = ({
   children,
   contentKey,
@@ -115,19 +146,25 @@ const MDXContentWithTheme: React.FC<{ children: React.ReactNode; contentKey?: st
     li: (props: ListItemProps) => (
       <li className={`mb-1 break-words text-base leading-7 sm:leading-8 ${textColor}`} {...props} />
     ),
-    blockquote: (props: BlockquoteProps) => (
-      <blockquote
-        className="important-box my-6 rounded-r-lg border-l-4 border-hud-warning bg-hud-warning/10 p-4 text-[var(--text-primary)] shadow-sm break-words"
-        {...props}
-      />
-    ),
-    table: (props: TableProps) => <table className="my-6 w-full border-collapse shadow-sm" {...props} />,
-    th: (props: TableCellProps) => (
-      <th className={`break-words border ${borderColor} bg-brand-surface p-3 text-left text-[var(--text-primary)]`} {...props} />
-    ),
-    td: (props: TableCellProps) => (
-      <td className={`break-words border ${borderColor} p-3 ${textColor}`} {...props} />
-    ),
+    blockquote: (props: BlockquoteProps) => {
+      const leading = getBlockquoteLeadingText(props.children);
+      const variant = classifyBlockquote(leading);
+      return <blockquote className={blockquoteClassName(variant)} {...props} />;
+    },
+    table: (props: TableProps) => {
+      const columnCount = countMdxTableColumns(props.children);
+      const wide = columnCount >= 5;
+      return (
+        <MdxWideTableContext.Provider value={wide}>
+          <table
+            className={`my-6 w-full border-collapse shadow-sm ${wide ? 'min-w-max' : ''}`}
+            {...props}
+          />
+        </MdxWideTableContext.Provider>
+      );
+    },
+    th: (props: TableCellProps) => <MdxTableTh borderColor={borderColor} {...props} />,
+    td: (props: TableCellProps) => <MdxTableTd borderColor={borderColor} textColor={textColor} {...props} />,
     tr: (props: TableRowProps) => <tr className="even:bg-brand-surface/50" {...props} />,
     a: (props: AnchorProps) => <a className={`${linkColor} break-all underline`} {...props} />,
     strong: (props: React.HTMLAttributes<HTMLElement>) => (

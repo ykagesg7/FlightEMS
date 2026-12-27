@@ -137,7 +137,7 @@ export const FlightViewer3DControls: React.FC<FlightViewer3DControlsProps> = ({
           プレビュー高度（ft）
           <span className="ml-1 tabular-nums text-gray-400">{viewControls.previewAltitudeFt}</span>
         </span>
-        <span className="text-gray-500">3D 表示のみ（フライトプランの高度は変更しません）</span>
+        <span className="text-[var(--text-muted)]">3D 表示のみ（フライトプランの高度は変更しません）</span>
         <input
           type="range"
           min={previewAltitudeMinFt}
@@ -230,7 +230,7 @@ export const FlightViewer3DControls: React.FC<FlightViewer3DControlsProps> = ({
             {ft.toLocaleString('en-US')}
           </button>
         ))}
-        <span className="text-gray-500">ft</span>
+        <span className="text-[var(--text-muted)]">ft</span>
       </div>
       <p className="text-gray-400 leading-snug" data-testid="flight-viewer-clearance-threshold-note">
         経路線と断面図の赤は「計画高度が地形より低い区間」です。しきい値は断面図の点線（地形＋しきい値の目安）に使います。
@@ -240,7 +240,7 @@ export const FlightViewer3DControls: React.FC<FlightViewer3DControlsProps> = ({
           出発・到着空港を設定するか、経由地を2点以上入れると、余裕判定を開始できます。
         </p>
       ) : null}
-      <p className="max-w-[min(100%,24rem)] text-gray-500 leading-snug">
+      <p className="max-w-[min(100%,24rem)] text-[var(--text-muted)] leading-snug">
         経路の中心線上のみで判定しています。教育用です。実際の最低安全高度（航空法・MEA など）の判断には使わないでください。
       </p>
     </fieldset>

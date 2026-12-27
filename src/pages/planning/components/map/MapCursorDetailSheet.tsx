@@ -91,13 +91,13 @@ export const MapCursorDetailSheet: React.FC<Props> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="ID または名称で検索…"
-            className="w-full rounded border border-whiskyPapa-yellow/30 bg-whiskyPapa-black px-2 py-1.5 text-white placeholder:text-gray-500 focus:border-whiskyPapa-yellow/60 focus:outline-none"
+            className="w-full rounded border border-whiskyPapa-yellow/30 bg-whiskyPapa-black px-2 py-1.5 text-white placeholder:text-[var(--text-muted)] focus:border-whiskyPapa-yellow/60 focus:outline-none"
             autoComplete="off"
           />
 
           <ul className="max-h-28 overflow-y-auto rounded border border-whiskyPapa-yellow/20 divide-y divide-whiskyPapa-yellow/10">
             {suggestions.length === 0 ? (
-              <li className="px-2 py-1.5 text-gray-500">該当なし</li>
+              <li className="px-2 py-1.5 text-[var(--text-muted)]">該当なし</li>
             ) : (
               suggestions.map((n) => {
                 const selected = n.id === selectedNavaidId;
@@ -134,7 +134,7 @@ export const MapCursorDetailSheet: React.FC<Props> = ({
               </div>
             </div>
           ) : (
-            <p className="text-gray-500">NAVAID を選択してください</p>
+            <p className="text-[var(--text-muted)]">NAVAID を選択してください</p>
           )}
         </div>
       </div>

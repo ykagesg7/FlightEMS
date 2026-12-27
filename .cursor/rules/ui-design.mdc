@@ -8,4 +8,20 @@ alwaysApply: false
 
 # UI and design
 
-Before changing UI styling or adding new visual patterns, read the repo root **`DESIGN.md`** and align with existing **Tailwind** tokens (`brand.*`, `hud.*`, `semantic.*` via CSS variables where applicable). Avoid introducing one-off hex colors when a token exists.
+Before changing UI styling or adding new visual patterns, read the repo root **`DESIGN.md`** and align with **Tailwind** tokens (`brand.*`, `hud.*`, `semantic.*`, CSS variables in `src/index.css`).
+
+## Hard rules
+
+- **Contrast**: body, muted, links, and state colors on their backgrounds must meet **WCAG 2.1 AA 4.5:1+**. On dark surfaces use `text-[var(--text-primary)]` / `text-[var(--text-muted)]`, not `text-gray-500`.
+- **No `dark:` classes**: the app is dark-only without `.dark` toggling; specify dark-theme colors directly.
+- **Spacing**: prefer the **4px scale** (4 / 8 / 12 / 16 / 24 / 32 / 48px) — Tailwind steps map to 4px base.
+- **Article column**: inner MDX width **`max-w-[42.5rem]`** (`article_max_width` in DESIGN front matter).
+- **No new legacy tokens**: do not introduce new `whiskyPapa-*`, `military-*`, or raw hex where a token exists; replace when editing old code.
+- **Guest surfaces** (`/`, `/about`, logged-out articles): calm navy + `brand-primary` — **no HUD neon** (`#39FF14`, glow grids, etc.).
+- **Subtractive diagrams (dark)**: bg `#0B1220`, text `#E6EEF8`, muted `#94A6BD`, thin borders, single accent `brand-primary`; avoid extra frames, shadows, gradients; keep tables native HTML/Markdown; Mermaid dark theme by default.
+
+## Implementation
+
+- Reuse `src/components/ui/*` before new primitives.
+- MDX articles: shared components under `src/components/mdx/`; blockquote semantics live in `MDXContent`, not in article MDX files.
+- Read `DESIGN.md` sections on CTA order, OG/SNS, Profile Hub, and Japanese content when touching those areas.

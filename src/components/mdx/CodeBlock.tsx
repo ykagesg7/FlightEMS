@@ -58,7 +58,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
                 <tbody>
                   {codeLines.map((line, i) => (
                     <tr key={i} className="leading-normal">
-                      <td className="text-right pr-4 text-gray-500 select-none w-10 text-xs">
+                      <td className="text-right pr-4 text-[var(--text-muted)] select-none w-10 text-xs">
                         {i + 1}
                       </td>
                       <td className="font-mono whitespace-pre-wrap break-words">

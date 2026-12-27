@@ -92,7 +92,7 @@ const ArticleSearch: React.FC<ArticleSearchProps> = ({
                       <span>📂</span>
                       <span>{category}</span>
                       {count > 0 && (
-                        <span className={`text-xs ${isActive ? 'text-black/80' : 'text-gray-500'}`}>
+                        <span className={`text-xs ${isActive ? 'text-black/80' : 'text-[var(--text-muted)]'}`}>
                           ({count})
                         </span>
                       )}

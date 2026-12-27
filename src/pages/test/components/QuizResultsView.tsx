@@ -231,7 +231,7 @@ export const QuizResultsView: React.FC<QuizResultsViewProps> = ({
 
       {weakSubSubjects.length > 0 && (
         <div className="mb-6 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30">
-          <h3 className="text-sm font-semibold text-amber-600 dark:text-amber-400 mb-2">弱点サブ科目（不正解）</h3>
+          <h3 className="text-sm font-semibold text-amber-400 mb-2">弱点サブ科目（不正解）</h3>
           <ul className="flex flex-wrap gap-2">
             {weakSubSubjects.map(([subj, n]) => (
               <li key={subj} className="text-sm text-[var(--text-primary)]">
@@ -421,7 +421,7 @@ export const QuizResultsView: React.FC<QuizResultsViewProps> = ({
               {flaggedCount > 0 && onRetryFlagged && (
                 <button
                   type="button"
-                  className="px-4 py-2 rounded-lg border border-amber-500/60 text-amber-600 dark:text-amber-400 text-sm hover:bg-amber-500/10"
+                  className="px-4 py-2 rounded-lg border border-amber-500/60 text-amber-400 text-sm hover:bg-amber-500/10"
                   onClick={onRetryFlagged}
                 >
                   フラグだけ復習 ({flaggedCount}問)
@@ -430,7 +430,7 @@ export const QuizResultsView: React.FC<QuizResultsViewProps> = ({
               {flaggedAndIncorrectCount > 0 && onRetryFlaggedAndIncorrect && (
                 <button
                   type="button"
-                  className="px-4 py-2 rounded-lg border border-amber-600/60 text-amber-600 dark:text-amber-400 text-sm hover:bg-amber-500/10"
+                  className="px-4 py-2 rounded-lg border border-amber-600/60 text-amber-400 text-sm hover:bg-amber-500/10"
                   onClick={onRetryFlaggedAndIncorrect}
                 >
                   フラグ＋不正解を復習 ({flaggedAndIncorrectCount}問)

@@ -160,7 +160,7 @@ export const CameraControlHint: React.FC = () => {
           </div>
         ))}
       </div>
-      <p className="mt-1 text-center leading-tight text-gray-500">{sub}</p>
+      <p className="mt-1 text-center leading-tight text-[var(--text-muted)]">{sub}</p>
     </div>
   );
 };

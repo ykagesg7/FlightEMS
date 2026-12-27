@@ -36,7 +36,7 @@ export const RankBenefitsPage: React.FC = () => {
               <h2 className="mb-3 text-2xl font-bold">{stage.name}</h2>
               <p className="mb-4 text-sm text-gray-400">{stage.outcome}</p>
               <div className="border-t border-gray-700 pt-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">到達の証拠</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">到達の証拠</p>
                 <p className="mt-2 text-sm text-gray-300">{stage.evidence}</p>
               </div>
             </div>

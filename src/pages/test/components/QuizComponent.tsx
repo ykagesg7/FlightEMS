@@ -357,7 +357,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ quizTitle, questio
                 : examTimerCritical
                   ? 'border-hud-red/70 text-hud-red bg-hud-red/15 animate-pulse'
                   : examTimerLow
-                    ? 'border-amber-500/70 text-amber-600 dark:text-amber-400 bg-amber-500/10'
+                    ? 'border-amber-500/70 text-amber-400 bg-amber-500/10'
                     : 'border-brand-primary/30 text-brand-primary'}
             `}
           >
