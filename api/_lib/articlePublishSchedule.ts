@@ -743,10 +743,19 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
   },
   '2026-W53': {
     isoWeek: '2026-W53',
-    seriesTitle: '学科再掲＋航法実技',
+    seriesTitle: '心構え＋学科再掲＋航法実技',
     intro:
-      '今週は水曜にレシプロエンジン（4サイクル）の再掲。金は航法実技第1話（地文航法・推測航法）の案内。',
+      '今週は日曜にデブリーフィング・メンタリティの心構え。水はレシプロエンジン（4サイクル）の再掲。金は航法実技第1話（地文航法・推測航法）の案内。',
     articles: [
+      {
+        id: '1.3.3_DebriefingMentality',
+        publishDate: '2026-12-27',
+        announceDate: '2026-12-27',
+        syncPublish: false,
+        title: '【メンタリティー】戦闘機乗りの心構え３～Debriefing Mentality～',
+        slug: '/articles/debriefing-mentality',
+        hook: 'デブリーフィングは裁きの場じゃない。失敗を次の成長の材料に変え、主演兼・監督の立ち位置で学習を速くする。',
+      },
       {
         id: 'PPL-1-2-4_ReciprocatingEngine',
         publishDate: '2026-01-26',
