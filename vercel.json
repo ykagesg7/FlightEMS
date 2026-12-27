@@ -59,6 +59,11 @@
       "permanent": true
     },
     {
+      "source": "/articles/1.3.3_DebriefingMentality",
+      "destination": "/articles/debriefing-mentality",
+      "permanent": true
+    },
+    {
       "source": "/articles/1.3.7_OodaKeepTheLoopMoving",
       "destination": "/articles/ooda-keep-the-loop-moving",
       "permanent": true
