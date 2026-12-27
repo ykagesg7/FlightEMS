@@ -549,6 +549,11 @@
       "permanent": true
     },
     {
+      "source": "/articles/IF-2-1_ApproachOverview_Chart",
+      "destination": "/articles/if-2-1-approach-overview-chart",
+      "permanent": true
+    },
+    {
       "source": "/articles/L1-Q3-1_PathToPilot",
       "destination": "/articles/l1-q3-1-path-to-pilot",
       "permanent": true
