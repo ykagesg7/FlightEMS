@@ -7,7 +7,7 @@ interface PlanningGuidedFlowProps {
 const STEPS: { step: PlanningGuideStep; label: string }[] = [
   { step: 1, label: '出発・到着空港を選ぶ' },
   { step: 2, label: 'ルート確認' },
-  { step: 3, label: 'NavLog' },
+  { step: 3, label: '航法ログ（NavLog）' },
 ];
 
 export function PlanningGuidedFlow({ activeStep }: PlanningGuidedFlowProps) {

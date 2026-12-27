@@ -44,7 +44,7 @@ function LongTextDetails({ preview, full }: { preview: string; full: string }) {
       <summary className="cursor-pointer select-none text-xs leading-relaxed text-gray-300 hover:text-whiskyPapa-yellow">
         {preview}
       </summary>
-      <pre className="mt-1.5 max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed text-gray-300">
+      <pre className="mt-1.5 max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-gray-300">
         {full}
       </pre>
     </details>
@@ -88,7 +88,7 @@ function PreflightMetarSection({ flightPlan }: { flightPlan: FlightPlan }) {
             <div className="mt-1.5 space-y-2">
               {snap.metarFull ? (
                 <div>
-                  <p className="text-[11px] font-semibold text-gray-400">METAR</p>
+                  <p className="text-xs font-semibold text-gray-400">METAR</p>
                   <LongTextDetails preview={snap.metarPreview ?? snap.metarFull} full={snap.metarFull} />
                 </div>
               ) : !snap.loading ? (
@@ -96,7 +96,7 @@ function PreflightMetarSection({ flightPlan }: { flightPlan: FlightPlan }) {
               ) : null}
               {snap.tafFull ? (
                 <div>
-                  <p className="text-[11px] font-semibold text-gray-400">TAF</p>
+                  <p className="text-xs font-semibold text-gray-400">TAF</p>
                   <LongTextDetails preview={snap.tafPreview ?? snap.tafFull} full={snap.tafFull} />
                 </div>
               ) : !snap.loading ? (
@@ -106,7 +106,7 @@ function PreflightMetarSection({ flightPlan }: { flightPlan: FlightPlan }) {
           )}
         </div>
       ))}
-      <p className="text-[10px] leading-snug text-[var(--text-muted)]">
+      <p className="text-xs leading-snug text-[var(--text-muted)]">
         参考表示です。航行判断は公式の航空気象（METAR/TAF）で必ず確認してください。
       </p>
     </div>
@@ -171,7 +171,7 @@ function PreflightNotamSection({ flightPlan }: { flightPlan: FlightPlan }) {
                         : undefined,
                   })
                 }
-                className="shrink-0 rounded border border-whiskyPapa-yellow/40 px-2 py-1 text-[11px] text-whiskyPapa-yellow hover:bg-whiskyPapa-yellow/10"
+                className="shrink-0 rounded border border-whiskyPapa-yellow/40 px-2 py-1 text-xs text-whiskyPapa-yellow hover:bg-whiskyPapa-yellow/10"
               >
                 地図で確認
               </button>
@@ -192,7 +192,7 @@ function PreflightNotamSection({ flightPlan }: { flightPlan: FlightPlan }) {
         </div>
         );
       })}
-      <p className="text-[10px] leading-snug text-[var(--text-muted)]">
+      <p className="text-xs leading-snug text-[var(--text-muted)]">
         参考表示です。航行判断は SWIM ポータル等の公式ノータムで必ず確認してください。
       </p>
     </div>
@@ -209,7 +209,9 @@ export const PreflightBriefingPanel: React.FC<PreflightBriefingPanelProps> = ({
 
   return (
     <section className={embedded ? 'min-w-0' : 'rounded-lg border border-whiskyPapa-yellow/20 bg-gray-900/70 p-4 min-w-0'}>
-      {embedded ? null : <h3 className="text-lg font-semibold text-whiskyPapa-yellow">Preflight Briefing</h3>}
+      {embedded ? null : (
+        <h3 className="text-lg font-semibold text-whiskyPapa-yellow">出発前ブリーフィング（Preflight Briefing）</h3>
+      )}
       <p className={embedded ? 'text-xs text-gray-400' : 'mt-1 text-xs text-gray-400'}>燃料・気象/NOTAM。NavLog は上のカードを参照。</p>
 
       <div

@@ -15,6 +15,8 @@ interface FlightSummaryProps {
   onSegmentOverrideChange?: (from: string, to: string, patch: Partial<SegmentOverride>) => void;
   onOpenAirspace3d?: () => void;
   onPreloadAirspace3d?: () => void;
+  /** 3D カードを開き地形余裕判定へスクロール */
+  onOpenTerrainClearanceIn3d?: () => void;
 }
 
 function overrideEndpoints(segment: RouteSegment): [string, string] {
@@ -90,6 +92,7 @@ export const FlightSummary: React.FC<FlightSummaryProps> = ({
   onSegmentOverrideChange,
   onOpenAirspace3d,
   onPreloadAirspace3d,
+  onOpenTerrainClearanceIn3d,
 }) => {
   const isSplitLayout = layout === 'split';
   const [view, setView] = React.useState<'log' | 'profile'>('log');
@@ -149,7 +152,7 @@ export const FlightSummary: React.FC<FlightSummaryProps> = ({
               : 'border-whiskyPapa-yellow/20 text-gray-300'
           }`}
         >
-          NavLog
+          航法ログ（NavLog）
         </button>
         <button
           type="button"
@@ -160,7 +163,7 @@ export const FlightSummary: React.FC<FlightSummaryProps> = ({
               : 'border-whiskyPapa-yellow/20 text-gray-300'
           }`}
         >
-          断面
+          高度プロファイル（Route Profile）
         </button>
         {onOpenAirspace3d ? (
           <button
@@ -178,7 +181,11 @@ export const FlightSummary: React.FC<FlightSummaryProps> = ({
 
       {view === 'profile' ? (
         <div className="mt-3">
-          <RouteProfilePanel flightPlan={flightPlan} embedded />
+          <RouteProfilePanel
+            flightPlan={flightPlan}
+            embedded
+            onOpenTerrainClearanceIn3d={onOpenTerrainClearanceIn3d}
+          />
         </div>
       ) : segments.length > 0 ? (
         <div className="mt-3 overflow-x-auto">
