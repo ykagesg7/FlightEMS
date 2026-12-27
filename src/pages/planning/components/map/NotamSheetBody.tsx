@@ -101,7 +101,7 @@ function NotamCard({
             {highlighted ? '地図表示中' : '地図で強調'}
           </button>
         ) : (
-          <span className="text-[10px] text-gray-500">（地図形状なし）</span>
+          <span className="text-[10px] text-[var(--text-muted)]">（地図形状なし）</span>
         )}
       </div>
       {(card.detailNotes.length > 0 || techLines.length > 0 || card.rawXml) && (
@@ -116,7 +116,7 @@ function NotamCard({
               </p>
             ))}
             {techLines.map((line) => (
-              <p key={line} className="font-mono text-[10px] text-gray-500">
+              <p key={line} className="font-mono text-[10px] text-[var(--text-muted)]">
                 {line}
               </p>
             ))}
@@ -149,7 +149,7 @@ function NotamSection({
   onToggleHighlight: Props['onToggleHighlight'];
 }) {
   if (items.length === 0) {
-    return <p className="px-3 text-xs text-gray-500">{title}：該当なし</p>;
+    return <p className="px-3 text-xs text-[var(--text-muted)]">{title}：該当なし</p>;
   }
 
   const body = (
@@ -229,7 +229,7 @@ export const NotamSheetBody: React.FC<Props> = ({
   return (
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y">
       {disclaimer ? (
-        <p className="border-b border-whiskyPapa-yellow/10 px-3 py-2 text-[10px] leading-snug text-gray-500">
+        <p className="border-b border-whiskyPapa-yellow/10 px-3 py-2 text-[10px] leading-snug text-[var(--text-muted)]">
           {disclaimer}
         </p>
       ) : null}

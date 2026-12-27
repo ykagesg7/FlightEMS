@@ -33,7 +33,7 @@ export const NavaidRadialGridPanel: React.FC<Props> = ({
       <p className="font-semibold uppercase tracking-wide text-gray-400">
         ラジアル／DME 網（参考）
       </p>
-      <p className="text-gray-500">
+      <p className="text-[var(--text-muted)]">
         磁方位 {NAVAID_RADIAL_STEP_DEG}°・距離 {NAVAID_DME_STEP_NM} nm（最大{' '}
         {NAVAID_RADIAL_MAX_NM} nm）。国土地理院 磁気図2020.0年値に基づく教育用参考表示。実運航用ではありません。
       </p>
@@ -43,7 +43,7 @@ export const NavaidRadialGridPanel: React.FC<Props> = ({
           {selected ? `${selected.id}` : selectedId || '—'}
         </span>
         {selected?.name ? (
-          <span className="text-gray-500">（{selected.name}）</span>
+          <span className="text-[var(--text-muted)]">（{selected.name}）</span>
         ) : null}
       </div>
       <input
@@ -51,13 +51,13 @@ export const NavaidRadialGridPanel: React.FC<Props> = ({
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="ID または名称で検索…（例: AHT）"
-        className="w-full rounded border border-whiskyPapa-yellow/30 bg-whiskyPapa-black px-2 py-1.5 text-white placeholder:text-gray-500 focus:border-whiskyPapa-yellow/60 focus:outline-none"
+        className="w-full rounded border border-whiskyPapa-yellow/30 bg-whiskyPapa-black px-2 py-1.5 text-white placeholder:text-[var(--text-muted)] focus:border-whiskyPapa-yellow/60 focus:outline-none"
         aria-label="ラジアル網の基準 NAVAID 検索"
         autoComplete="off"
       />
       <ul className="max-h-36 overflow-y-auto rounded border border-whiskyPapa-yellow/20 divide-y divide-whiskyPapa-yellow/10">
         {suggestions.length === 0 ? (
-          <li className="px-2 py-1.5 text-gray-500">該当なし</li>
+          <li className="px-2 py-1.5 text-[var(--text-muted)]">該当なし</li>
         ) : (
           suggestions.map((n) => {
             const selectedRow = n.id === selectedId;

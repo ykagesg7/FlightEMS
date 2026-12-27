@@ -107,7 +107,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
               )}
             </div>
             <div
-              className="text-xs text-gray-500"
+              className="text-xs text-[var(--text-muted)]"
             >
               {formatDate(comment.created_at)}
               {isEdited && ' (編集済み)'}
@@ -120,7 +120,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
           <div className="flex gap-2">
             <button
               onClick={() => setIsEditing(true)}
-              className="p-2 rounded-lg transition-all text-gray-500 hover:bg-white/10 hover:text-[color:var(--text-primary)]"
+              className="p-2 rounded-lg transition-all text-[var(--text-muted)] hover:bg-white/10 hover:text-[color:var(--text-primary)]"
               aria-label="編集"
               title="編集"
             >
@@ -130,7 +130,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
             </button>
             <button
               onClick={() => setShowDeleteConfirm(true)}
-              className="p-2 rounded-lg transition-all text-gray-500 hover:bg-red-500/20 hover:text-red-600"
+              className="p-2 rounded-lg transition-all text-[var(--text-muted)] hover:bg-red-500/20 hover:text-red-600"
               aria-label="削除"
               title="削除"
             >

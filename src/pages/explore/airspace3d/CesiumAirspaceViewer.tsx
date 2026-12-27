@@ -369,7 +369,7 @@ export const CesiumAirspaceViewer: React.FC = () => {
         >
           {occupancyLabel}
         </span>
-        <span className="text-gray-500" data-testid="airspace3d-status">
+        <span className="text-[var(--text-muted)]" data-testid="airspace3d-status">
           {status}
         </span>
         <div className="ml-auto flex flex-wrap gap-2 text-gray-300">

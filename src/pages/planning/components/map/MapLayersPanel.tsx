@@ -88,7 +88,7 @@ export const MapLayersPanel: React.FC<Props> = ({
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="レイヤーを検索…"
-          className="w-full rounded border border-whiskyPapa-yellow/30 bg-whiskyPapa-black px-2 py-1.5 text-xs text-white placeholder:text-gray-500 focus:border-whiskyPapa-yellow/60 focus:outline-none"
+          className="w-full rounded border border-whiskyPapa-yellow/30 bg-whiskyPapa-black px-2 py-1.5 text-xs text-white placeholder:text-[var(--text-muted)] focus:border-whiskyPapa-yellow/60 focus:outline-none"
           aria-label="レイヤー検索"
         />
       </div>

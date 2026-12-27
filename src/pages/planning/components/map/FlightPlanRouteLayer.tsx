@@ -83,7 +83,7 @@ export const FlightPlanRouteLayer: React.FC<FlightPlanRouteLayerProps> = ({
           <Popup>
             <div>
               <h2 className="font-bold text-lg">{flightPlan.departure.name}</h2>
-              <p className="text-sm text-gray-500">Departure Airport</p>
+              <p className="text-sm text-[var(--text-muted)]">Departure Airport</p>
             </div>
           </Popup>
         </CircleMarker>
@@ -101,7 +101,7 @@ export const FlightPlanRouteLayer: React.FC<FlightPlanRouteLayerProps> = ({
           <Popup>
             <div>
               <h2 className="font-bold text-lg">{flightPlan.arrival.name}</h2>
-              <p className="text-sm text-gray-500">Arrival Airport</p>
+              <p className="text-sm text-[var(--text-muted)]">Arrival Airport</p>
             </div>
           </Popup>
         </CircleMarker>

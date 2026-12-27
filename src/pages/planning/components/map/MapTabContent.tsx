@@ -148,7 +148,7 @@ export const MapTabContent: React.FC<MapTabContentProps> = React.memo(({ flightP
         `<div class="font-semibold">${props.Area_ID}</div>` +
         `<div>高度: ${altitude}</div>` +
         `<div class="mt-1 text-xs text-amber-700">${note}</div>` +
-        `<div class="mt-1 text-xs text-gray-500">実運航・管制用ではありません</div>` +
+        `<div class="mt-1 text-xs text-[var(--text-muted)]">実運航・管制用ではありません</div>` +
         `</div>`,
     );
   }, []);

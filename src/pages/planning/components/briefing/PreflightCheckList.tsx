@@ -74,7 +74,7 @@ export function PreflightCheckSummaryView({ summary }: { summary: PreflightCheck
           <PreflightCheckRow key={item.key} item={item} />
         ))}
       </ul>
-      <p className="mt-2 text-[11px] leading-snug text-gray-500">
+      <p className="mt-2 text-[11px] leading-snug text-[var(--text-muted)]">
         問題に数えているのは「計画高度が地形より低い区間」だけです。天気・NOTAM・空域は、問題・注意に分ける基準がまだないため参考として表示しています。
         余裕は経路の中心線上の点で判定しています。学習・事前検討向けの参考表示で、実運航の判断には公式の情報を使ってください。
       </p>

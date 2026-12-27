@@ -307,7 +307,7 @@ const ReviewContentLink: React.FC<ReviewContentLinkProps> = ({
 
   const tipBoxClass =
     variant === 'panel'
-      ? 'mt-4 p-3 rounded-lg bg-orange-500/10 text-orange-800 dark:text-orange-200 border border-orange-500/25'
+      ? 'mt-4 p-3 rounded-lg bg-orange-500/10 text-orange-200 border border-orange-500/25'
       : 'mt-4 p-3 rounded-lg bg-orange-900/20 text-orange-200';
 
   const showGuestSignupCta = !user && !authLoading;
