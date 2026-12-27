@@ -101,6 +101,7 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
     togglePlay,
     seekProgress,
     retryInit,
+    applyCameraPreset,
     clearanceTerrainStatus,
     clearanceTerrainSummary,
     clearanceProfile,
@@ -161,18 +162,20 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
         >
           標準（GSI）
         </button>
-        <button
-          type="button"
-          data-testid="flight-viewer-mode-google"
-          onClick={() => requestImageryMode('google')}
-          className={`min-h-[36px] rounded px-2.5 text-xs ${
-            imageryMode === 'google'
-              ? 'bg-hud-accent/20 text-hud-accent'
-              : 'text-gray-300 hover:bg-brand-primary/10'
-          }`}
-        >
-          Pro（Google 3D）
-        </button>
+        {!shouldShowGooglePhotorealistic3dProUpsell(isProUser) ? (
+          <button
+            type="button"
+            data-testid="flight-viewer-mode-google"
+            onClick={() => requestImageryMode('google')}
+            className={`min-h-[36px] rounded px-2.5 text-xs ${
+              imageryMode === 'google'
+                ? 'bg-hud-accent/20 text-hud-accent'
+                : 'text-gray-300 hover:bg-brand-primary/10'
+            }`}
+          >
+            Pro（Google 3D）
+          </button>
+        ) : null}
       </div>
 
       {usingDemo ? (
@@ -241,6 +244,7 @@ export const FlightViewer3D: React.FC<FlightViewer3DProps> = ({
         onClearanceThresholdChange={(ft) =>
           setViewerUi({ ...viewerUi, clearanceThresholdFt: ft })
         }
+        onCameraPreset={applyCameraPreset}
       />
 
       <Transition appear show={proUpsellOpen} as={Fragment}>

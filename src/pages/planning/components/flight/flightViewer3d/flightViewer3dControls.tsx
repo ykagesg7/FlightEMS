@@ -10,6 +10,10 @@ import {
 import type { RouteClearanceTerrainStatus } from './useCesiumFlight';
 import type { RouteTerrainProfilePoint } from './routeTerrainProfile';
 import { RouteTerrainProfileChart } from './RouteTerrainProfileChart';
+import {
+  FLIGHT_CAMERA_PRESETS,
+  type FlightCameraPresetId,
+} from './flightViewer3dCameraPresets';
 import type { FlightCameraMode, FlightPlaybackSpeed, FlightViewControls } from './types';
 import { PREVIEW_ALTITUDE_STEP_FT } from './types';
 
@@ -30,6 +34,7 @@ export type FlightViewer3DControlsProps = {
   onViewControlsChange: (next: FlightViewControls) => void;
   onPlaybackSpeedChange: (speed: FlightPlaybackSpeed) => void;
   onClearanceThresholdChange: (ft: ClearanceThresholdFt) => void;
+  onCameraPreset: (preset: FlightCameraPresetId) => void;
 };
 
 const PLAYBACK_SPEEDS: FlightPlaybackSpeed[] = [1, 2, 3];
@@ -51,6 +56,7 @@ export const FlightViewer3DControls: React.FC<FlightViewer3DControlsProps> = ({
   onViewControlsChange,
   onPlaybackSpeedChange,
   onClearanceThresholdChange,
+  onCameraPreset,
 }) => (
   <div className="flex shrink-0 flex-col gap-2 border-t border-brand-primary/25 bg-brand-surface px-3 py-2">
     <div className="flex flex-wrap items-center gap-2">
@@ -113,6 +119,22 @@ export const FlightViewer3DControls: React.FC<FlightViewer3DControlsProps> = ({
             aria-pressed={playbackSpeed === speed}
           >
             {speed}x
+          </button>
+        ))}
+      </fieldset>
+      <fieldset className="flex min-h-[44px] flex-wrap items-center gap-1.5 border-0 p-0">
+        <legend className="sr-only">カメラプリセット</legend>
+        <span className="shrink-0 text-xs text-gray-400">視点</span>
+        {FLIGHT_CAMERA_PRESETS.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            data-testid={`flight-viewer-camera-preset-${id}`}
+            disabled={!ready}
+            onClick={() => onCameraPreset(id)}
+            className="min-h-[36px] rounded border border-brand-primary/30 px-2 text-xs text-gray-300 hover:bg-brand-primary/10 disabled:opacity-40"
+          >
+            {label}
           </button>
         ))}
       </fieldset>
@@ -205,7 +227,10 @@ export const FlightViewer3DControls: React.FC<FlightViewer3DControlsProps> = ({
         />
       </label>
     </div>
-    <fieldset className="flex min-w-0 flex-col gap-1.5 border-0 p-0 text-xs text-gray-300">
+    <fieldset
+      id="flight-viewer-terrain-clearance-anchor"
+      className="flex min-w-0 flex-col gap-1.5 border-0 p-0 text-xs text-gray-300"
+    >
       <legend className="text-gray-300">地形余裕（計画高度 − 地形）</legend>
       <div
         className="flex flex-wrap items-center gap-1.5"

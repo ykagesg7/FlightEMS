@@ -1,5 +1,5 @@
 import { Dialog, Transition } from '@headlessui/react';
-import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import React, { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { PlanningMode } from '../../../../lib/planningAnalytics';
 import {
@@ -46,6 +46,8 @@ import {
 import { PlanningFlightViewer3DPanel } from './flightViewer3d/PlanningFlightViewer3DPanel';
 import { preloadFlightViewer3DModule } from './flightViewer3d/flightViewer3dLazy';
 import { useFlightViewer3dProUser } from '../../hooks/useFlightViewer3dProUser';
+import { useRouteClearanceCheck } from '../../briefing/useRouteClearanceCheck';
+import { Planning3dClearanceHeaderBadge } from './flightViewer3d/Planning3dClearanceHeaderBadge';
 import { mergeWaypointSearchOptions } from '../../userWaypoints/mergeWaypointSearchOptions';
 import { useUserSavedWaypoints } from '../../userWaypoints/useUserSavedWaypoints';
 import { PlanningGuidedFlow, resolvePlanningGuideStep } from '../PlanningGuidedFlow';
@@ -358,6 +360,35 @@ const PlanningTab: React.FC<PlanningTabProps> = ({
     return stabilized.plan;
   }, [flightPlan, navPoints.length, flightPlan.routeSegments.length]);
 
+  const routeClearanceCheck = useRouteClearanceCheck(
+    flightPlanFor3dViewer,
+    (isPlan || isBrief) && flightPlanFor3dViewer !== null,
+  );
+
+  const [flightViewer3dOpen, setFlightViewer3dOpen] = useState(false);
+  const [pendingClearanceScroll, setPendingClearanceScroll] = useState(false);
+
+  const openTerrainClearanceIn3d = useCallback(() => {
+    setFlightViewer3dOpen(true);
+    setPendingClearanceScroll(true);
+  }, []);
+
+  useEffect(() => {
+    if (!pendingClearanceScroll || !flightViewer3dOpen) return undefined;
+    const timer = window.setTimeout(() => {
+      document
+        .getElementById('planning-flight-viewer-3d-card')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.setTimeout(() => {
+        document
+          .getElementById('flight-viewer-terrain-clearance-anchor')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 300);
+      setPendingClearanceScroll(false);
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [pendingClearanceScroll, flightViewer3dOpen]);
+
   const { winds } = useRouteWinds(flightPlan, navPoints);
 
   const frequencies = React.useMemo(() => {
@@ -513,6 +544,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({
             <PreflightCheckList
               flightPlan={flightPlan}
               clearancePlan={flightPlanFor3dViewer}
+              clearanceState={routeClearanceCheck}
               airspaceDatasets={airspaceDatasets}
             />
           </PlanningCard>
@@ -545,7 +577,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({
           <PlanningGuidedFlow activeStep={planningGuideStep} />
         )}
         {showSetup && (
-        <PlanningCard title="Setup" defaultOpen={false}>
+        <PlanningCard title="基本設定（Setup）" defaultOpen={false}>
         <div className="flex flex-col gap-3 print-hide">
           {draftNoticeVisible && (
             <div
@@ -767,6 +799,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({
             <PreflightCheckList
               flightPlan={flightPlan}
               clearancePlan={flightPlanFor3dViewer}
+              clearanceState={routeClearanceCheck}
               airspaceDatasets={airspaceDatasets}
             />
           </PlanningCard>
@@ -785,7 +818,17 @@ const PlanningTab: React.FC<PlanningTabProps> = ({
         )}
 
         {(isPlan || isBrief) && (
-          <PlanningCard title="3D ルートプレビュー" defaultOpen={false} mountChildrenWhenClosed={false}>
+          <PlanningCard
+            id="planning-flight-viewer-3d-card"
+            title="3D ルートプレビュー"
+            open={flightViewer3dOpen}
+            onOpenChange={setFlightViewer3dOpen}
+            defaultOpen={false}
+            mountChildrenWhenClosed={false}
+            headerRight={
+              <Planning3dClearanceHeaderBadge clearanceState={routeClearanceCheck} />
+            }
+          >
             <p className="mb-2 text-xs text-gray-400 print-hide">
               計画ルートを 3D で確認します（教育用・地形は簡略表示）。ルート未設定時は福岡 VFR デモを表示します。
             </p>
@@ -799,7 +842,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({
         )}
 
         {(isLearn || isPlan || isBrief) && (
-        <PlanningCard title="NavLog" defaultOpen={true}>
+        <PlanningCard title="航法ログ（NavLog）" defaultOpen={true}>
           <FlightSummary
             layout={layout}
             flightPlan={flightPlan}
@@ -808,12 +851,13 @@ const PlanningTab: React.FC<PlanningTabProps> = ({
             aboveMaxFuel={navLog.aboveMaxFuel}
             onSegmentOverrideChange={isBrief ? undefined : handleSegmentOverrideChange}
             onOpenAirspace3d={openAirspace3d}
+            onOpenTerrainClearanceIn3d={isBrief ? undefined : openTerrainClearanceIn3d}
           />
         </PlanningCard>
         )}
 
         {showBriefingCollapsed && (
-        <PlanningCard title="Briefing" defaultOpen={false}>
+        <PlanningCard title="ブリーフィング（Briefing）" defaultOpen={false}>
           <p className="mb-2 text-xs text-gray-400 print-hide">
             出発前の METAR/TAF・NOTAM はブリーフィングモードで確認できます。
             <button

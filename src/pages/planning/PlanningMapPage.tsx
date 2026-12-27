@@ -7,7 +7,6 @@ import {
 } from '../../lib/planningAnalytics';
 import { ArrowLeft } from 'lucide-react';
 import { useDebouncedCallback } from 'use-debounce';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/Tabs';
 import { WeatherCacheProvider } from '../../contexts/WeatherCacheContext';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useCommittedRouterLocation, useUrgentRouterView } from '../../layouts/useUrgentRouterView';
@@ -72,7 +71,7 @@ function PlanningMapPageInner({
 }: PlanningMapPageInnerProps) {
   const isXl = useMediaQuery('(min-width: 1280px)');
   const isNarrowMobile = useMediaQuery('(max-width: 639px)');
-  const [mobileTab, setMobileTab] = useState<'content' | 'map'>('content');
+  const [mobileTab, setMobileTab] = useState<'input' | 'map'>('input');
   const focusMapTab = useCallback(() => {
     if (isNarrowMobile) setMobileTab('map');
   }, [isNarrowMobile]);
@@ -201,58 +200,49 @@ function PlanningMapPageInner({
           <MagneticVariationFallbackNotice />
         </div>
 
-        <div className="mb-2">
-          <Tabs value={mobileTab} onValueChange={(v) => setMobileTab(v as 'content' | 'map')}>
-            <TabsList className="bg-transparent border-b border-whiskyPapa-yellow/20 w-full flex">
-              <TabsTrigger value="content" className="flex-1 text-gray-400 data-[state=active]:text-whiskyPapa-yellow data-[state=active]:bg-whiskyPapa-black-dark">
-                内容
-              </TabsTrigger>
-              <TabsTrigger value="map" className="flex-1 text-gray-400 data-[state=active]:text-whiskyPapa-yellow data-[state=active]:bg-whiskyPapa-black-dark">
-                地図
-              </TabsTrigger>
-            </TabsList>
-            <TabsContent value="content" className="mt-0">
-              <div className="p-2 sm:p-4 md:p-6 container mx-auto">
-                {mode === 'debrief' ? (
-                  <>
-                    <h2 className="mb-3 text-lg font-semibold text-whiskyPapa-yellow">振り返り / 航跡</h2>
-                    <DebriefPanel
-                      flightPlan={flightPlan}
-                      tracks={tracks}
-                      setTracks={setTracks}
-                      currentTime={currentTrackTime}
-                      setCurrentTime={setCurrentTrackTime}
-                    />
-                  </>
-                ) : (
-                  <PlanningTab
+        <div className="mb-2 min-h-0 flex-1">
+          {mobileTab === 'input' ? (
+            <div className="p-2 sm:p-4 md:p-6 container mx-auto">
+              {mode === 'debrief' ? (
+                <>
+                  <h2 className="mb-3 text-lg font-semibold text-whiskyPapa-yellow">振り返り / 航跡</h2>
+                  <DebriefPanel
                     flightPlan={flightPlan}
-                    setFlightPlan={setFlightPlan}
                     tracks={tracks}
                     setTracks={setTracks}
-                    currentTrackTime={currentTrackTime}
-                    setCurrentTrackTime={setCurrentTrackTime}
-                    onClearLocalDraft={onClearLocalDraft}
-                    lastSavedAt={lastSavedAt}
-                    mode={mode}
+                    currentTime={currentTrackTime}
+                    setCurrentTime={setCurrentTrackTime}
                   />
-                )}
-              </div>
-            </TabsContent>
-            <TabsContent value="map" className="mt-0">
-              <div className="h-full">
-                <Suspense fallback={<MapTabFallback />}>
-                  <MapTab
-                    flightPlan={flightPlan}
-                    setFlightPlan={setFlightPlan}
-                    tracks={tracks}
-                    currentTrackTime={currentTrackTime}
-                    planningMode={mode}
-                  />
-                </Suspense>
-              </div>
-            </TabsContent>
-          </Tabs>
+                </>
+              ) : (
+                <PlanningTab
+                  layout="split"
+                  flightPlan={flightPlan}
+                  setFlightPlan={setFlightPlan}
+                  tracks={tracks}
+                  setTracks={setTracks}
+                  currentTrackTime={currentTrackTime}
+                  setCurrentTrackTime={setCurrentTrackTime}
+                  onClearLocalDraft={onClearLocalDraft}
+                  lastSavedAt={lastSavedAt}
+                  mode={mode}
+                />
+              )}
+            </div>
+          ) : (
+            <div className="h-full min-h-[50vh]">
+              <Suspense fallback={<MapTabFallback />}>
+                <MapTab
+                  layout="split"
+                  flightPlan={flightPlan}
+                  setFlightPlan={setFlightPlan}
+                  tracks={tracks}
+                  currentTrackTime={currentTrackTime}
+                  planningMode={mode}
+                />
+              </Suspense>
+            </div>
+          )}
         </div>
 
         <div
@@ -262,9 +252,9 @@ function PlanningMapPageInner({
         >
           <button
             type="button"
-            onClick={() => setMobileTab('content')}
+            onClick={() => setMobileTab('input')}
             className={`min-h-[44px] flex-1 rounded-lg border px-3 text-sm font-medium ${
-              mobileTab === 'content'
+              mobileTab === 'input'
                 ? 'border-whiskyPapa-yellow bg-whiskyPapa-yellow/15 text-whiskyPapa-yellow'
                 : 'border-whiskyPapa-yellow/20 text-gray-300'
             }`}

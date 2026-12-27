@@ -179,7 +179,7 @@ export const MapNotamSheet: React.FC<Props> = ({
           <button
             type="button"
             onClick={handleShowAllCurrent}
-            className="hidden shrink-0 rounded border border-hud-warning/40 px-2 py-1 text-[10px] text-hud-warning hover:bg-hud-warning/10 sm:inline-block"
+            className="hidden shrink-0 rounded border border-hud-warning/40 px-2 py-1 text-xs text-hud-warning hover:bg-hud-warning/10 sm:inline-block"
           >
             現在分を地図表示
           </button>
@@ -188,7 +188,7 @@ export const MapNotamSheet: React.FC<Props> = ({
           <button
             type="button"
             onClick={handleClearMap}
-            className="shrink-0 rounded border border-gray-600 px-2 py-1 text-[10px] text-gray-300 hover:border-hud-warning/30 hover:text-hud-warning"
+            className="shrink-0 rounded border border-gray-600 px-2 py-1 text-xs text-gray-300 hover:border-hud-warning/30 hover:text-hud-warning"
           >
             地図から消す
           </button>

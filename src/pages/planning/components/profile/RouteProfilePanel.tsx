@@ -5,9 +5,14 @@ import { buildRouteProfileSamples } from '../../profile/buildRouteSamples';
 interface RouteProfilePanelProps {
   flightPlan: FlightPlan;
   embedded?: boolean;
+  onOpenTerrainClearanceIn3d?: () => void;
 }
 
-export const RouteProfilePanel: React.FC<RouteProfilePanelProps> = ({ flightPlan, embedded = false }) => {
+export const RouteProfilePanel: React.FC<RouteProfilePanelProps> = ({
+  flightPlan,
+  embedded = false,
+  onOpenTerrainClearanceIn3d,
+}) => {
   const samples = useMemo(() => buildRouteProfileSamples(flightPlan), [flightPlan]);
   const maxDistance = Math.max(...samples.map((sample) => sample.distanceNm), 1);
   const maxAltitude = Math.max(...samples.map((sample) => sample.altitudeFt), flightPlan.altitude || 1);
@@ -21,11 +26,25 @@ export const RouteProfilePanel: React.FC<RouteProfilePanelProps> = ({ flightPlan
     <div className={embedded ? '' : 'rounded-lg border border-whiskyPapa-yellow/20 bg-gray-900/70 p-4'}>
       {!embedded ? (
         <>
-          <h3 className="text-lg font-semibold text-whiskyPapa-yellow">Route Profile</h3>
+          <h3 className="text-lg font-semibold text-whiskyPapa-yellow">高度プロファイル（Route Profile）</h3>
           <p className="mt-1 text-xs text-gray-400">計画高度・TOC/TOD・ウェイポイントを距離軸で確認します。</p>
         </>
       ) : (
-        <p className="text-xs text-gray-400">計画高度と TOC/TOD。地形標高は含みません。</p>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <p className="text-xs text-gray-400">
+            計画高度と TOC/TOD。地形標高は含みません。
+          </p>
+          {onOpenTerrainClearanceIn3d ? (
+            <button
+              type="button"
+              data-testid="navlog-open-terrain-clearance-3d"
+              onClick={onOpenTerrainClearanceIn3d}
+              className="min-h-[44px] shrink-0 rounded border border-brand-primary/40 px-3 py-1.5 text-xs text-brand-primary hover:bg-brand-primary/10 print-hide"
+            >
+              3D で地形余裕を確認
+            </button>
+          ) : null}
+        </div>
       )}
       {points.length > 1 ? (
         <div className="mt-4 overflow-x-auto">

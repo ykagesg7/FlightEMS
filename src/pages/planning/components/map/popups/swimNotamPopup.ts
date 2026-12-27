@@ -12,7 +12,7 @@ export function swimNotamOpenChip(displayCode: string, keywordHint?: boolean): s
   const safe = escapeHtml(displayCode);
   const hint =
     keywordHint || !/^R[A-Z]{3}$/i.test(displayCode.trim())
-      ? '<span class="text-[10px] text-slate-500 ml-1">キーワード</span>'
+      ? '<span class="text-xs text-slate-500 ml-1">キーワード</span>'
       : '';
   return `
     <div class="planning-notam-chip-section mt-2 pt-2 border-t border-slate-600/40">
@@ -20,7 +20,7 @@ export function swimNotamOpenChip(displayCode: string, keywordHint?: boolean): s
         NOTAM（${safe}）を確認 →
       </button>
       ${hint}
-      <p class="text-[10px] text-slate-500 mt-1 leading-snug">
+      <p class="text-xs text-slate-500 mt-1 leading-snug">
         参考表示です。実際の航行には SWIM ポータル等の公式ノータムを必ず確認してください。
       </p>
     </div>
