@@ -758,7 +758,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'PPL-1-2-4_ReciprocatingEngine',
-        publishDate: '2026-01-26',
+        publishDate: '2026-12-30',
         announceDate: '2026-12-30',
         syncPublish: false,
         title: '【航空工学】エンジンの心臓「4サイクル」 ～博多一口餃子と爆発の連鎖～',
