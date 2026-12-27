@@ -115,20 +115,20 @@ class EnhancedErrorBoundary extends Component<EnhancedErrorBoundaryProps, ErrorB
       const chunkError = error ? isChunkLoadFailure(error) : false;
 
       return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
-          <div className="max-w-lg w-full bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
+        <div className="min-h-screen flex items-center justify-center bg-[var(--bg)] px-4">
+          <div className="max-w-lg w-full bg-[var(--panel)] rounded-lg border border-[var(--semantic-border)] p-8">
             <div className="flex items-center justify-center mb-6">
-              <div className="p-3 bg-red-100 dark:bg-red-900/20 rounded-full">
-                <AlertTriangle className="h-8 w-8 text-red-600 dark:text-red-400" />
+              <div className="p-3 bg-red-500/15 rounded-full">
+                <AlertTriangle className="h-8 w-8 text-red-400" />
               </div>
             </div>
 
             <div className="text-center">
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+              <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-4">
                 {chunkError ? 'アプリの更新を検出しました' : '予期しないエラーが発生しました'}
               </h1>
 
-              <p className="text-gray-600 dark:text-gray-300 mb-6">
+              <p className="text-[var(--text-muted)] mb-6">
                 {chunkError
                   ? '新しいバージョンが公開された可能性があります。ページを再読み込みすると解消することが多いです。'
                   : '申し訳ございません。システムで問題が発生しました。以下の方法で問題を解決できる可能性があります。'}
@@ -162,17 +162,17 @@ class EnhancedErrorBoundary extends Component<EnhancedErrorBoundaryProps, ErrorB
                 </button>
               </div>
 
-              <div className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+              <div className="text-sm text-[var(--text-muted)] mb-4">
                 問題が続く場合は、ブラウザのキャッシュをクリアするか、
                 しばらく時間をおいてから再度お試しください。
               </div>
 
               {this.props.showErrorDetails && error && (
-                <details className="mt-6 p-4 bg-gray-100 dark:bg-gray-700 rounded-lg text-left">
-                  <summary className="cursor-pointer text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <details className="mt-6 p-4 bg-[var(--bg)] rounded-lg text-left border border-[var(--semantic-border)]">
+                  <summary className="cursor-pointer text-sm font-medium text-[var(--text-primary)] mb-2">
                     技術的詳細を表示
                   </summary>
-                  <div className="text-xs text-gray-600 dark:text-gray-400 space-y-2">
+                  <div className="text-xs text-[var(--text-muted)] space-y-2">
                     <div>
                       <strong>エラーメッセージ:</strong>
                       <pre className="mt-1 whitespace-pre-wrap">{error.message}</pre>
@@ -187,8 +187,8 @@ class EnhancedErrorBoundary extends Component<EnhancedErrorBoundaryProps, ErrorB
                 </details>
               )}
 
-              <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-600">
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+              <div className="mt-6 pt-6 border-t border-[var(--semantic-border)]">
+                <p className="text-xs text-[var(--text-muted)]">
                   Flight Academy TSX - 航空機操縦士学習プラットフォーム
                 </p>
               </div>

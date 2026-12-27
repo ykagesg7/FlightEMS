@@ -39,7 +39,7 @@ export function PlanningGuidedFlow({ activeStep }: PlanningGuidedFlowProps) {
                     ? 'bg-whiskyPapa-yellow text-whiskyPapa-black'
                     : isDone
                       ? 'bg-whiskyPapa-yellow/30 text-whiskyPapa-yellow'
-                      : 'bg-whiskyPapa-black-dark text-gray-500'
+                      : 'bg-whiskyPapa-black-dark text-[var(--text-muted)]'
                 }`}
               >
                 {step}

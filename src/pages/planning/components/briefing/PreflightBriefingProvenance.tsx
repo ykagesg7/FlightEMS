@@ -12,7 +12,7 @@ export const PreflightBriefingProvenance: React.FC<Props> = ({ fetchedAtIso, sou
   if (!acquired) return null;
 
   return (
-    <p className="mt-1.5 text-[10px] leading-snug text-gray-500">
+    <p className="mt-1.5 text-[10px] leading-snug text-[var(--text-muted)]">
       {acquired}
       <span aria-hidden="true"> · </span>
       <span title={sourceLabel}>出典：{sourceLabel}</span>

@@ -258,7 +258,7 @@ export const QuestionComponent: React.FC<QuestionComponentProps> = ({
             : 'bg-red-500/10 border-red-400'
             }`}
         >
-          <p className={`font-semibold ${feedback.isCorrect ? 'text-green-600 dark:text-green-300' : 'text-red-600 dark:text-red-300'}`}>
+          <p className={`font-semibold ${feedback.isCorrect ? 'text-green-300' : 'text-red-300'}`}>
             {feedback.isCorrect ? generalMessages.correct : generalMessages.incorrect}
           </p>
           {question.type === QuestionType.TEXT_INPUT && !feedback.isCorrect && feedback.userAnswer && (

@@ -23,17 +23,17 @@ export function RouteErrorElement() {
 
   if (chunkError) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
-        <p className="text-gray-700 dark:text-gray-200 text-center">アプリの更新を読み込んでいます…</p>
+      <div className="min-h-screen flex items-center justify-center bg-[var(--bg)] px-4">
+        <p className="text-[var(--text-primary)] text-center">アプリの更新を読み込んでいます…</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
-      <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 text-center">
-        <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-4">ページを表示できませんでした</h1>
-        <p className="text-gray-600 dark:text-gray-300 mb-6 text-sm">
+    <div className="min-h-screen flex items-center justify-center bg-[var(--bg)] px-4">
+      <div className="max-w-md w-full bg-[var(--panel)] rounded-lg border border-[var(--semantic-border)] p-8 text-center">
+        <h1 className="text-xl font-bold text-[var(--text-primary)] mb-4">ページを表示できませんでした</h1>
+        <p className="text-[var(--text-muted)] mb-6 text-sm">
           一時的な問題の可能性があります。再読み込みをお試しください。
         </p>
         <button

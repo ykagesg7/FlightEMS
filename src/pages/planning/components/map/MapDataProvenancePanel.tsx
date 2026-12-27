@@ -28,7 +28,7 @@ export const MapDataProvenancePanel: React.FC<Props> = ({ lines, compact = false
               取得日（目安）：{formatProvenanceTimestamp(line.fetchedAtIso)}
               {line.airacLabel ? ` ／ AIRAC：${line.airacLabel}` : null}
             </div>
-            {line.note ? <div className="text-gray-500">{line.note}</div> : null}
+            {line.note ? <div className="text-[var(--text-muted)]">{line.note}</div> : null}
           </li>
         ))}
       </ul>

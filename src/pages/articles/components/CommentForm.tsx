@@ -69,7 +69,7 @@ export const CommentForm: React.FC<CommentFormProps> = ({
           className={`w-full px-4 py-3 rounded-lg border resize-none focus:outline-none focus:ring-2 transition-all bg-white/10 border-[color:var(--hud-primary)]/30 text-[color:var(--text-primary)] focus:ring-[color:var(--hud-primary)] focus:border-[color:var(--hud-primary)] placeholder-gray-400 backdrop-blur-sm ${isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}`}
           aria-label="コメント入力"
         />
-        <div className="flex justify-between items-center mt-1 text-sm text-gray-500">
+        <div className="flex justify-between items-center mt-1 text-sm text-[var(--text-muted)]">
           <span className={content.length > maxLength ? 'text-red-500' : ''}>
             {content.length} / {maxLength}
           </span>

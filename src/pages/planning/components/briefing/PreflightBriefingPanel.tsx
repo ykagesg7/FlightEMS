@@ -92,7 +92,7 @@ function PreflightMetarSection({ flightPlan }: { flightPlan: FlightPlan }) {
                   <LongTextDetails preview={snap.metarPreview ?? snap.metarFull} full={snap.metarFull} />
                 </div>
               ) : !snap.loading ? (
-                <p className="text-xs text-gray-500">METAR：No-Data</p>
+                <p className="text-xs text-[var(--text-muted)]">METAR：No-Data</p>
               ) : null}
               {snap.tafFull ? (
                 <div>
@@ -100,13 +100,13 @@ function PreflightMetarSection({ flightPlan }: { flightPlan: FlightPlan }) {
                   <LongTextDetails preview={snap.tafPreview ?? snap.tafFull} full={snap.tafFull} />
                 </div>
               ) : !snap.loading ? (
-                <p className="text-xs text-gray-500">TAF：No-Data</p>
+                <p className="text-xs text-[var(--text-muted)]">TAF：No-Data</p>
               ) : null}
             </div>
           )}
         </div>
       ))}
-      <p className="text-[10px] leading-snug text-gray-500">
+      <p className="text-[10px] leading-snug text-[var(--text-muted)]">
         参考表示です。航行判断は公式の航空気象（METAR/TAF）で必ず確認してください。
       </p>
     </div>
@@ -187,12 +187,12 @@ function PreflightNotamSection({ flightPlan }: { flightPlan: FlightPlan }) {
             </ul>
           ) : null}
           {!snap.loading && !snap.error && snap.highlights.length === 0 ? (
-            <p className="mt-1 text-xs text-gray-500">有効 NOTAM はありません（参考表示）。</p>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">有効 NOTAM はありません（参考表示）。</p>
           ) : null}
         </div>
         );
       })}
-      <p className="text-[10px] leading-snug text-gray-500">
+      <p className="text-[10px] leading-snug text-[var(--text-muted)]">
         参考表示です。航行判断は SWIM ポータル等の公式ノータムで必ず確認してください。
       </p>
     </div>
