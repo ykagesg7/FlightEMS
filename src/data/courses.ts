@@ -138,6 +138,19 @@ export const COURSES: CourseDef[] = [
     ],
   },
   {
+    id: 'night',
+    title: 'NIGHT（夜間飛行）',
+    audience: 'Night',
+    description: 'Night Flying シリーズ。',
+    modules: [
+      {
+        id: 'night-flying',
+        title: '夜間飛行',
+        source: { kind: 'series', series: 'Night-Flying' },
+      },
+    ],
+  },
+  {
     id: 'mentality',
     title: 'メンタリティ',
     audience: 'Pilot mindset',
