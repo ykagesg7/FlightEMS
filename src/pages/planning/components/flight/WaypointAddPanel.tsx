@@ -204,7 +204,7 @@ const WaypointAddPanel: React.FC<WaypointAddPanelProps> = ({
             setPanelError('');
           }}
         >
-          NAVAID
+          無線方位標（NAVAID）
         </button>
         <button
           type="button"
@@ -216,7 +216,7 @@ const WaypointAddPanel: React.FC<WaypointAddPanelProps> = ({
             setPanelError('');
           }}
         >
-          公開 Waypoint
+          公開ウェイポイント（Waypoint）
         </button>
         <button
           type="button"

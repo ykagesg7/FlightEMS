@@ -125,7 +125,7 @@ export const RouteTerrainProfileChart: React.FC<RouteTerrainProfileChartProps> =
           出発からの距離
         </text>
       </svg>
-      <figcaption className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] leading-snug text-gray-300">
+      <figcaption className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs leading-snug text-gray-300">
         <span>
           <span aria-hidden className="mr-1 inline-block h-2 w-3 align-middle" style={{ backgroundColor: '#8b7355' }} />
           地形

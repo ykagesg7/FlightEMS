@@ -47,7 +47,7 @@ export const MapCursorFooter: React.FC<Props> = ({
     >
       <div className="min-w-0 flex items-center gap-1.5">
         {statusLabel ? (
-          <span className="shrink-0 rounded border border-whiskyPapa-yellow/35 px-1 py-px text-[10px] leading-tight text-whiskyPapa-yellow/90">
+          <span className="shrink-0 rounded border border-whiskyPapa-yellow/35 px-1 py-px text-xs leading-tight text-whiskyPapa-yellow/90">
             {statusLabel}
           </span>
         ) : null}

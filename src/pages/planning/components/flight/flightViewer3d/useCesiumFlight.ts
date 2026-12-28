@@ -11,7 +11,6 @@ import {
   TerrainProvider,
   JulianDate,
   LabelStyle,
-  Math as CesiumMath,
   Matrix4,
   NearFarScalar,
   PolylineDashMaterialProperty,
@@ -38,6 +37,10 @@ import type {
   Waypoint3D,
 } from './types';
 import { COCKPIT_HEADING_BLEND_SEC, DEFAULT_FLIGHT_VIEW_CONTROLS } from './types';
+import {
+  applyFlightCameraPreset,
+  type FlightCameraPresetId,
+} from './flightViewer3dCameraPresets';
 import { setChaseCameraFollowingTarget, setCockpitCameraView } from './flightViewer3dChaseCamera';
 import {
   resampleCockpitGroundGraphics,
@@ -107,6 +110,7 @@ export type UseCesiumFlightResult = {
   seekProgress: (pct: number) => void;
   totalDurationSec: number;
   retryInit: () => void;
+  applyCameraPreset: (preset: FlightCameraPresetId) => void;
   clearanceTerrainStatus: RouteClearanceTerrainStatus;
   clearanceTerrainSummary: RouteClearanceTerrainSummary | null;
   /** 断面図用の点列（ready / partial のときだけ。地形未取得の点は terrainFt=null のまま） */
@@ -313,20 +317,6 @@ function addRouteGraphics(viewer: Viewer, waypoints: Waypoint3D[]) {
   }
 }
 
-function fitCameraToRoute(viewer: Viewer, waypoints: Waypoint3D[]) {
-  if (waypoints.length === 0) return;
-  unlockCamera(viewer);
-  const mid = waypoints[Math.floor(waypoints.length / 2)] ?? waypoints[0]!;
-  viewer.camera.setView({
-    destination: Cartesian3.fromDegrees(mid.lon, mid.lat - 0.35, 85_000),
-    orientation: {
-      heading: 0,
-      pitch: CesiumMath.toRadians(-38),
-      roll: 0,
-    },
-  });
-}
-
 function updateFollowCamera(
   viewer: Viewer,
   pose: ReturnType<typeof interpolatePlaybackAtTime>,
@@ -503,7 +493,7 @@ export function useCesiumFlight({
     setFlightViewerAircraftVisible(viewer, cameraModeRef.current !== 'cockpit');
     applyFlightRouteLayerVisibility(viewer, cameraModeRef.current);
     if (wps.length >= 2) {
-      fitCameraToRoute(viewer, wps);
+      applyFlightCameraPreset(viewer, 'route-overview', wps);
     }
     if (!(viewer.terrainProvider instanceof EllipsoidTerrainProvider)) {
       scheduleCockpitGroundResample(viewer, wps);
@@ -808,6 +798,15 @@ export function useCesiumFlight({
     setPlaying(next);
   }, []);
 
+  const applyCameraPreset = useCallback((preset: FlightCameraPresetId) => {
+    const viewer = viewerRef.current;
+    if (!viewer || viewer.isDestroyed()) return;
+    viewer.clock.shouldAnimate = false;
+    wasAnimatingRef.current = false;
+    setPlaying(false);
+    applyFlightCameraPreset(viewer, preset, routeWaypointsRef.current);
+  }, []);
+
   const seekProgress = useCallback((pct: number) => {
     const viewer = viewerRef.current;
     const startJ = startJulianRef.current;
@@ -840,6 +839,7 @@ export function useCesiumFlight({
     seekProgress,
     totalDurationSec,
     retryInit,
+    applyCameraPreset,
     clearanceTerrainStatus,
     clearanceTerrainSummary,
     clearanceProfile,

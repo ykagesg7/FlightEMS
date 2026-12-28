@@ -535,6 +535,36 @@
     "permanent": true
   },
   {
+    "source": "/articles/IF-2-1_ApproachOverview_Chart",
+    "destination": "/articles/if-2-1-approach-overview-chart",
+    "permanent": true
+  },
+  {
+    "source": "/articles/IF-2-2_Holding",
+    "destination": "/articles/if-2-2-holding",
+    "permanent": true
+  },
+  {
+    "source": "/articles/IF-2-3_InitialIntermediate_Alignment",
+    "destination": "/articles/if-2-3-initial-intermediate-alignment",
+    "permanent": true
+  },
+  {
+    "source": "/articles/IF-2-4_Nonprecision_MDA",
+    "destination": "/articles/if-2-4-nonprecision-mda",
+    "permanent": true
+  },
+  {
+    "source": "/articles/IF-2-5_Precision_DA",
+    "destination": "/articles/if-2-5-precision-da",
+    "permanent": true
+  },
+  {
+    "source": "/articles/IF-2-6_MissedApproach_Review",
+    "destination": "/articles/if-2-6-missed-approach-review",
+    "permanent": true
+  },
+  {
     "source": "/articles/L1-Q3-1_PathToPilot",
     "destination": "/articles/l1-q3-1-path-to-pilot",
     "permanent": true
@@ -577,6 +607,26 @@
   {
     "source": "/articles/NAV-1-6_Airspace_VFRNavigation",
     "destination": "/articles/nav-1-6-airspace-vfr-navigation",
+    "permanent": true
+  },
+  {
+    "source": "/articles/NIGHT-1-1_NightVision",
+    "destination": "/articles/night-1-1-night-vision",
+    "permanent": true
+  },
+  {
+    "source": "/articles/NIGHT-1-2_AirportLights_Taxi",
+    "destination": "/articles/night-1-2-airport-lights-taxi",
+    "permanent": true
+  },
+  {
+    "source": "/articles/NIGHT-1-3_NightTakeoff_Landing",
+    "destination": "/articles/night-1-3-night-takeoff-landing",
+    "permanent": true
+  },
+  {
+    "source": "/articles/NIGHT-1-4_NightEmergency_Lost",
+    "destination": "/articles/night-1-4-night-emergency-lost",
     "permanent": true
   },
   {

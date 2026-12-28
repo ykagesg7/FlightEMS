@@ -15,7 +15,10 @@ import {
 } from '../../briefing/preflightChecks';
 import { usePreflightAviationWeather } from '../../briefing/usePreflightAviationWeather';
 import { usePreflightNotamBriefing } from '../../briefing/usePreflightNotamBriefing';
-import { useRouteClearanceCheck } from '../../briefing/useRouteClearanceCheck';
+import {
+  useRouteClearanceCheck,
+} from '../../briefing/useRouteClearanceCheck';
+import type { RouteClearanceCheckState } from '../../briefing/preflightChecks';
 
 const SEVERITY_LABEL: Record<PreflightCheckSeverity, string> = {
   problem: '問題',
@@ -74,7 +77,7 @@ export function PreflightCheckSummaryView({ summary }: { summary: PreflightCheck
           <PreflightCheckRow key={item.key} item={item} />
         ))}
       </ul>
-      <p className="mt-2 text-[11px] leading-snug text-[var(--text-muted)]">
+      <p className="mt-2 text-xs leading-snug text-[var(--text-muted)]">
         問題に数えているのは「計画高度が地形より低い区間」だけです。天気・NOTAM・空域は、問題・注意に分ける基準がまだないため参考として表示しています。
         余裕は経路の中心線上の点で判定しています。学習・事前検討向けの参考表示で、実運航の判断には公式の情報を使ってください。
       </p>
@@ -89,7 +92,7 @@ function PreflightCheckRow({ item }: { item: PreflightCheckItem }) {
       data-testid={`preflight-check-item-${item.severity}`}
     >
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-        <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${SEVERITY_BADGE_CLASS[item.severity]}`}>
+        <span className={`shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold ${SEVERITY_BADGE_CLASS[item.severity]}`}>
           {SEVERITY_LABEL[item.severity]}
         </span>
         <span className="shrink-0 text-gray-400">{preflightCategoryLabel(item.category)}</span>
@@ -105,6 +108,8 @@ type PreflightCheckListProps = {
   flightPlan: FlightPlan;
   /** 余裕判定用（3D と同じ安定化済みの計画。ルート未設定なら null） */
   clearancePlan: FlightPlan | null;
+  /** 親で useRouteClearanceCheck 済みのとき渡す（二重取得を避ける） */
+  clearanceState?: RouteClearanceCheckState;
   airspaceDatasets: { id: string; data: AirspaceDataset | null }[];
 };
 
@@ -114,9 +119,11 @@ const AIRSPACE_IDS: AirspaceSourceId[] = ['ACC_Sector_High', 'ACC_Sector_Low', '
 export const PreflightCheckList: React.FC<PreflightCheckListProps> = ({
   flightPlan,
   clearancePlan,
+  clearanceState,
   airspaceDatasets,
 }) => {
-  const clearance = useRouteClearanceCheck(clearancePlan, true);
+  const internalClearance = useRouteClearanceCheck(clearancePlan, clearanceState === undefined);
+  const clearance = clearanceState ?? internalClearance;
   const weather = usePreflightAviationWeather(flightPlan);
   const notam = usePreflightNotamBriefing(flightPlan);
 
