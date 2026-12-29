@@ -151,6 +151,19 @@ export const COURSES: CourseDef[] = [
     ],
   },
   {
+    id: 'iff',
+    title: 'IFF（戦闘機操縦入門）',
+    audience: 'USAF',
+    description: 'T-4修了後の学生向け、基本戦闘機動のシリーズ。',
+    modules: [
+      {
+        id: 'iff-bfm',
+        title: '基本戦闘機動',
+        source: { kind: 'series', series: 'IFF' },
+      },
+    ],
+  },
+  {
     id: 'mentality',
     title: 'メンタリティ',
     audience: 'Pilot mindset',
