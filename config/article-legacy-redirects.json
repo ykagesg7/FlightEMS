@@ -565,6 +565,21 @@
     "permanent": true
   },
   {
+    "source": "/articles/IFF-1_Range_HCA_AA",
+    "destination": "/articles/iff-1-range-hca-aa",
+    "permanent": true
+  },
+  {
+    "source": "/articles/IFF-2_Pursuit_LOSR",
+    "destination": "/articles/iff-2-pursuit-losr",
+    "permanent": true
+  },
+  {
+    "source": "/articles/IFF-3_TurnCircle_Energy",
+    "destination": "/articles/iff-3-turn-circle-energy",
+    "permanent": true
+  },
+  {
     "source": "/articles/L1-Q3-1_PathToPilot",
     "destination": "/articles/l1-q3-1-path-to-pilot",
     "permanent": true
