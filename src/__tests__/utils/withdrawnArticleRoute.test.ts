@@ -9,17 +9,21 @@ import articleMetas from 'virtual:articles-index';
 
 describe('withdrawnArticleRoute', () => {
   it('resolves withdrawn canonical slugs to MDX basenames', () => {
-    expect(resolveWithdrawnArticleBasename('thinking-vs-worrying-master')).toBe('2.1.1_Thinking');
-    expect(resolveWithdrawnArticleBasename('/articles/thinking-vs-worrying-master')).toBe(
-      '2.1.1_Thinking',
+    expect(resolveWithdrawnArticleBasename('logical-presentation-4')).toBe(
+      '2.2.4_LogicalPresentation4',
     );
-    expect(resolveWithdrawnArticleBasename('concrete-abstract')).toBe('2.1.2_ConcreteAbstract');
-    expect(isWithdrawnArticleRouteParam('thinking-vs-worrying-master')).toBe(true);
+    expect(resolveWithdrawnArticleBasename('/articles/logical-presentation-4')).toBe(
+      '2.2.4_LogicalPresentation4',
+    );
+    expect(resolveWithdrawnArticleBasename('analogy-thinking-1')).toBe('2.3.1_AnalogyThinking1');
+    expect(isWithdrawnArticleRouteParam('logical-presentation-4')).toBe(true);
   });
 
   it('still matches legacy withdrawn basenames', () => {
-    expect(resolveWithdrawnArticleBasename('2.1.1_Thinking')).toBe('2.1.1_Thinking');
-    expect(resolveWithdrawnArticleBasename('2.1.2_ConcreteAbstract')).toBe('2.1.2_ConcreteAbstract');
+    expect(resolveWithdrawnArticleBasename('2.2.4_LogicalPresentation4')).toBe(
+      '2.2.4_LogicalPresentation4',
+    );
+    expect(resolveWithdrawnArticleBasename('2.3.1_AnalogyThinking1')).toBe('2.3.1_AnalogyThinking1');
   });
 
   it('does not treat published articles as withdrawn', () => {
@@ -28,11 +32,11 @@ describe('withdrawnArticleRoute', () => {
   });
 
   it('maps /learning ids to canonical hrefs for withdrawn articles', () => {
-    expect(articleHrefForContentId('2.1.1_Thinking', articleMetas)).toBe(
-      '/articles/thinking-vs-worrying-master',
+    expect(articleHrefForContentId('2.2.4_LogicalPresentation4', articleMetas)).toBe(
+      '/articles/logical-presentation-4',
     );
-    expect(articleHrefForContentId('2.1.2_ConcreteAbstract', articleMetas)).toBe(
-      '/articles/concrete-abstract',
+    expect(articleHrefForContentId('2.3.1_AnalogyThinking1', articleMetas)).toBe(
+      '/articles/analogy-thinking-1',
     );
     expect(WITHDRAWN_ARTICLE_MESSAGE).toContain('精査中');
   });

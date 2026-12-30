@@ -49,6 +49,21 @@
       "permanent": true
     },
     {
+      "source": "/articles/1.2.5_RightPeopleOnBoard",
+      "destination": "/articles/right-people-on-board",
+      "permanent": true
+    },
+    {
+      "source": "/articles/1.2.6_GiveAndTake",
+      "destination": "/articles/give-and-take",
+      "permanent": true
+    },
+    {
+      "source": "/articles/1.2.7_GiveAndTake2",
+      "destination": "/articles/give-and-take-2",
+      "permanent": true
+    },
+    {
       "source": "/articles/1.3.1_SingleSeatMentality",
       "destination": "/articles/single-seat-mentality",
       "permanent": true
@@ -66,6 +81,31 @@
     {
       "source": "/articles/1.3.7_OodaKeepTheLoopMoving",
       "destination": "/articles/ooda-keep-the-loop-moving",
+      "permanent": true
+    },
+    {
+      "source": "/articles/2.1.1_Thinking",
+      "destination": "/articles/thinking-vs-worrying-master",
+      "permanent": true
+    },
+    {
+      "source": "/articles/2.1.2_ConcreteAbstract",
+      "destination": "/articles/concrete-abstract",
+      "permanent": true
+    },
+    {
+      "source": "/articles/2.2.1_LogicalPresentation1",
+      "destination": "/articles/logical-presentation-1",
+      "permanent": true
+    },
+    {
+      "source": "/articles/2.2.2_LogicalPresentation2",
+      "destination": "/articles/logical-presentation-2",
+      "permanent": true
+    },
+    {
+      "source": "/articles/2.2.3_LogicalPresentation3",
+      "destination": "/articles/logical-presentation-3",
       "permanent": true
     },
     {

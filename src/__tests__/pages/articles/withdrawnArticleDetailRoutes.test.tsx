@@ -53,9 +53,9 @@ describe('withdrawn article detail routes', () => {
   });
 
   it.each([
-    ['canonical slug', '/articles/thinking-vs-worrying-master'],
-    ['legacy basename', '/articles/2.1.1_Thinking'],
-    ['learning content id', '/learning/2.1.1_Thinking'],
+    ['canonical slug', '/articles/logical-presentation-4'],
+    ['legacy basename', '/articles/2.2.4_LogicalPresentation4'],
+    ['learning content id', '/learning/2.2.4_LogicalPresentation4'],
   ])('shows withdrawn notice for %s', async (_label, path) => {
     renderArticleAt(path);
 
@@ -66,7 +66,7 @@ describe('withdrawn article detail routes', () => {
   });
 
   it('shows withdrawn notice for second sample article via canonical slug', async () => {
-    renderArticleAt('/articles/concrete-abstract');
+    renderArticleAt('/articles/analogy-thinking-1');
 
     await waitFor(() => {
       expect(screen.getByRole('status')).toHaveTextContent(WITHDRAWN_ARTICLE_MESSAGE);
