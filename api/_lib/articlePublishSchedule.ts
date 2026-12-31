@@ -983,7 +983,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'IF-2-1_ApproachOverview_Chart',
-        publishDate: '2027-02-12',
+        publishDate: '2027-01-01',
         announceDate: '2027-02-12',
         syncPublish: false,
         title: '【操縦】応用計器第1話：計器進入の全体地図とチャート読解',
@@ -1017,7 +1017,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'IF-2-2_Holding',
-        publishDate: '2027-02-19',
+        publishDate: '2027-01-01',
         announceDate: '2027-02-19',
         syncPublish: false,
         title: '【操縦】応用計器第2話：ホールディング（Holding）の型',
@@ -1052,7 +1052,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'IF-2-3_InitialIntermediate_Alignment',
-        publishDate: '2027-02-26',
+        publishDate: '2027-01-01',
         announceDate: '2027-02-26',
         syncPublish: false,
         title: '【操縦】応用計器第3話：初期〜中間進入の整列',
@@ -1087,7 +1087,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'IF-2-4_Nonprecision_MDA',
-        publishDate: '2027-03-05',
+        publishDate: '2027-01-01',
         announceDate: '2027-03-05',
         syncPublish: false,
         title: '【操縦】応用計器第4話：非精密進入とMDAの鉄則',
@@ -1122,7 +1122,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'IF-2-5_Precision_DA',
-        publishDate: '2027-03-12',
+        publishDate: '2027-01-01',
         announceDate: '2027-03-12',
         syncPublish: false,
         title: '【操縦】応用計器第5話：精密進入とDAの決断',
@@ -1157,7 +1157,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'IF-2-6_MissedApproach_Review',
-        publishDate: '2027-03-19',
+        publishDate: '2027-01-01',
         announceDate: '2027-03-19',
         syncPublish: false,
         title: '【操縦】応用計器第6話：進入復行（Missed Approach）と計器飛行の総まとめ',
@@ -1192,7 +1192,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'NIGHT-1-1_NightVision',
-        publishDate: '2027-03-26',
+        publishDate: '2027-01-01',
         announceDate: '2027-03-26',
         syncPublish: false,
         title: '【操縦】夜間飛行第1話：夜の目を作れ ～Night Adaptation / Airport Lights～',
@@ -1227,7 +1227,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'NIGHT-1-2_AirportLights_Taxi',
-        publishDate: '2027-04-02',
+        publishDate: '2027-01-01',
         announceDate: '2027-04-02',
         syncPublish: false,
         title: '【操縦】夜間飛行第2話：飛行場灯火と地上経路',
@@ -1262,7 +1262,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'NIGHT-1-3_NightTakeoff_Landing',
-        publishDate: '2027-04-09',
+        publishDate: '2027-01-01',
         announceDate: '2027-04-09',
         syncPublish: false,
         title: '【操縦】夜間飛行第3話：夜間離着陸',
@@ -1297,7 +1297,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'NIGHT-1-4_NightEmergency_Lost',
-        publishDate: '2027-04-16',
+        publishDate: '2027-01-01',
         announceDate: '2027-04-16',
         syncPublish: false,
         title: '【操縦】夜間飛行第4話：夜間の緊急・迷走',
@@ -1332,7 +1332,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'IFF-1_Range_HCA_AA',
-        publishDate: '2027-04-23',
+        publishDate: '2027-01-01',
         announceDate: '2027-04-23',
         syncPublish: false,
         title: '【操縦】IFF第1話：距離と角を読め ～Range / HCA / AA～',
@@ -1367,7 +1367,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'IFF-2_Pursuit_LOSR',
-        publishDate: '2027-04-30',
+        publishDate: '2027-01-01',
         announceDate: '2027-04-30',
         syncPublish: false,
         title: '【操縦】IFF第2話：Pursuit / LOSR',
@@ -1402,7 +1402,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'IFF-3_TurnCircle_Energy',
-        publishDate: '2027-05-07',
+        publishDate: '2027-01-01',
         announceDate: '2027-05-07',
         syncPublish: false,
         title: '【操縦】IFF第3話：Turn circle / Energy',
