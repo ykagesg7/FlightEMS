@@ -9,10 +9,6 @@
  * Canonical for serverless (`api/*`). Re-exported from `src/constants/withdrawnArticleIds.ts`.
  */
 export const WITHDRAWN_ARTICLE_IDS: readonly string[] = [
-  '1.3.4_ShurabaMentality',
-  '1.3.5_ResultsAreEverything',
-  '1.3.6_BlessingAndAdmonition',
-  '2.2.4_LogicalPresentation4',
   '2.3.1_AnalogyThinking1',
   '2.3.2_AnalogyThinking2',
   '2.3.3_AnalogyThinking3',

@@ -43,7 +43,7 @@ describe('api/sitemap.xml handler', () => {
     expect(headers['content-type']).toContain('application/xml');
     expect(body).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>/);
     expect(body).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
-    expect(body).not.toContain('/articles/logical-presentation-4');
+    expect(body).not.toContain('/articles/analogy-thinking-1');
   });
 
   it('returns 405 for POST', async () => {
