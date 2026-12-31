@@ -787,7 +787,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
     isoWeek: '2027-W01',
     seriesTitle: '心構え＋学科再掲＋航法実技',
     intro:
-      '今週は日曜に７つの習慣「主体性」の再掲。水はキャブレター・ミクスチャーの再掲。金は航法実技第2話（風力三角形）の案内。',
+      '新年あけましておめでとうございます。旧年中は FlightAcademy をご覧いただき、ありがとうございました。本年もよろしくお願いいたします。元日には航法実技の新シリーズが始まりました。今週は日曜に７つの習慣「主体性」の再掲、水曜にキャブレター・ミクスチャーの再掲、金曜に航法実技第2話（風力三角形）をお届けします。',
     articles: [
       {
         id: '1.1.1_UnconsciousSuccess',
@@ -803,7 +803,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         publishDate: '2026-01-28',
         announceDate: '2027-01-06',
         syncPublish: false,
-        title: '【航空工学】エンジンのシェフ「キャブレター」 ～ハイボールの黄金比とアイシング～',
+        title: '【航空工学】キャブレターと混合気 ～ベンチュリの霧化、高高度のリーニング、アイシング～',
         slug: '/articles/ppl-1-2-5-carburetor-mixture',
         hook: '空気と燃料の黄金比を外すとエンジンは止まる。リーン操作とキャブ・アイシングの恐怖を見抜け。',
       },
