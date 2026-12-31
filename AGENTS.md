@@ -1,119 +1,59 @@
-# AGENTS.md — FlightAcademyTsx
+# AGENTS.md — FlightEMS
 
-> Cursor / Codex / CLI 共有のエージェント前提（要約）。詳細は `.cursor/rules`・`.cursor/skills`・`docs/`・必要時 `DESIGN.md` に委譲。
+Antigravity と Cursor の共通の開発ルール。承認者はリポジトリのオーナー（以下、上様）。
 
-## 参照の優先順位
+## 最初に読むファイル
 
-1. **UI** → `DESIGN.md`
-2. **手順・チェックリスト** → `.cursor/skills/*/SKILL.md`
-3. **隔離した専門作業** → `.cursor/agents/*.md`
-4. **パス別・条件付き制約** → `.cursor/rules/*.mdc`
+- 作業前に [core-project.mdc](.cursor/rules/core-project.mdc) を読む。Antigravity でも、該当する [.cursor/rules/](.cursor/rules/) と [.cursor/skills/](.cursor/skills/) の手順を自分で開いて従う。
+- 記事：[mdx-article-guide.mdc](.cursor/rules/mdx-article-guide.mdc)、[05_Content_Pipeline.md](docs/05_Content_Pipeline.md)、[supabase-article-registration.mdc](.cursor/rules/supabase-article-registration.mdc)
+- 航空計算：[aviation.mdc](.cursor/rules/aviation.mdc)。UI：[ui-design.mdc](.cursor/rules/ui-design.mdc)。画像・生成物：[generated-and-binary-assets.mdc](.cursor/rules/generated-and-binary-assets.mdc)。コミット：[git-conventions.mdc](.cursor/rules/git-conventions.mdc)。文書の更新：[docs-sync.mdc](.cursor/rules/docs-sync.mdc)
+- 環境構築と構成：[README.md](README.md)、[docs/README.md](docs/README.md)、[docs/FOLDER_STRUCTURE.md](docs/FOLDER_STRUCTURE.md)。実行場所の分担：[docs/ops/Work_Allocation.md](docs/ops/Work_Allocation.md)。変更を避ける既存機能：[docs/Closed_Sprints.md](docs/Closed_Sprints.md)
+- 参照先が承認・本番操作について本書と食い違う場合は、本書の厳しい方に従う。その他の食い違いは止めて確認する。
 
-## コスト運用（Cursor）
+## 承認と Git
 
-- 日常: **Composer** または **Grok**（Cursor Models 枠で選べる最新版。版番号はここに固定しない）
-- 難設計・法規・航空安全の難問のみ frontier（Other Models）を明示切替
-- 調査は Ask、編集が固まったら Agent。単純な1ファイル修正はサブエージェント不要
+- `main` へ直接 push しない。記事もコードも作業ブランチで変更し、必ず PR を通す。
+- 上様の明示的な承認なしに PR をマージしない。実装担当のエージェントは PR 作成までとし、承認された head と異なる状態ではマージしない。`--admin` で保護を回避しない。
+- 承認なしに本番 Supabase へ書き込まない。SQL、マイグレーション、関数デプロイ、DB・Storage への書き込み、本番 cron の手動実行が対象。登録手順のスキルやスクリプトを使う場合も同じ。
+- 検証はローカルまたは Preview で行い、接続先が本番なら読み取りだけにする。本番へ手動デプロイしない。メールなどの外部送信、データの削除・上書き、有料サービスの利用は上様の承認後に行う。
+- `vercel.json`、`gungi/golden-tests/`、`src/data/aircraftPresets.ts` は上様の承認なしに変更しない。`golden-change-approved` ラベルをエージェントが付けない。
 
-## 実行場所と MCP
+## 秘密情報と報告
 
-分担の正本: [`docs/ops/Work_Allocation.md`](docs/ops/Work_Allocation.md)
+- キー、トークン、パスワード、認証情報の JSON、Webhook URL の値を、チャット、ログ、ファイル、コミット、PR に書かない。必要なときは環境変数名や置き場所の名前だけを書く。
+- 数値を作らない。分からないものは「不明」と書く。実行していない確認や測っていない結果を、確認済み・成功として報告しない。
 
-| 場所 | 使える MCP・前提 | やること |
-|------|------------------|----------|
-| **Cloud Agent（Cursor Project）** | Supabase / Vercel / GitHub / Sentry などダッシュボード連携の MCP。秘密は Cloud Agents > Secrets | 実装、PR、SQL、MDX 確定稿。マージはユーザーの明示時のみ |
-| **ローカル Cursor（Desktop）** | Global `mcp.json` の Obsidian MCP、GA4 MCP（ローカル SA / ADC） | 土曜 Ingest・日曜 Editorial、Desktop での pull |
-| **GrokBot（家老・斥候）** | GitHub（Issue / PR / Checks の読み取りとラベル・Issue 操作）、Slack `#fa-gungi`、Cursor クラウドエージェント起動 | `gungi-task` Issue の起票と進行管理、三振管理、法令・通達の巡回。コード・SQL・マージはしない |
+## PR 本文への追記
 
-- クラウドから Obsidian の Vault は見えない。クリップや Ideas を捏造せず、ローカル Editorial の結果だけを前提にする。
-- **廃止（2026-11-10）**: 旧 GA4 週次 Slack 承認パイプラインは撤去済み。週次 GA4 報告は **My将軍** が担当する。
-- MCP の設定手順は [`docs/Cursor_MCP_Setup.md`](docs/Cursor_MCP_Setup.md)。
+- 既存テストを削除・skip した、または期待値を変えた場合は、その対象と理由を書く。
+- 認証、権限、RLS、Storage の公開設定、本番 SQL に触れる場合は、実装とは別に確認した「誰が何を読めるか」を書く。
+- 本番 SQL やデータ移行の案には、実行前の件数、実行後の期待件数、件数が合わないときの取り消し・切り戻し方法を添える。
+- 依存パッケージを追加・更新する場合は、Dependabot アラートの増減を書く。
+- 画面遷移や Provider を変えた場合は、Preview で該当ページが開くことを確かめてから報告する。
 
-## プロジェクト概要
+## 記事の公開日と画像
 
-PPL/CPL 向け学習コンテンツとフライトプランニングの **React + Vite** アプリ。信頼性（学習・計画データ）と既存パターンとの一貫性を優先。
+- 日付は JST の `YYYY-MM-DD`。MDX の `meta.publishedAt` と [`api/_lib/articlePublishSchedule.ts`](api/_lib/articlePublishSchedule.ts) の `publishDate` を一致させる。配信表の `id` は MDX のファイル名（拡張子なし）、`slug` は `/articles/{slug}`。
+- `announceDate` はメールでの案内日。省略時は `publishDate`。再掲などで案内日だけを変えるときは、公開日を変えない。
+- `syncPublish` が省略または `true` の行は、日次 cron が `publishDate` 到来後に DB の `is_published` を `true`、到来前なら `false` にする。`false` の行は cron が DB を変更しないため、新規記事の DB 登録・公開を SQL 案として分けて用意する。
+- 画像の追加など公開日と関係のない変更では、公開日と配信表を変えない。配信の運用は [05_Content_Pipeline.md](docs/05_Content_Pipeline.md) と [article-publish-check](.cursor/skills/article-publish-check/SKILL.md) に従う。
+- `npm run build` は MDX の slug と `publishedAt` などから [`api/_generated/sitemapArticleManifest.json`](api/_generated/sitemapArticleManifest.json) を再生成する。手で編集せず、記事の追加・slug・公開日の変更後はビルドし、生成された差分を同じ PR に含める。配信表の `announceDate` は sitemap に影響しない。
+- 新しいヒーロー画像は 1200×630 の JPEG、文字なしとし、`public/images/ContentImages/{slug}.jpg` に置く。`{slug}` は MDX の `meta.slug` から先頭の `/articles/` を除いたもの。
+- `meta.heroImage` には `https://flight-lms.vercel.app/images/ContentImages/{slug}.jpg` を指定する。現状、この指定は OGP などに使われ、記事本文には表示されない。既存画像を無断で上書きしない。
 
-## 技術スタック（要約）
+## 実装時に維持する制約
 
-- Vite 5 + React 18 + TypeScript（strict）+ Tailwind CSS
-- react-router-dom / Supabase / Vitest + Playwright
-- MDX（`remark-gfm`、`remark-math` + KaTeX）— `src/content/lessons` 等
+- 日時の表示には `timeZone` を指定する（[`src/utils/flightTime.ts`](src/utils/flightTime.ts)）。
+- planning の地形余裕で赤にするのは、計画高度と地形の差が負の区間だけ（[`routeClearanceSegments.test.ts`](src/__tests__/planning/routeClearanceSegments.test.ts)）。
+- 取り下げ記事の事前生成 HTML は作らない（[`prerenderArticlesPlugin.test.ts`](src/__tests__/vite/prerenderArticlesPlugin.test.ts)）。
 
-## よく使うコマンド
+## 確認コマンド
 
-```bash
-npm run dev          # Vite 開発サーバー
-npm run build        # 本番ビルド（prebuild で public docs 同期）
-npm run lint         # ESLint
-npm run test         # Vitest（ウォッチ）
-npm run test:run     # Vitest 単発
-npm run test:e2e     # Playwright
-npm run test:golden  # ゴールデン（gungi/golden-tests）
-npm run type-check   # tsc -b
-```
+CI の定義は [.github/workflows/mekiki-ci.yml](.github/workflows/mekiki-ci.yml)、スクリプトは [package.json](package.json)。依存関係は CI と同じ `npm ci` で入れる。
 
-## ディレクトリ
-
-| パス | 役割 |
-|------|------|
-| `src/` | アプリ本体・MDX |
-| `api/` | Vercel Serverless |
-| `public/` | 静的配信（`public/docs` は同期のみ・手編集しない） |
-| `docs/` | 仕様・運用の正本 |
-| `scripts/` | SQL・取込・同期スクリプト |
-| `e2e/` | Playwright |
-| `vite/` | Vite プラグイン |
-
-詳細: [`docs/FOLDER_STRUCTURE.md`](docs/FOLDER_STRUCTURE.md)、[`docs/Component_Structure_Guide.md`](docs/Component_Structure_Guide.md)
-
-## 不変制約（要約）
-
-常時ルール: [`.cursor/rules/core-project.mdc`](.cursor/rules/core-project.mdc)  
-（日本語応答、版変更・UI 無断変更禁止、秘密情報は `.env.local`、`any` 多用禁止）
-
-## 再発防止ルール表
-
-| ルール | 強制する仕組み |
-|--------|----------------|
-| MDX の `**太字**` は「」『』（）の隣でもそのまま書く（`<strong>` への手置換は不要） | `vite/mdxPipeline.ts`（`remark-cjk-friendly`）＋ `vite/mdxPipeline.test.ts` |
-| 日時・時刻の表示は `timeZone` を必ず指定する（端末のタイムゾーンに任せない） | ESLint `no-restricted-syntax`（`eslint.config.js`）。エラーメッセージが `JST_TIME_ZONE` / `formatJstWallClockTime()`（`src/utils/flightTime.ts`）を案内する |
-| planning の地形余裕の「赤」は差（計画高度 − 地形）がマイナスの区間だけ。しきい値ボタンは断面図の目安線専用 | 型：`splitRouteTerrainProfileByNegativeClearance(profile)` だけが赤を判定し、しきい値の引数がない（渡すと tsc エラー）＋ `src/__tests__/planning/routeClearanceSegments.test.ts` |
-| 取り下げ記事（`WITHDRAWN_ARTICLE_IDS`）には、記事名でも slug でも事前生成 HTML（`dist/articles/*`）を作らない | `src/__tests__/vite/prerenderArticlesPlugin.test.ts`（本物の `prerenderArticlesPlugin` を一時フォルダで動かして出力を確かめる） |
-
-## ワークフロー
-
-1. 大きな仕様/UI/DB/機能変更 → Skill [`docs-sync`](.cursor/skills/docs-sync/SKILL.md)
-2. レッスン MDX → [`.cursor/rules/mdx-article-guide.mdc`](.cursor/rules/mdx-article-guide.mdc)（必要なら agent `mdx-content`）。精緻化時の **脱AI臭診断のみ** → Skill [`mdx-ai-smell-inspect`](.cursor/skills/mdx-ai-smell-inspect/SKILL.md)（upstream [`tools/natural-japanese`](tools/natural-japanese)；全文リライト禁止）
-3. `learning_contents` 登録 → Skill [`learning-contents-registration`](.cursor/skills/learning-contents-registration/SKILL.md)
-4. コミットメッセージ → Skill [`git-commit-en`](.cursor/skills/git-commit-en/SKILL.md)（英語・Conventional Commits）
-4.5. `gungi-task` Issue からの作業 → Issue の受入条件と `.cursor/rules/aviation.mdc` に従い Draft PR（本文に `Closes #N`）。`gungi/golden-tests/` の期待値は変更しない（`golden-change-approved` はユーザーのみ）。仕様 [`gungi/SPEC.md`](gungi/SPEC.md)
-5. 週末クリップ整理／週次発信弧 → Skill [`weekend-ingest`](.cursor/skills/weekend-ingest/SKILL.md) / [`weekend-editorial`](.cursor/skills/weekend-editorial/SKILL.md)（正本 [`docs/ops/Weekend_Content_Pipeline.md`](docs/ops/Weekend_Content_Pipeline.md)）。**Skill＝手順、Context＝その週の材料**。公式 Obsidian スキルの丸設置はしない（うちのルールはフォルダ契約）
-6. 週次記事メール文案 → Skill [`weekly-article-digest`](.cursor/skills/weekly-article-digest/SKILL.md)（送信は明示時のみ）
-7. 記事ドリップ公開確認 → Skill [`article-publish-check`](.cursor/skills/article-publish-check/SKILL.md)
-8. **廃止（2026-11-10）**: 火曜の旧 GA4+Slack 週次テレメトリ CI は撤去。履歴とボードは [`docs/ops/Weekly_Telemetry_Review.md`](docs/ops/Weekly_Telemetry_Review.md)。新運用の週次 GA4 は **My将軍**。
-
-## サブエージェント / Skills
-
-| 用途 | 使うもの |
-|------|----------|
-| 構造化・深掘り（必要時） | Rule `deep-analysis`（Agent Decide）+ agent `deep-analysis` |
-| MDX ペルソナ執筆 | agent `mdx-content` |
-| MDX 脱AI臭の検査（診断のみ） | Skill `mdx-ai-smell-inspect` |
-| フライトプラン手順レビュー | Skill `flight-plan-review` |
-| 航空安全の隔離監査 | agent `aviation-safety-review` |
-| 完了検証（テスト・抜け漏れ） | agent `verifier` |
-| 土曜 Ingest / 日曜 Editorial | `weekend-ingest` / `weekend-editorial` |
-| 週次 digest 文案 / 公開確認 | `weekly-article-digest` / `article-publish-check` |
-
-組み込み Explore / Bash / Browser は設定不要（ノイズ隔離用）。
-
-危険なシェル（`main`/`master` への force-push 等）は [`.cursor/hooks.json`](.cursor/hooks.json) で拒否。
-
-## 関連ドキュメント
-
-- [DESIGN.md](DESIGN.md)
-- [docs/README.md](docs/README.md)
-- [docs/Product_North_Star_and_GTM.md](docs/Product_North_Star_and_GTM.md)（§0 が現行の段階）
-- [docs/01_Current_Status_and_Roadmap.md](docs/01_Current_Status_and_Roadmap.md)
-- [docs/ops/Work_Allocation.md](docs/ops/Work_Allocation.md)
-- [docs/Cursor_MCP_Setup.md](docs/Cursor_MCP_Setup.md)
+- `inspect` の主な確認：`npm run type-check`、`npm run lint`、`npm run test:run`、`npm run test:golden`、`npm run build`
+- ビルド後：`npm run check:spiral-dev-bundle`、`npm run check:site-origin`。Cesium に関わる変更は `npm run check:cesium-cdn`
+- 記事・配信表の変更は、単体テストに含まれる `src/__tests__/api/articlePublishSchedule.test.ts` で日付の一致を確認する。
+- `npm run test:run` は `src/utils/__golden__/` を除外する。ゴールデンテストは別に実行する。
+- `golden-guard` は PR 上の CI ジョブで、`gungi/golden-tests/` の変更と承認ラベルを調べる。
+- E2E は `npm run test:e2e`。CI では PR への `run-e2e` ラベルまたは手動実行で動き、失敗しても CI 全体を止めないため、結果を個別に確認する。
