@@ -5,8 +5,9 @@ import {
   listArticlesForPublishSync,
   listScheduledArticles,
   WEEKLY_ARTICLE_DIGESTS,
+  WEEKLY_DIGEST_HOOK_REWRITE_FROM_ISO_WEEK,
 } from '../../../api/_lib/articlePublishSchedule';
-import { getJstWeekday } from '../../../api/_lib/cohortWeek';
+import { getJstWeekday, getNextIsoWeekJst } from '../../../api/_lib/cohortWeek';
 import { isWithdrawnArticle } from '../../constants/withdrawnArticleIds';
 
 const W41_PLUS_WEEKS = ['2026-W41', '2026-W42', '2026-W43', '2026-W44', '2026-W45', '2026-W46'];
@@ -31,7 +32,59 @@ function mentalityArticleIds(): Set<string> {
   );
 }
 
+const FROZEN_2027_W01_HOOKS: Record<string, string> = {
+  '1.1.1_UnconsciousSuccess': '関心の輪と影響の輪を、太宰府の左遷で噛み砕く。',
+  'PPL-1-2-5_CarburetorMixture':
+    '空気と燃料の黄金比を外すとエンジンは止まる。リーン操作とキャブ・アイシングの恐怖を見抜け。',
+  'NAV-1-2_wind-triangle':
+    '機体・風・航跡の三本矢。横風には機首を風上へ向けてコースを保て。',
+};
+
+function sundayJstSendDateForDigestIsoWeek(isoWeek: string): string {
+  for (
+    let t = Date.parse('2026-12-20T08:00:00+09:00');
+    t <= Date.parse('2027-06-15T08:00:00+09:00');
+    t += 86400000
+  ) {
+    const day = new Date(t);
+    if (getJstWeekday(day) !== 0) continue;
+    if (getNextIsoWeekJst(day) !== isoWeek) continue;
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo' }).format(day);
+  }
+  throw new Error(`no Sunday send date for ${isoWeek}`);
+}
+
 describe('api/lib/articlePublishSchedule', () => {
+  it('anchors hook rewrite from 2027-W02 (Sunday send 2027-01-10 JST)', () => {
+    expect(WEEKLY_DIGEST_HOOK_REWRITE_FROM_ISO_WEEK).toBe('2027-W02');
+    expect(sundayJstSendDateForDigestIsoWeek('2027-W02')).toBe('2027-01-10');
+    expect(sundayJstSendDateForDigestIsoWeek('2027-W22')).toBe('2027-05-30');
+  });
+
+  it('keeps 2027-W01 digest hooks frozen for the 2027-01-03 New Year send', () => {
+    const digest = WEEKLY_ARTICLE_DIGESTS['2027-W01'];
+    expect(digest).toBeDefined();
+    for (const article of digest!.articles) {
+      expect(article.hook).toBe(FROZEN_2027_W01_HOOKS[article.id]);
+    }
+  });
+
+  it('uses 60–90 character hooks from 2027-W02 through 2027-W22', () => {
+    const weeks = Object.keys(WEEKLY_ARTICLE_DIGESTS)
+      .filter((w) => w >= WEEKLY_DIGEST_HOOK_REWRITE_FROM_ISO_WEEK && w <= '2027-W22')
+      .sort();
+    expect(weeks.length).toBe(21);
+    for (const week of weeks) {
+      for (const article of WEEKLY_ARTICLE_DIGESTS[week].articles) {
+        const len = article.hook.length;
+        expect(len, `${week} ${article.id}`).toBeGreaterThanOrEqual(60);
+        expect(len, `${week} ${article.id}`).toBeLessThanOrEqual(90);
+        expect(article.hook, `${week} ${article.id}`).toMatch(/^パイロット志望の初心者向け。|^T-4前期課程の学生向け。|^T-4を修了した学生向け。/);
+        expect(article.hook).not.toMatch(/あんさん|そなた|しろ。|ばい。/);
+      }
+    }
+  });
+
   it('keeps publishDate in sync with MDX meta.publishedAt for every scheduled id', () => {
     const metas = collectArticleMetas();
     const byFilename = new Map(metas.map((entry) => [entry.filename, entry.meta]));

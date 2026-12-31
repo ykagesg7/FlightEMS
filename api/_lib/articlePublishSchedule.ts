@@ -9,6 +9,7 @@
  *   W45–W48 完成済み8本（上様承認 2026-11-01）は即公開（publishedAt＝2026-11-01・syncPublish:false・announceDate＝旧ドリップ日）。
  *   即公開の新記事は publishedAt＝マージ日 + syncPublish:false + announceDate（メール曜日）。L1-Q4-2=W49。
  *   未執筆（IF/NAV/NIGHT/IFF）・12/25・1/1 は未決のまま docs。
+ * Weekly digest `hook` rewrite (60–90字・〈誰〉向け型): effective **2027-W02** onward (Sunday send **2027-01-10** JST). **2027-W01** hooks are frozen (2027-01-03 send).
  * Sunday mentality slots need Editorial approval; omit from schedule until approved.
  * Digest still anchors on Sunday.
  * Stock unpublished IDs until listed here; cron only flips IDs with syncPublish !== false.
@@ -39,6 +40,9 @@ export interface WeeklyArticleDigest {
   productNoteTitle?: string;
   productNote?: string;
 }
+
+/** First ISO week whose digest hooks use the 60–90字「〈誰〉向け」型 (2027-01-10 JST Sunday send). */
+export const WEEKLY_DIGEST_HOOK_REWRITE_FROM_ISO_WEEK = '2027-W02';
 
 export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
   '2026-W32': {
@@ -831,7 +835,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【メンタリティー】戦闘機乗りの心構え３～Debriefing Mentality～',
         slug: '/articles/debriefing-mentality',
-        hook: 'デブリーフィングは裁きの場じゃない。失敗を次の成長の材料に変え、主演兼・監督の立ち位置で学習を速くする。',
+        hook: 'パイロット志望の初心者向け。デブリーフィングを裁きの場にせず、失敗を次の成長の材料に変え、主演兼監督の立ち位置で学ぶ考え方がわかります。デブリーフィング。',
       },
       {
         id: 'PPL-1-2-6_IgnitionMagneto',
@@ -840,7 +844,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【航空工学】孤高の点火屋「マグネトー」 ～バッテリー不要の火花と二刀流～',
         slug: '/articles/ppl-1-2-6-ignition-magneto',
-        hook: 'バッテリーが死んでも火花は止まらん。マグ・チェックで二刀流の利きを確かめろ。',
+        hook: 'パイロット志望の初心者向け。マグネトー（磁石発電機）による二重点火の仕組みと、マグ・チェックで点火系の利きを確認する方法がわかります。点火。',
       },
       {
         id: 'NAV-1-3_FlightPlanning',
@@ -849,7 +853,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】航法第3話：飛行計画を数字で閉じる',
         slug: '/articles/nav-1-3-flight-planning',
-        hook: '行き当たりばったりは空で詰む。ETAと燃料を飛ぶ前に数字で閉じろ。',
+        hook: 'T-4前期課程の学生向け。消費燃料と予備燃料を分け、代替の選択や引き返す境界線まで含めて、飛ぶ前に飛行計画を数字で閉じる方法がわかります。航法。',
       },
     ],
   },
@@ -866,7 +870,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【７つの習慣】その２、道真公と学ぶ「終わりを思い描く」',
         slug: '/articles/end-with-future',
-        hook: '終わりの絵を先に持て。灯台の光を見失わぬこと。',
+        hook: 'パイロット志望の初心者向け。道真公とともに、行き先の絵図を先に持ち、日々の訓練を終わりから逆算した一歩に変える考え方がわかります。逆算。',
       },
       {
         id: 'PPL-1-2-7_LubricationCooling',
@@ -875,7 +879,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【航空工学】エンジンの血液「オイルと冷却」 ～粘度・油圧計とショッククーリング～',
         slug: '/articles/ppl-1-2-7-lubrication-cooling',
-        hook: '油圧と油温はエンジンの血圧。急降下のショッククーリングで凍らせんな。',
+        hook: 'パイロット志望の初心者向け。エンジンオイルの役割、粘度と油圧計・油温計の読み方、急降下時のショッククーリングの原理がわかります。潤滑。',
       },
       {
         id: 'NAV-1-4_Pilotage_PositionFix',
@@ -884,7 +888,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】航法第4話：地文と機位確認の実技',
         slug: '/articles/nav-1-4-pilotage-position-fix',
-        hook: '外から地図を探すな。地図から地上へ照合し、1分以内にコースを直せ。',
+        hook: 'T-4前期課程の学生向け。地図から地上へ照合する鉄則、通過時刻の許容と修正・コース復帰まで、機位確認の実技がわかります。機位確認。',
       },
     ],
   },
@@ -901,7 +905,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【７つの習慣】その４、道真公と学ぶ「Win-Winを考える」',
         slug: '/articles/win-win-thinking',
-        hook: '同期を蹴落とす目は捨てろ。編隊の公的成功へ。',
+        hook: 'パイロット志望の初心者向け。Win-Lose（ウィンルーズ）を越え、同期との絆から編隊の公的成功へ進むWin-Win（ウィンウィン）の考え方がわかります。Win-Win。',
       },
       {
         id: 'PPL-1-2-8_FuelSystemVaporLock',
@@ -910,7 +914,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【航空工学】燃料系とベーパー・ロック：夏のデッキでエンジンが黙る理由',
         slug: '/articles/ppl-1-2-8-fuel-system-vapor-lock',
-        hook: '管路で燃料が蒸気になるとエンジンは黙る。ベーパー・ロックの条件を見抜け。',
+        hook: 'パイロット志望の初心者向け。燃料が管路で蒸発するベーパー・ロック（蒸気閉塞）の発生条件と、対策の原理を整理できます。燃料系。',
       },
       {
         id: 'NAV-1-5_RadioNavigation',
@@ -919,7 +923,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】航法第5話：無線航法の線を引け',
         slug: '/articles/nav-1-5-radio-navigation',
-        hook: '景色が消えても電波は道を描く。TACANの位置線を交差させろ。',
+        hook: 'T-4前期課程の学生向け。TACAN（タカン）とHSI（エイチエスアイ）で位置線を交差させ、予定の線に乗せて飛ぶ無線航法の実技がわかります。無線航法。',
       },
     ],
   },
@@ -936,7 +940,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【７つの習慣】その３、道真公と学ぶ「最優先事項を優先する」',
         slug: '/articles/prioritizing-most-important',
-        hook: '重要と緊急を見極めろ。第2領域に操縦桿を置け。',
+        hook: 'パイロット志望の初心者向け。緊急ではないが重要な第Ⅱ領域へ朝いちばんに時間を投資する並べ方が、道真公の解説でわかります。優先順位。',
       },
       {
         id: 'PPL-1-2-9_TScanInstrumentScan',
@@ -945,7 +949,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【航空工学】T スキャンと計器監視：パイロットの「視線の型」を作る',
         slug: '/articles/ppl-1-2-9-t-scan-instrument-scan',
-        hook: '姿勢・針路・高度・速度。Tの字の視線が止まると錯覚が忍び寄る。',
+        hook: 'パイロット志望の初心者向け。姿勢・針路・高度・対気速度を周期的に拾うTスキャン（ティースキャン）の視線移動の型がわかります。計器監視。',
       },
       {
         id: 'NAV-1-6_Airspace_VFRNavigation',
@@ -954,7 +958,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】航法第6話：空域と VFR 航法の締め',
         slug: '/articles/nav-1-6-airspace-vfr-navigation',
-        hook: '制限空域を避けた経路と VFR の見張り。六話で航法を一本に繋げ。',
+        hook: 'T-4前期課程の学生向け。制限空域を避ける経路設計とVFR（ヴィーエフアール）の見張り責任を押さえ、航法シリーズを一本に繋げられます。航法。',
       },
     ],
   },
@@ -970,7 +974,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         announceDate: '2027-02-07',
         title: '【７つの習慣】その５、道真公と学ぶ「まず理解に徹し、そして理解される」',
         slug: '/articles/seek-first-to-understand',
-        hook: '傾聴と確認から伝達へ。まず相手を理解することから始めろ。',
+        hook: 'パイロット志望の初心者向け。傾聴と確認から伝達へ進む、まず理解に徹してから理解される第５の習慣の考え方がわかります。傾聴。',
       },
       {
         id: 'PPL-3-1-1_EarthCoordinatesAndTime',
@@ -979,7 +983,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【空中航法】地球・座標・時間：プロッターを捨てる「緯度1分＝1海里」のハック術',
         slug: '/articles/ppl-3-1-1-earth-coordinates-and-time',
-        hook: '緯度1分＝1海里。地図の端の目盛りと世界共通時（UTC）を押さえろ。',
+        hook: 'パイロット志望の初心者向け。地図端の緯度1分＝1海里（NM）の読み取りと、世界共通時（UTC）の扱いがわかります。座標。',
       },
       {
         id: 'IF-2-1_ApproachOverview_Chart',
@@ -988,7 +992,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】応用計器第1話：計器進入の全体地図とチャート読解',
         slug: '/articles/if-2-1-approach-overview-chart',
-        hook: '計器進入は到着から着陸・復行まで一つの地図。チャートの平面図と断面図を読み解け。',
+        hook: 'T-4前期課程の学生向け。計器進入の区間のつながりと、TACAN・PARを主軸にRNP進入との違いを押さえ、チャートの読み方が整理できます。計器進入。',
       },
     ],
   },
@@ -1004,7 +1008,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         announceDate: '2027-02-14',
         title: '【７つの習慣】その６、道真公と学ぶ「シナジーを創り出す」',
         slug: '/articles/synergize',
-        hook: '違いを恐れて一人で正解を抱え込むな。違いを噛み合わせ、１＋１を２で終わらせるな。',
+        hook: 'パイロット志望の初心者向け。違いを恐れて一人で抱え込まず、同じゴールへ噛み合わせてシナジーを創る考え方がわかります。シナジー。',
       },
       {
         id: 'PPL-3-1-2_NavigationElementsAndAltitude',
@@ -1013,7 +1017,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【空中航法】航法要素と高度：向き・速度・高さの「三兄弟」と暗算の極意',
         slug: '/articles/ppl-3-1-2-navigation-elements-and-altitude',
-        hook: '針路と航跡、IAS/TAS/GS、4つの高度。空の「三兄弟」の定義を整理しろ。',
+        hook: 'パイロット志望の初心者向け。針路と航跡、IAS・TAS・GS、四つの高度の定義とTAS/60の法則の考え方が整理できます。航法要素。',
       },
       {
         id: 'IF-2-2_Holding',
@@ -1022,7 +1026,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】応用計器第2話：ホールディング（Holding）の型',
         slug: '/articles/if-2-2-holding',
-        hook: '順番を待つあいだ、決められた保護空域に留まる型。入り方と風の補正を押さえろ。',
+        hook: 'T-4前期課程の学生向け。ホールディング（Holding）の入り方と風の補正、RNP（アールエヌピー）の待機との違いがわかります。待機。',
       },
     ],
   },
@@ -1039,7 +1043,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【メンタリティー】戦闘機乗りの心構え２～Wingman Mentality～',
         slug: '/articles/wingman-mentality',
-        hook: '一人で引き受ける覚悟の先に、仲間と背中を預け合う編隊の空がある。',
+        hook: 'パイロット志望の初心者向け。ウィングマン三箇条と、ただ従うだけではない本物の信頼の築き方が、道真の解説でわかります。ウィングマン。',
       },
       {
         id: 'PPL-3-1-3_AeronauticalChartsBasics',
@@ -1048,7 +1052,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【空中航法】航空図の基礎：地図の「暗号」と、Google Mapを使った3D地形ハック術',
         slug: '/articles/ppl-3-1-3-aeronautical-charts-basics',
-        hook: '丸い地球を平らな紙に広げる航空図。地上の鉄塔や滑走路長まで「地図の暗号」を読み解け。',
+        hook: 'パイロット志望の初心者向け。丸い地球を紙に広げるランベルト正角円錐図法と、鉄塔や滑走路長を読む航空図の記号がわかります。航空図。',
       },
       {
         id: 'IF-2-3_InitialIntermediate_Alignment',
@@ -1057,7 +1061,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】応用計器第3話：初期〜中間進入の整列',
         slug: '/articles/if-2-3-initial-intermediate-alignment',
-        hook: '最終進入の前に、向き・高度・速度を揃える。DME Arc と先行旋回の型を押さえろ。',
+        hook: 'T-4前期課程の学生向け。最終進入前に向き・高度・速度を揃えるDME（ディーエムイー）Arcと先行旋回の型、RNP整列との違いがわかります。整列。',
       },
     ],
   },
@@ -1074,7 +1078,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【７つの習慣】その７、道真公と学ぶ「刃を研ぐ」',
         slug: '/articles/sharpen-the-saw',
-        hook: '機体の点検はするのに、己のメンテを後回しにしとらんか。四つの刃を研げ。',
+        hook: 'パイロット志望の初心者向け。身体・知性・情緒・精神の四つの刃を研ぎ、長く飛び続ける操縦士の土台の考え方がわかります。刃を研ぐ。',
       },
       {
         id: 'PPL-3-1-4_WindTriangleAndFlightComputer',
@@ -1083,7 +1087,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【空中航法】風力三角形と航法計算：風を第三の矢印として足す暗算ハック',
         slug: '/articles/ppl-3-1-4-wind-triangle-and-flight-computer',
-        hook: '風に流される恐怖に、風を第三の矢印として足す。プロの暗算術を身につけろ。',
+        hook: 'パイロット志望の初心者向け。飛行中に使える暗算術「時計の文字盤の法則」で、風力三角形を扱う考え方がわかります。風三角形。',
       },
       {
         id: 'IF-2-4_Nonprecision_MDA',
@@ -1092,7 +1096,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】応用計器第4話：非精密進入とMDAの鉄則',
         slug: '/articles/if-2-4-nonprecision-mda',
-        hook: '横の誘導だけで、縦の降下は自分で管理する。MDA は越えてはならない硬い床たい。',
+        hook: 'T-4前期課程の学生向け。非精密進入でMDA（エムディーエー）を硬い床として守る鉄則と、段階降下・連続降下の違いが整理できます。非精密進入。',
       },
     ],
   },
@@ -1109,7 +1113,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【ビジョナリー・カンパニー】道真公と学ぶ「誰ば飛行機に乗せるか」',
         slug: '/articles/right-people-on-board',
-        hook: 'どこへ行くかより先に、誰と一緒に行くか。選ぶ側の眼力と、選ばれる側の心得を問え。',
+        hook: 'パイロット志望の初心者向け。どこへ行くかより先に誰と行くかを問い、選ぶ側の眼力と選ばれる側の心得を四つの宿題で学べます。チーム。',
       },
       {
         id: 'PPL-3-1-5_FlightPlanningBasics',
@@ -1118,7 +1122,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【空中航法】飛行計画の基礎：数字で「着けるか」を確認する、高解像度のフライトマネジメント',
         slug: '/articles/ppl-3-1-5-flight-planning-basics',
-        hook: 'フライトプランは書類仕事じゃない。時間・燃料・代替空港を一本のストーリーにまとめろ。',
+        hook: 'パイロット志望の初心者向け。時間・燃料・代替空港を一本のストーリーにまとめ、飛行前に計画を数字で閉じる考え方がわかります。飛行計画。',
       },
       {
         id: 'IF-2-5_Precision_DA',
@@ -1127,7 +1131,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】応用計器第5話：精密進入とDAの決断',
         slug: '/articles/if-2-5-precision-da',
-        hook: '縦の降下パスまで導かれる進入。DA で見えるなら降りる、見えなければ即座に復行たい。',
+        hook: 'T-4前期課程の学生向け。精密進入でDA（ディーエー）に着いた瞬間、見えるなら降り、見えなければ即復行する決断がわかります。精密進入。',
       },
     ],
   },
@@ -1144,7 +1148,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【GIVE&TAKE】その１、道真公と学ぶ「自己犠牲の罠」',
         slug: '/articles/give-and-take',
-        hook: '同期を手伝いすぎて燃え尽きるな。まず自分を満たしてから与えるギバーへ。',
+        hook: 'パイロット志望の初心者向け。自己犠牲のギバーと他者志向のギバーの違い、そして燃え尽きを防ぐ三つの策がわかります。ギバー。',
       },
       {
         id: 'PPL-3-2-1_PilotageAndPositionFix',
@@ -1153,7 +1157,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【空中航法】地文航法と機位確認：景色と地図を重ねる「センサーフュージョン」の極意',
         slug: '/articles/ppl-3-2-1-pilotage-and-position-fix',
-        hook: '目で見た景色を地図に重ねろ。複数の手がかりを組み合わせる機位確認の極意。',
+        hook: 'パイロット志望の初心者向け。地文航法（パイロッタージュ）の罠と、計器と脳内計算を組み合わせるセンサーフュージョン（結合）がわかります。地文航法。',
       },
       {
         id: 'IF-2-6_MissedApproach_Review',
@@ -1162,7 +1166,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】応用計器第6話：進入復行（Missed Approach）と計器飛行の総まとめ',
         slug: '/articles/if-2-6-missed-approach-review',
-        hook: '進入復行は失敗のやり直しではなく、正規の手順。見えなければ迷わず上昇せよ。',
+        hook: 'T-4前期課程の学生向け。進入復行（Missed Approach）を正規手順として実行し、「上昇はすぐ、旋回はMAPまで」の型が整理できます。進入復行。',
       },
     ],
   },
@@ -1179,7 +1183,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【GIVE&TAKE】その２、道真公と学ぶ「テイカー撃退の法」',
         slug: '/articles/give-and-take-2',
-        hook: '仲間の善意に乗じて奪うテイカーから、自分とチームの信頼を守れ。',
+        hook: 'パイロット志望の初心者向け。テイカーから自分とチームの信頼を守る三つの対処法と、無自覚のテイカーを省みる視点がわかります。テイカー。',
       },
       {
         id: 'PPL-3-2-2_RadioNavigationOverview',
@@ -1188,7 +1192,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【空中航法】無線航法の概要：電波で「線」を引く、見えない糸と「救いの灯り」',
         slug: '/articles/ppl-3-2-2-radio-navigation-overview',
-        hook: '雲の中で景色が見えなくなったら。VOR・DME・NDB・ILS、4つの無線標識の役割を飛行場面と結びつけろ。',
+        hook: 'パイロット志望の初心者向け。VOR・DME・NDB・ILSの四つの無線標識の役割を、飛行場面と結びつけて整理できます。無線航法。',
       },
       {
         id: 'NIGHT-1-1_NightVision',
@@ -1197,7 +1201,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】夜間飛行第1話：夜の目を作れ ～Night Adaptation / Airport Lights～',
         slug: '/articles/night-1-1-night-vision',
-        hook: '夜の空は昼の延長じゃなか。目を暗さに慣らし、見えにくいときは計器を信じ切れ。',
+        hook: 'T-4前期課程の学生向け。暗順応、コックピット灯火の抑え方、外が見えにくいときに計器を信じる夜間飛行の基本がわかります。夜間飛行。',
       },
     ],
   },
@@ -1214,7 +1218,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【悩みと考える】道真公と学ぶ「悩みと考える」',
         slug: '/articles/thinking-vs-worrying-master',
-        hook: '立ち止まって消耗する「悩む」と、未来の一手を創る「考える」は違う。',
+        hook: 'パイロット志望の初心者向け。消耗する「悩む」と未来の一手を創る「考える」の違い、針路を定める五つのヒントがわかります。思考。',
       },
       {
         id: 'PPL-3-3-1_VfrOperationsAndAirspace',
@@ -1223,7 +1227,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【空中航法】VFR 運航と空域：見えない地雷を避ける「目視と交信」のサバイバル術',
         slug: '/articles/ppl-3-3-1-vfr-operations-and-airspace',
-        hook: 'VFR は自己責任のフライト。最低気象条件の意味と、空域の境界線を押さえろ。',
+        hook: 'パイロット志望の初心者向け。VFR（ヴィーエフアール）の自己責任と、最低気象条件（VMC）や空域の境界線の意味がわかります。空域。',
       },
       {
         id: 'NIGHT-1-2_AirportLights_Taxi',
@@ -1232,7 +1236,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】夜間飛行第2話：飛行場灯火と地上経路',
         slug: '/articles/night-1-2-airport-lights-taxi',
-        hook: '夜の飛行場は灯火が道しるべ。中心線をたどり、暗順応を崩さず誤進入を防げ。',
+        hook: 'T-4前期課程の学生向け。滑走路灯・誘導路灯・進入灯の役割と、暗順応を崩さず滑走路誤進入を防ぐ夜間地上運用がわかります。灯火。',
       },
     ],
   },
@@ -1249,7 +1253,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【具体と抽象】道真公と学ぶ「具体と抽象」',
         slug: '/articles/concrete-abstract',
-        hook: '細かい指摘に溺れず、本質（抽象）を掴め。再び具体的な練習へ落とし込め。',
+        hook: 'パイロット志望の初心者向け。細かい指摘に溺れず本質を掴み、再び具体的な練習へ落とし込む具体と抽象の往復がわかります。抽象。',
       },
       {
         id: 'PPL-3-3-2_SpatialDisorientationBasics',
@@ -1258,7 +1262,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【空中航法】空間識失調の基礎：足元に死神が潜む「気づけないウソ」の恐怖',
         slug: '/articles/ppl-3-3-2-spatial-disorientation-basics',
-        hook: '自分の感覚が、平気でウソをつく。夜間や雲中の罠を知り、計器を信じ抜け。',
+        hook: 'パイロット志望の初心者向け。夜間や雲中（IMC）の空間識失調（バーティゴ）の罠と、計器を信じ抜く考え方がわかります。空間識失調。',
       },
       {
         id: 'NIGHT-1-3_NightTakeoff_Landing',
@@ -1267,7 +1271,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】夜間飛行第3話：夜間離着陸',
         slug: '/articles/night-1-3-night-takeoff-landing',
-        hook: '浮いた直後に外の手がかりが消える。すぐに計器のクロスチェックへ移り、滑走路全体の見え方で降りろ。',
+        hook: 'T-4前期課程の学生向け。離陸直後の計器クロスチェックと、滑走路全体の見え方で降りる夜間着陸の要領がわかります。夜間離着陸。',
       },
     ],
   },
@@ -1284,7 +1288,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【メンタリティー】戦闘機乗りの心構え～シングルシート・メンタリティ～',
         slug: '/articles/single-seat-mentality',
-        hook: '後席に教官がおっても、操縦席の最終責任は自分一人にある。',
+        hook: 'パイロット志望の初心者向け。後席に教官がいても操縦席の最終責任を負うシングルシート・メンタリティの考え方がわかります。責任。',
       },
       {
         id: 'PPL-1-1-1_TemperatureBasics',
@@ -1293,7 +1297,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【航空工学】なぜ空の温度は「華氏（℉）」なのか？ パイロットの暗算術',
         slug: '/articles/ppl-1-1-1-temperature-basics',
-        hook: '摂氏育ちを悩ませる華氏。なぜ必要なのか、どう一瞬で計算するのかを押さえろ。',
+        hook: 'パイロット志望の初心者向け。航空で華氏（℉）を使う理由と、コックピットで使える摂氏（℃）との換算の考え方がわかります。華氏。',
       },
       {
         id: 'NIGHT-1-4_NightEmergency_Lost',
@@ -1302,7 +1306,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】夜間飛行第4話：夜間の緊急・迷走',
         slug: '/articles/night-1-4-night-emergency-lost',
-        hook: '夜の緊急でも迷走でも、まず機体を安定させて計器を信じ切れ。',
+        hook: 'T-4前期課程の学生向け。夜の緊急や迷走で機体を安定させ計器を信じ、位置喪失時の3Csによる立て直しがわかります。夜間緊急。',
       },
     ],
   },
@@ -1319,7 +1323,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【ロジカル思考術】その１、天気図を「読む」な！「語れ」！！',
         slug: '/articles/logical-presentation-1',
-        hook: '天気図の数字を読み上げるだけでは伝わらん。事実と示唆を分け、自分の言葉で語れ。',
+        hook: 'パイロット志望の初心者向け。天気図の事実と示唆を分け、So what?とWhy so?で自分の言葉として語る力がわかります。ブリーフィング。',
       },
       {
         id: 'PPL-1-1-2_AirspeedBasics',
@@ -1328,7 +1332,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【航空工学】速度計は「嘘」をつく？ IAS（指示）とTAS（真）の決定的な違い',
         slug: '/articles/ppl-1-1-2-airspeed-basics',
-        hook: '速度計は嘘をつく？ IAS（指示）と TAS（真）の決定的な違いを押さえろ。',
+        hook: 'パイロット志望の初心者向け。IAS（指示空速）とTAS（真対気速度）の違いがなぜ生まれるのか、速度計の読み方がわかります。空速。',
       },
       {
         id: 'IFF-1_Range_HCA_AA',
@@ -1337,7 +1341,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】IFF第1話：距離と角を読め ～Range / HCA / AA～',
         slug: '/articles/iff-1-range-hca-aa',
-        hook: 'BFM の入口は、相手機との位置関係を距離と角度で正確に読むことたい。',
+        hook: 'T-4を修了した学生向け。BFM（ビーエフエム）の入口として、距離と角度で相手機との位置関係を読む見方を整理できます。位置関係。',
       },
     ],
   },
@@ -1354,7 +1358,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【ロジカル思考術】その２、「だから何？」でブリーフィングを制す！',
         slug: '/articles/logical-presentation-2',
-        hook: '結論だけでは説得力は生まれん。So what? と Why so? の往復で、思考の背骨を通せ。',
+        hook: 'パイロット志望の初心者向け。So what?で結論へ、Why so?で根拠へ下りる縦の論理で、思考の背骨を通す技術がわかります。縦の論理。',
       },
       {
         id: 'PPL-1-1-3_BernoulliPrinciple',
@@ -1363,7 +1367,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【航空工学】鉄の塊が浮く理由 ～ベルヌーイの定理と明太子の形～',
         slug: '/articles/ppl-1-1-3-bernoulli-principle',
-        hook: '風が速い場所は気圧が下がる。翼がなぜ空に吸い込まれるのかを押さえろ。',
+        hook: 'パイロット志望の初心者向け。ベルヌーイの定理から、風が速い場所で気圧が下がり翼に揚力が生まれる仕組みがわかります。揚力。',
       },
       {
         id: 'IFF-2_Pursuit_LOSR',
@@ -1372,7 +1376,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】IFF第2話：Pursuit / LOSR',
         slug: '/articles/iff-2-pursuit-losr',
-        hook: '機首を相手の前方・相手機・後方のどこへ向けるかで、距離と角度は変わる。',
+        hook: 'T-4を修了した学生向け。Lead・Pure・Lagの追従曲線と、見通し線の動き（LOSR）の読み方で、追従の判断が整理できます。追従。',
       },
     ],
   },
@@ -1389,7 +1393,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【ロジカル思考術】その３、道真公と学ぶ「横の論理」',
         slug: '/articles/logical-presentation-3',
-        hook: '項目のモレとダブりをなくせ。横の論理と MECE で、全体像を支えろ。',
+        hook: 'パイロット志望の初心者向け。項目のモレとダブりをなくす横の論理とMECE（ミーシー）で、網羅的な全体像の組み立てがわかります。横の論理。',
       },
       {
         id: 'PPL-1-1-4_DragBasics',
@@ -1398,7 +1402,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【航空工学】飛ぶための代償「抗力」 ～ごぼ天うどんと翼端渦～',
         slug: '/articles/ppl-1-1-4-drag-basics',
-        hook: '揚力の裏には必ず抗力がある。有害抗力と誘導抗力のバランスを押さえろ。',
+        hook: 'パイロット志望の初心者向け。有害抗力と誘導抗力の違いと、揚力を生む代わりに生じる抗力のバランスの仕組みがわかります。抗力。',
       },
       {
         id: 'IFF-3_TurnCircle_Energy',
@@ -1407,7 +1411,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】IFF第3話：Turn circle / Energy',
         slug: '/articles/iff-3-turn-circle-energy',
-        hook: '二つの旋回円の位置関係が BFM の足場。エネルギーを保つか、機首を向けるか。',
+        hook: 'T-4を修了した学生向け。二つの旋回円（Turn Circle）の位置関係と、エネルギーを保つか機首を向けるかの判断が整理できます。エネルギー。',
       },
     ],
   },
@@ -1424,7 +1428,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【メンタリティー】戦闘機乗りの心構え４～修羅場Mentality～',
         slug: '/articles/shuraba-mentality',
-        hook: 'パニックという魔物を飼いならす修羅場メンタリティーの構築法。',
+        hook: 'パイロット志望の初心者向け。パニックという魔物を飼いならし、修羅場でも判断を続けるメンタリティの構築の考え方がわかります。修羅場。',
       },
       {
         id: 'PPL-1-1-5_AxesStability',
@@ -1433,7 +1437,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【航空工学】飛行機の「三本の矢」 ～博多とりかわと三軸の動き～',
         slug: '/articles/ppl-1-1-5-axes-stability',
-        hook: 'ピッチ、ロール、ヨー。それぞれの動きを支配する三舵と、安定性の秘密を押さえろ。',
+        hook: 'パイロット志望の初心者向け。ピッチ・ロール・ヨーの三軸を動かすエルロン・エレベータ・ラダーと、安定性の仕組みがわかります。三軸。',
       },
       {
         id: 'IFF-4_ControlZone_AssessmentWindow',
@@ -1442,7 +1446,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】IFF第4話：Control Zone / Assessment Window',
         slug: '/articles/iff-4-control-zone-assessment-window',
-        hook: '相手の旋回円後方に築く足場Control Zoneと、キャノピー越しの視覚判断領域Assessment Windowの読み方を言葉で整理する。',
+        hook: 'T-4を修了した学生向け。コントロールゾーン（Control Zone）とアセスメントウィンドウ（Assessment Window）の読み方を言葉で整理できます。足場。',
       },
     ],
   },
@@ -1459,7 +1463,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【メンタリティー】戦闘機乗りの心構え５～結果がすべて～',
         slug: '/articles/results-are-everything',
-        hook: '決戦前夜、道真公が伝える勝者の資格。結果が全ての世界で勝つための唯一の方法。',
+        hook: 'パイロット志望の初心者向け。決戦前夜、道真公が語る勝者の資格と、結果が全ての世界で行動を積み重ねる考え方がわかります。勝者。',
       },
       {
         id: 'PPL-1-1-6_StallSpin',
@@ -1468,7 +1472,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【航空工学】死の領域「失速（Stall）」 ～ビールの泡と臨界迎角～',
         slug: '/articles/ppl-1-1-6-stall-spin',
-        hook: '失速はエンジン停止ではない。翼が空気を掴めなくなる境界、臨界迎角を押さえろ。',
+        hook: 'パイロット志望の初心者向け。失速（Stall）はエンジン停止ではなく、翼が空気を掴めなくなる臨界迎角の境界がわかります。失速。',
       },
       {
         id: 'IFF-5_OffensiveBFM',
@@ -1477,7 +1481,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】IFF第5話：Offensive BFM',
         slug: '/articles/iff-5-offensive-bfm',
-        hook: '攻める側から見た位置関係の読み方。パーチからの旋回円進入、Assessment Windowでの判断分岐、オーバーシュート回避の考え方を言葉で整理する。',
+        hook: 'T-4を修了した学生向け。攻撃側の位置関係の読み方、旋回円進入とアセスメントウィンドウでの判断、オーバーシュート回避が整理できます。攻撃。',
       },
     ],
   },
@@ -1494,7 +1498,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【メンタリティー】戦闘機乗りの心構え６～祝福と諫言～',
         slug: '/articles/blessing-and-admonition',
-        hook: 'ジェット機課程修了を祝福し、「慣れ」という悪魔と戦い続ける覚悟を説く。初心を忘れず、背負う翼の重みを知れ。',
+        hook: 'パイロット志望の初心者向け。ジェット機課程修了を祝福しつつ「慣れ」と戦い、背負う翼の重みを忘れない覚悟がわかります。初心。',
       },
       {
         id: 'PPL-1-1-8_PropellerBasics',
@@ -1503,7 +1507,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【航空工学】プロペラは「扇風機」にあらず ～糸島サイクリングと可変ピッチ～',
         slug: '/articles/ppl-1-1-8-propeller-basics',
-        hook: 'プロペラはなぜねじれているのか。固定ピッチと可変ピッチの違いを押さえろ。',
+        hook: 'パイロット志望の初心者向け。プロペラがねじれている理由と、固定ピッチ・可変ピッチの違いを自転車のギアに例えて理解できます。プロペラ。',
       },
       {
         id: 'IFF-6_DefensiveBFM',
@@ -1512,7 +1516,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【操縦】IFF第6話：Defensive BFM',
         slug: '/articles/iff-6-defensive-bfm',
-        hook: '守る側から見た位置関係の読み方。生き残りを最優先に、初動のブレイクターン、追従曲線の見極め、離脱と近接防御の考え方を言葉で整理する。',
+        hook: 'T-4を修了した学生向け。守り側の位置関係の読み方、生き残り優先のブレイクターンと離脱・近接防御の考え方を整理できます。防御。',
       },
     ],
   },
@@ -1529,7 +1533,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【ロジカル思考術】その４、道真公と学ぶ「ストーリー」を創る',
         slug: '/articles/logical-presentation-4',
-        hook: '縦と横の論理を聞き手の心に届く一つのストーリーへ組み立てる4ステップを、道真公が実践例とともに説く。',
+        hook: 'パイロット志望の初心者向け。縦と横の論理を聞き手に届く一つのストーリーへ組み立てる四つのステップがわかります。ストーリー。',
       },
       {
         id: 'PPL-1-1-9_FlightPerformance',
@@ -1538,7 +1542,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         syncPublish: false,
         title: '【航空工学】余剰馬力の美学：上昇と旋回のパフォーマンスを支配せよ',
         slug: '/articles/ppl-1-1-9-flight-performance',
-        hook: '上昇を決めるのはエンジンの余力。Vx/Vy の違いから旋回時の失速まで押さえろ。',
+        hook: 'パイロット志望の初心者向け。上昇と旋回のパフォーマンスについて、エンジンの余力とVx・Vy、旋回時の失速速度の計算が理解できます。上昇・旋回。',
       },
       {
         id: 'FMT-1-3_FingertipRoute',
@@ -1546,7 +1550,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
         announceDate: '2027-06-04',
         title: '【操縦】第3話：空中の居場所 ～FingertipとRoute～',
         slug: '/articles/fmt-1-3-fingertip-route',
-        hook: 'Fingertip と Route、二つの居場所。修正の速さを支配して PIO を防げ。',
+        hook: 'T-4前期課程の学生向け。FingertipとRouteの本質と、修正レートを支配してパイロット誘導振動（PIO）を防ぐ相対位置がわかります。編隊。',
       },
     ],
   },
