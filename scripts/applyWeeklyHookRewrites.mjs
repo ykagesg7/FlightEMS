@@ -1,6 +1,7 @@
-import fs from 'fs';
-import { WEEKLY_ARTICLE_DIGESTS } from '../api/_lib/articlePublishSchedule.ts';
+import fs from 'node:fs';
 import data from './data/weekly-hook-rewrites-2027-w03-w22.json' with { type: 'json' };
+
+const { WEEKLY_ARTICLE_DIGESTS } = await import('../api/_lib/articlePublishSchedule.ts');
 
 const path = './api/_lib/articlePublishSchedule.ts';
 let content = fs.readFileSync(path, 'utf8');

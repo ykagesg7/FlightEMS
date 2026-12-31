@@ -40,6 +40,25 @@ const FROZEN_2027_W01_HOOKS: Record<string, string> = {
     '機体・風・航跡の三本矢。横風には機首を風上へ向けてコースを保て。',
 };
 
+const ALLOWED_HOOK_OPENINGS = [
+  'パイロット志望の初心者向け。',
+  'これから空を目指す人に。',
+  '操縦士を志す初学者へ。',
+  '学科を始めたばかりの方向け。',
+  'パイロットを目指す一歩目に。',
+  'T-4前期課程の学生向け。',
+  'T-4で基本操縦を学ぶ人へ。',
+  'T-4前期の課程中の方に。',
+  'T-4を修了した学生向け。',
+  'T-4修了後に戦闘機動へ進む人へ。',
+] as const;
+
+function hookOpeningLine(hook: string): string {
+  const i = hook.indexOf('。');
+  expect(i, hook).toBeGreaterThan(0);
+  return hook.slice(0, i + 1);
+}
+
 function sundayJstSendDateForDigestIsoWeek(isoWeek: string): string {
   for (
     let t = Date.parse('2026-12-20T08:00:00+09:00');
@@ -79,9 +98,21 @@ describe('api/lib/articlePublishSchedule', () => {
         const len = article.hook.length;
         expect(len, `${week} ${article.id}`).toBeGreaterThanOrEqual(60);
         expect(len, `${week} ${article.id}`).toBeLessThanOrEqual(90);
-        expect(article.hook, `${week} ${article.id}`).toMatch(/^パイロット志望の初心者向け。|^T-4前期課程の学生向け。|^T-4を修了した学生向け。/);
+        expect(ALLOWED_HOOK_OPENINGS as readonly string[]).toContain(
+          hookOpeningLine(article.hook),
+        );
         expect(article.hook).not.toMatch(/あんさん|そなた|しろ。|ばい。/);
       }
+    }
+  });
+
+  it('uses distinct hook openings within each rewrite-week digest (no duplicates per email)', () => {
+    const weeks = Object.keys(WEEKLY_ARTICLE_DIGESTS)
+      .filter((w) => w >= WEEKLY_DIGEST_HOOK_REWRITE_FROM_ISO_WEEK && w <= '2027-W22')
+      .sort();
+    for (const week of weeks) {
+      const openings = WEEKLY_ARTICLE_DIGESTS[week].articles.map((a) => hookOpeningLine(a.hook));
+      expect(new Set(openings).size, week).toBe(openings.length);
     }
   });
 
