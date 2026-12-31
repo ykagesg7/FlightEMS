@@ -79,6 +79,21 @@
       "permanent": true
     },
     {
+      "source": "/articles/1.3.4_ShurabaMentality",
+      "destination": "/articles/shuraba-mentality",
+      "permanent": true
+    },
+    {
+      "source": "/articles/1.3.5_ResultsAreEverything",
+      "destination": "/articles/results-are-everything",
+      "permanent": true
+    },
+    {
+      "source": "/articles/1.3.6_BlessingAndAdmonition",
+      "destination": "/articles/blessing-and-admonition",
+      "permanent": true
+    },
+    {
       "source": "/articles/1.3.7_OodaKeepTheLoopMoving",
       "destination": "/articles/ooda-keep-the-loop-moving",
       "permanent": true
@@ -106,6 +121,11 @@
     {
       "source": "/articles/2.2.3_LogicalPresentation3",
       "destination": "/articles/logical-presentation-3",
+      "permanent": true
+    },
+    {
+      "source": "/articles/2.2.4_LogicalPresentation4",
+      "destination": "/articles/logical-presentation-4",
       "permanent": true
     },
     {
@@ -631,6 +651,21 @@
     {
       "source": "/articles/IFF-3_TurnCircle_Energy",
       "destination": "/articles/iff-3-turn-circle-energy",
+      "permanent": true
+    },
+    {
+      "source": "/articles/IFF-4_ControlZone_AssessmentWindow",
+      "destination": "/articles/iff-4-control-zone-assessment-window",
+      "permanent": true
+    },
+    {
+      "source": "/articles/IFF-5_OffensiveBFM",
+      "destination": "/articles/iff-5-offensive-bfm",
+      "permanent": true
+    },
+    {
+      "source": "/articles/IFF-6_DefensiveBFM",
+      "destination": "/articles/iff-6-defensive-bfm",
       "permanent": true
     },
     {

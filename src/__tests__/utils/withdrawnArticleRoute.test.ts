@@ -9,21 +9,23 @@ import articleMetas from 'virtual:articles-index';
 
 describe('withdrawnArticleRoute', () => {
   it('resolves withdrawn canonical slugs to MDX basenames', () => {
-    expect(resolveWithdrawnArticleBasename('logical-presentation-4')).toBe(
-      '2.2.4_LogicalPresentation4',
-    );
-    expect(resolveWithdrawnArticleBasename('/articles/logical-presentation-4')).toBe(
-      '2.2.4_LogicalPresentation4',
-    );
     expect(resolveWithdrawnArticleBasename('analogy-thinking-1')).toBe('2.3.1_AnalogyThinking1');
-    expect(isWithdrawnArticleRouteParam('logical-presentation-4')).toBe(true);
+    expect(resolveWithdrawnArticleBasename('/articles/analogy-thinking-1')).toBe(
+      '2.3.1_AnalogyThinking1',
+    );
+    expect(resolveWithdrawnArticleBasename('millionaire-teaching-1')).toBe(
+      '2.4.1_MillionaireTeaching1',
+    );
+    expect(isWithdrawnArticleRouteParam('analogy-thinking-1')).toBe(true);
   });
 
   it('still matches legacy withdrawn basenames', () => {
-    expect(resolveWithdrawnArticleBasename('2.2.4_LogicalPresentation4')).toBe(
-      '2.2.4_LogicalPresentation4',
+    expect(resolveWithdrawnArticleBasename('2.3.1_AnalogyThinking1')).toBe(
+      '2.3.1_AnalogyThinking1',
     );
-    expect(resolveWithdrawnArticleBasename('2.3.1_AnalogyThinking1')).toBe('2.3.1_AnalogyThinking1');
+    expect(resolveWithdrawnArticleBasename('2.4.1_MillionaireTeaching1')).toBe(
+      '2.4.1_MillionaireTeaching1',
+    );
   });
 
   it('does not treat published articles as withdrawn', () => {
@@ -32,11 +34,11 @@ describe('withdrawnArticleRoute', () => {
   });
 
   it('maps /learning ids to canonical hrefs for withdrawn articles', () => {
-    expect(articleHrefForContentId('2.2.4_LogicalPresentation4', articleMetas)).toBe(
-      '/articles/logical-presentation-4',
-    );
     expect(articleHrefForContentId('2.3.1_AnalogyThinking1', articleMetas)).toBe(
       '/articles/analogy-thinking-1',
+    );
+    expect(articleHrefForContentId('2.4.1_MillionaireTeaching1', articleMetas)).toBe(
+      '/articles/millionaire-teaching-1',
     );
     expect(WITHDRAWN_ARTICLE_MESSAGE).toContain('精査中');
   });
