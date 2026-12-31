@@ -8,7 +8,9 @@ import ArticleJsonLd from '../../pages/articles/components/seo/ArticleJsonLd';
 import ArticleMetaTags from '../../pages/articles/components/seo/ArticleMetaTags';
 import { buildAbsoluteUrl, getSiteOrigin } from '../../config/siteOrigin';
 import { buildArticleCanonicalPath } from '../../utils/articleCanonicalPath';
-import type { ArticleMeta } from '../../types/articles';
+import type { ArticleMeta, MdxHeroDisplayFlags } from '../../types/articles';
+import { shouldShowAutoArticleHero } from '../../utils/articleHeroDisplay';
+import ArticleHero from './ArticleHero';
 import { Callout, Footnote, FootnoteRef } from './CalloutComponents';
 import CalloutBox from './CalloutBox';
 import CodeBlock from './CodeBlock';
@@ -215,9 +217,12 @@ interface MDXContentProps {
   children: React.ReactNode;
   meta?: ArticleMeta | null;
   contentId?: string;
+  mdxHeroFlags?: MdxHeroDisplayFlags | null;
 }
 
-const MDXContent: React.FC<MDXContentProps> = ({ children, meta, contentId }) => {
+const MDXContent: React.FC<MDXContentProps> = ({ children, meta, contentId, mdxHeroFlags }) => {
+  const showAutoHero =
+    Boolean(meta?.heroImage) && shouldShowAutoArticleHero(meta?.heroImage, mdxHeroFlags);
   const currentUrl =
     meta && contentId
       ? buildAbsoluteUrl(buildArticleCanonicalPath(meta, contentId), getSiteOrigin())
@@ -238,7 +243,10 @@ const MDXContent: React.FC<MDXContentProps> = ({ children, meta, contentId }) =>
 
       <div className="flex gap-6 lg:gap-8">
         <div className="min-w-0 w-full flex-1">
-          <MDXContentWithTheme contentKey={contentId ?? meta?.slug}>{children}</MDXContentWithTheme>
+          <MDXContentWithTheme contentKey={contentId ?? meta?.slug}>
+        {showAutoHero && meta?.heroImage ? <ArticleHero src={meta.heroImage} /> : null}
+        {children}
+      </MDXContentWithTheme>
 
           {meta && (
             <div className="mt-12">

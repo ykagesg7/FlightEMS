@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { isChunkLoadFailure, reloadOnceForStaleChunk } from '../../utils/chunkLoadRecovery';
 import { WITHDRAWN_ARTICLE_MESSAGE } from '../../constants/withdrawnArticleIds';
 import { resolveWithdrawnArticleBasename } from '../../utils/withdrawnArticleRoute';
-import type { ArticleMeta, MDXModule } from '../../types/articles';
+import type { ArticleMeta, MDXModule, MdxHeroDisplayFlags } from '../../types/articles';
 import { getArticleBySlug } from '../../utils/articlesIndex';
 import { loadDevMdxModule } from '../../utils/spiralDevMdx';
 import MDXContent from './MDXContent';
@@ -26,6 +26,7 @@ const isUUID = (str: string): boolean => {
 const MDXLoader: React.FC<MDXLoaderProps> = ({ contentId, slug, showPath }) => {
   const [Content, setContent] = useState<React.ComponentType | null>(null);
   const [meta, setMeta] = useState<ArticleMeta | null>(null);
+  const [mdxHeroFlags, setMdxHeroFlags] = useState<MdxHeroDisplayFlags | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
@@ -44,6 +45,7 @@ const MDXLoader: React.FC<MDXLoaderProps> = ({ contentId, slug, showPath }) => {
           setError(WITHDRAWN_ARTICLE_MESSAGE);
           setContent(null);
           setMeta(null);
+          setMdxHeroFlags(null);
           setLoading(false);
           return;
         }
@@ -89,6 +91,7 @@ const MDXLoader: React.FC<MDXLoaderProps> = ({ contentId, slug, showPath }) => {
 
         setContent(() => module.default);
         setMeta(articleMeta);
+        setMdxHeroFlags(module.mdxHeroDisplayFlags ?? null);
         setError(null);
       } catch (err) {
         console.error('MDXの読み込みに失敗しました:', err);
@@ -103,6 +106,7 @@ const MDXLoader: React.FC<MDXLoaderProps> = ({ contentId, slug, showPath }) => {
         }
         setContent(null);
         setMeta(null);
+        setMdxHeroFlags(null);
       } finally {
         setLoading(false);
       }
@@ -170,7 +174,7 @@ const MDXLoader: React.FC<MDXLoaderProps> = ({ contentId, slug, showPath }) => {
       )}
       {Content ? (
         <MDXProvider>
-          <MDXContent meta={meta} contentId={contentId}>
+          <MDXContent meta={meta} contentId={contentId} mdxHeroFlags={mdxHeroFlags}>
             <Content />
           </MDXContent>
         </MDXProvider>
