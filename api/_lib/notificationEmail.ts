@@ -186,7 +186,7 @@ export function getWeeklyArticleDigestEmailContent(
       ${reminderBlock}
       <h2 style="font-size:16px;margin:24px 0 8px;">${primaryLabel}（${digest.isoWeek}）— ${digest.seriesTitle}</h2>
       <p>${digest.intro}</p>
-      <p><strong>週3枠。</strong>日曜は心構え（その週に載せた分）、水は学科・金は実技。日曜分は案内と同時（今すぐ）で読める。水・金に続く。読み終わったら、明日の一手だけ試してみてほしい。</p>
+      <p><strong>週3枠。</strong>日曜は心構え（その週に載せた分）、水は学科・金は実技。日曜分は案内と同時（今すぐ）で読める。記事は先に読むこともできます。ここに挙げた曜日は、今週の読む目安です。読み終わったら、明日の一手だけ試してみてほしい。</p>
       <ul style="padding-left:18px;list-style:disc;">
         ${upcomingItems}
       </ul>

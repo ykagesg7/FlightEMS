@@ -809,7 +809,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'NAV-1-2_wind-triangle',
-        publishDate: '2027-01-08',
+        publishDate: '2027-01-01',
         announceDate: '2027-01-08',
         syncPublish: false,
         title: '【操縦】航法第2話：風力三角形を空で実践せよ',
@@ -844,7 +844,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'NAV-1-3_FlightPlanning',
-        publishDate: '2027-01-15',
+        publishDate: '2027-01-01',
         announceDate: '2027-01-15',
         syncPublish: false,
         title: '【操縦】航法第3話：飛行計画を数字で閉じる',
@@ -879,7 +879,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'NAV-1-4_Pilotage_PositionFix',
-        publishDate: '2027-01-22',
+        publishDate: '2027-01-01',
         announceDate: '2027-01-22',
         syncPublish: false,
         title: '【操縦】航法第4話：地文と機位確認の実技',
@@ -914,7 +914,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'NAV-1-5_RadioNavigation',
-        publishDate: '2027-01-29',
+        publishDate: '2027-01-01',
         announceDate: '2027-01-29',
         syncPublish: false,
         title: '【操縦】航法第5話：無線航法の線を引け',
@@ -949,7 +949,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
       },
       {
         id: 'NAV-1-6_Airspace_VFRNavigation',
-        publishDate: '2027-02-05',
+        publishDate: '2027-01-01',
         announceDate: '2027-02-05',
         syncPublish: false,
         title: '【操縦】航法第6話：空域と VFR 航法の締め',
@@ -1104,7 +1104,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
     articles: [
       {
         id: '1.2.5_RightPeopleOnBoard',
-        publishDate: '2027-03-07',
+        publishDate: '2027-01-01',
         announceDate: '2027-03-07',
         syncPublish: false,
         title: '【ビジョナリー・カンパニー】道真公と学ぶ「誰ば飛行機に乗せるか」',
@@ -1139,7 +1139,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
     articles: [
       {
         id: '1.2.6_GiveAndTake',
-        publishDate: '2027-03-14',
+        publishDate: '2027-01-01',
         announceDate: '2027-03-14',
         syncPublish: false,
         title: '【GIVE&TAKE】その１、道真公と学ぶ「自己犠牲の罠」',
@@ -1174,7 +1174,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
     articles: [
       {
         id: '1.2.7_GiveAndTake2',
-        publishDate: '2027-03-21',
+        publishDate: '2027-01-01',
         announceDate: '2027-03-21',
         syncPublish: false,
         title: '【GIVE&TAKE】その２、道真公と学ぶ「テイカー撃退の法」',
@@ -1209,7 +1209,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
     articles: [
       {
         id: '2.1.1_Thinking',
-        publishDate: '2027-03-28',
+        publishDate: '2027-01-01',
         announceDate: '2027-03-28',
         syncPublish: false,
         title: '【悩みと考える】道真公と学ぶ「悩みと考える」',
@@ -1244,7 +1244,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
     articles: [
       {
         id: '2.1.2_ConcreteAbstract',
-        publishDate: '2027-04-04',
+        publishDate: '2027-01-01',
         announceDate: '2027-04-04',
         syncPublish: false,
         title: '【具体と抽象】道真公と学ぶ「具体と抽象」',
@@ -1314,7 +1314,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
     articles: [
       {
         id: '2.2.1_LogicalPresentation1',
-        publishDate: '2027-04-18',
+        publishDate: '2027-01-01',
         announceDate: '2027-04-18',
         syncPublish: false,
         title: '【ロジカル思考術】その１、天気図を「読む」な！「語れ」！！',
@@ -1349,7 +1349,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
     articles: [
       {
         id: '2.2.2_LogicalPresentation2',
-        publishDate: '2027-04-25',
+        publishDate: '2027-01-01',
         announceDate: '2027-04-25',
         syncPublish: false,
         title: '【ロジカル思考術】その２、「だから何？」でブリーフィングを制す！',
@@ -1384,7 +1384,7 @@ export const WEEKLY_ARTICLE_DIGESTS: Record<string, WeeklyArticleDigest> = {
     articles: [
       {
         id: '2.2.3_LogicalPresentation3',
-        publishDate: '2027-05-02',
+        publishDate: '2027-01-01',
         announceDate: '2027-05-02',
         syncPublish: false,
         title: '【ロジカル思考術】その３、道真公と学ぶ「横の論理」',
