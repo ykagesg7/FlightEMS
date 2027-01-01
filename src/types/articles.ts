@@ -28,12 +28,17 @@ export interface ArticleMeta {
   noindex?: boolean;
 }
 
+import type { MdxHeroDisplayFlags } from '../utils/articleHeroDisplayLogic';
+
+export type { MdxHeroDisplayFlags };
+
 /**
  * MDXモジュールの型定義
  */
 export interface MDXModule {
   default: React.ComponentType;
   meta?: ArticleMeta;
+  mdxHeroDisplayFlags?: MdxHeroDisplayFlags;
 }
 
 /**

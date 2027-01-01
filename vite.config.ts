@@ -12,6 +12,7 @@ import {
 } from './vite/deleteDistSourcemapsPlugin';
 import { devOpenskyApiPlugin } from './vite/devOpenskyApiPlugin';
 import { devWeatherApiPlugin } from './vite/devWeatherApiPlugin';
+import { articleMdxHeroPlugin } from './vite/articleMdxHeroPlugin';
 import { articlesIndexPlugin } from './vite/articlesIndexPlugin';
 import { injectGoogleTagPlugin } from './vite/injectGoogleTagPlugin';
 import { mdxRehypePlugins, mdxRemarkPlugins } from './vite/mdxPipeline';
@@ -120,6 +121,7 @@ export default defineConfig(({ mode }) => {
   }
 
   const plugins: PluginOption[] = [
+    articleMdxHeroPlugin(),
     // Assets/Workers only. Do not inject Cesium.js into every HTML shell
     // (vite-plugin-cesium did, which WASM-initialized Articles/Quiz).
     cesiumStaticAssetsPlugin({ skipCopy: cesiumDeploy.useCdn }),
